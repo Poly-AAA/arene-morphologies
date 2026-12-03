@@ -56,7 +56,7 @@ button:disabled { opacity: .35; cursor: default; }
 .slot { display: grid; grid-template-columns: 6.5rem 1fr; gap: 8px; align-items: start; }
 .slot .label { padding-top: 10px; }
 @media (max-width: 520px) { .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); } .slot { grid-template-columns: 1fr; } .slot .label { padding-top: 0; } }
-.loading[hidden], .panel[hidden] { display: none; }
+.loading[hidden], .panel[hidden], .row[hidden] { display: none; }
 @media (max-width: 520px) { header .hint { display: none; } }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-display); color: var(--muted); background: rgba(21,20,28,.6); }
 .swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(255,255,255,.25); }
@@ -90,6 +90,10 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
     <div class="row">
       <span class="label">Élément des sorts</span>
       <div class="chips" id="elem"></div>
+    </div>
+    <div class="row">
+      <span class="label">Niveau des attaques physiques</span>
+      <div class="chips" id="lvl"></div>
     </div>
     <div class="row">
       <span class="label">Sorts (avec effets)</span>
@@ -376,8 +380,46 @@ function pathTo(a, ti, tj) {
   return p;
 }
 
+// ---------- règles d'armes : l'arme reste en main (pas d'animation pour la ranger), ce sont les attaques qui s'adaptent.
+// Une arme à une main bloque les coups de cette main ; à deux mains, plus aucun coup de poing ; sans arme, pas d'attaque d'arme.
+const WEAPONS = { cyborg_katana: { hands: 'R', kind: 'lame', label: 'Katana' } };
+// membre qui frappe (mesuré sur le squelette 3D) : R/L = main droite/gauche, RL = les deux, P = pieds, A = arme
+const LIMB = { jab: 'L', poing: 'R', poing_g: 'L', crochet: 'R', boxe: 'L', boxe2: 'RL', griffe: 'R', projection: 'RL', grenade: 'L', lancer: 'R',
+  pied: 'P', pied_g: 'P', ciseau: 'P', frappe: 'P', armada: 'P', chapa: 'P', chapa2: 'P', capoeira2: 'P',
+  epee: 'A:lame', epee1h: 'A:lame', epee2h: 'A:lame', combo_epee: 'A:lame', epee_lourde: 'A:lame', tranche: 'A:lame', sabre: 'A:lame', charge_epee: 'A:lame',
+  hallebarde: 'A:hast', lance: 'A:hast', bouclier: 'A:bouclier', charge_bouclier: 'A:bouclier', parade: 'A:bouclier' };
+const weaponOf = a => { const ix = IDX[a.body]; for (const p of a.pieces) if (WEAPONS[p]) return WEAPONS[p]; return null; };
+function blockedWhy(a, name) {                         // raison du blocage, ou null si l'attaque est possible
+  const L = LIMB[name]; if (!L) return null;
+  const w = weaponOf(a);
+  if (L.startsWith('A:')) { const k = L.slice(2); if (!w) return 'Il faut une arme'; if (w.kind !== k) return 'Pas avec ' + w.label; return null; }
+  if (!w || L === 'P') return null;
+  if (w.hands === 'RL' && L !== 'P') return 'Les deux mains tiennent l\'arme';
+  if (L.includes(w.hands) || (L === 'RL')) return 'Cette main tient l\'arme';
+  return null;
+}
+function refreshActions() {
+  document.querySelectorAll('#actions button[data-act], #actions button[data-combo], #spells button[data-spell]').forEach(b => {
+    const names = b.dataset.combo ? b.dataset.combo.split(',') : b.dataset.spell ? [SPELLS[b.dataset.spell].anim] : [b.dataset.act];
+    const why = names.map(n => blockedWhy(P, n)).find(Boolean) || null;
+    b.disabled = !!why; b.title = why || '';
+  });
+}
+// effet d'impact propre à chaque attaque (traînée d'arme, arc de coup de pied, étincelle) et force du coup
+const MELEE_FX = { jab: ['hitSpark'], poing: ['hitSpark'], poing_g: ['hitSpark'], boxe: ['hitSpark'], crochet: ['bluntHit', 1], boxe2: ['bluntHit', 1], griffe: ['clawSwipe', 1, 'self'],
+  projection: ['bluntHit', 1], pied: ['bluntHit', 1], pied_g: ['bluntHit', 1], frappe: ['critHit', 2], ciseau: ['uppercut', 2, 'self'],
+  armada: ['spinSlash', 2, 'self'], chapa: ['spinSlash', 2, 'self'], chapa2: ['spinSlash', 1, 'self'], capoeira2: ['uppercut', 1, 'self'],
+  epee: ['swordSlash', 1, 'self'], epee1h: ['swordSlash', 1, 'self'], sabre: ['swordSlash', 1, 'self'], combo_epee: ['doubleSlash', 1, 'self'],
+  epee2h: ['heavyCleave', 2, 'self'], epee_lourde: ['heavyCleave', 2, 'self'], tranche: ['heavyCleave', 2, 'self'], charge_epee: ['thrust', 2, 'self'],
+  hallebarde: ['thrust', 1, 'self'], bouclier: ['bluntHit', 1], charge_bouclier: ['critHit', 2], epee_face: ['swordSlash', 1, 'self'] };
+const KICK_PAL = ['#2a2440', '#4a4068', '#7a70a0', '#b8b0d8', '#e8e4f8', '#ffffff'];
+let hitstop = 0, level = 2;
+// niveau 1 : coup simple ; niveau 2 : traînée (images fantômes du geste + arc de l'arme ou du pied) ; niveau 3 : impact renforcé
+const LEVEL_LABEL = { 1: 'Niv. 1 — simple', 2: 'Niv. 2 — traînée', 3: 'Niv. 3 — traînée + impact' };
+const GHOST = [];
 // ---------- actions et combos
 function attack(name) {
+  if (blockedWhy(P, name)) { const nx = P.queue.shift(); if (nx) attack(nx); else rest(P); return; }
   if (!E.dead) face(P, E);                              // toute attaque se tourne vers l'adversaire, à portée ou non
   play(P, name, () => { const nx = P.queue.shift(); nx ? attack(nx) : rest(P); });
 }
@@ -469,7 +511,7 @@ async function render() {
   // panoplies (toutes faites + celles du joueur, gardées dans ce navigateur)
   a.colors ??= {};
   const mine = loadMySets(), allSets = [...SETS.map(([n, v]) => [n, v, false]), ...mine.map(m => [m.name, m.v, true])];
-  const setsEl = document.getElementById('sets');
+  const setsEl = document.getElementById('sets'); setsEl.parentElement.hidden = !Object.values(ix.catalog || {}).some(c => c.slot && c.slot !== 'cheveux');
   chipRow(setsEl, [...allSets.map((st, i) => [i, st[0] + (st[2] ? ' ★' : '')]), ['save', '+ Enregistrer ma tenue'], ...(mine.length ? [['clear', 'Effacer mes tenues']] : [])], () => false, async k => {
     if (k === 'clear') { saveMySets([]); return; }
     if (k === 'save') {
@@ -527,7 +569,7 @@ async function refresh(a) {
   const keep = new Set([P.body, E.body]);
   for (const k of Object.keys(IMG)) if (!keep.has(k.split('__')[0])) { IMG[k].src = ''; delete IMG[k]; }
   for (const k of [...FCACHE.keys()]) if (!keep.has(k.split('|')[0])) FCACHE.delete(k);
-  warm(a);
+  warm(a); refreshActions();
 }
 document.getElementById('speed').addEventListener('input', e => {
   animSpeed = +e.target.value; document.getElementById('speed-out').textContent = '×' + animSpeed.toFixed(2).replace(/\.?0+$/, '');
@@ -712,17 +754,18 @@ function pfx(name, x, y, o = {}) {                     // lance un effet ; o : a
   const ox = rot ? side / 2 : m.origin[0], oy = rot ? side / 2 : m.origin[1];
   const opts = { x: ox, y: oy, seed: Math.random() * 1e6 | 0 }; if (o.angle != null) opts.angle = o.angle; if (o.flip) opts.flip = true; if (o.palette) opts.palette = o.palette;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const it = { fx: PFX.createFx(mod, opts), frame: PFX.createFrame(w, h), c, cx: c.getContext('2d'), img: new ImageData(w, h), w, h, ox, oy, x, y, t: 0, life: o.life, move: o.move, onArrive: o.onArrive, at: o.at, onAt: o.onAt, follow: o.follow };
+  if (o.radius) opts.radius = o.radius;
+  const it = { hold: o.hold, fx: PFX.createFx(mod, opts), frame: PFX.createFrame(w, h), c, cx: c.getContext('2d'), img: new ImageData(w, h), w, h, ox, oy, x, y, t: 0, life: o.life, move: o.move, onArrive: o.onArrive, at: o.at, onAt: o.onAt, follow: o.follow };
   PFXI.push(it); return it;
 }
 function updatePfx(dt) {
   for (let i = PFXI.length - 1; i >= 0; i--) {
-    const it = PFXI[i]; it.t += dt; it.fx.update(dt);
+    const it = PFXI[i]; it.t += dt; if (!(it.hold && it.t >= it.hold && it.t < (it.life || 1e9))) it.fx.update(dt);
     if (it.follow) { const [fx, fy] = it.follow(); it.x = fx; it.y = fy; }
     if (it.move) { const m = it.move, k = Math.min(1, it.t / m.dur); it.x = m.x0 + (m.x1 - m.x0) * k; it.y = m.y0 + (m.y1 - m.y0) * k - Math.sin(k * Math.PI) * (m.arc || 0);
       if (k >= 1) { it.move = null; it.fx.stop(); it.dead = true; if (it.onArrive) it.onArrive(); } }
     if (it.onAt && it.t >= it.at) { const f = it.onAt; it.onAt = null; f(); }
-    if (it.life && it.t >= it.life) it.fx.stop();
+    if (it.life && it.t >= it.life) { if (it.hold) it.dead = true; else it.fx.stop(); }
     if (it.dead || it.fx.done()) PFXI.splice(i, 1);
   }
 }
@@ -775,8 +818,8 @@ const SPELLS = {
     const rune = pfx('runeCircle', x, y, { palette: RAMP[element], life: 12 }); GROUND.push({ k: 'trap', i: ti, j: tj, t: 0, life: 12, rune });
     setTimeout(() => { if (!E.dead && !(ti === P.i && tj === P.j)) E.path = pathTo(E, ti, tj); }, 800); } },   // démo : l'adversaire marche dessus
   soin: { anim: 'magie2', at: .5, go: () => { pfx('healAoe', P.x, P.y); setTimeout(() => number(P, '+' + dmgOf(12, 19), ELEM.soin[1]), 600); } },
-  bouclier: { anim: 'parade', at: .3, go: () => pfx('divineShield', P.x, P.y, { palette: element === 'feu' ? undefined : RAMP[element], life: 2.6, follow: () => [P.x, P.y] }) },
-  invoc: { anim: 'invoc', at: .5, go: () => { const [ni, nj] = behind(E, P, -1), ok = inside(ni, nj) && !(ni === E.i && nj === E.j); const [x, y] = toScreen(ok ? ni : P.i, ok ? nj : P.j); pfx('summonRise', x, y); } },
+  bouclier: { anim: 'parade', at: .3, go: () => pfx('divineShield', P.x, P.y, { palette: element === 'feu' ? undefined : RAMP[element], radius: 21, life: 2.6, follow: () => [P.x, P.y] }) },
+  invoc: { anim: 'invoc', at: .5, go: () => { const [ni, nj] = behind(E, P, -1), ok = inside(ni, nj) && !(ni === E.i && nj === E.j); const [x, y] = toScreen(ok ? ni : P.i, ok ? nj : P.j); pfx('summonRise', x, y, { hold: 4.2, life: 9 }); } },
   teleport: { anim: 'teleport', at: .3, go: () => pfx('blinkOut', P.x, P.y, { palette: RAMP[element], follow: () => [P.x, P.y] }) },
   grenade: { anim: 'grenade', at: .6, go: () => shoot('grenade') },
   lance: { anim: 'lance', at: .6, go: () => shoot('spear') },
@@ -789,7 +832,7 @@ function shoot(kind) {
       else { pfx('critHit', x1, y1, { angle: 0, flip: x1 < x0 }); hit(E, P, dmgOf(9, 13), pal, true, true); } } });
 }
 function castSpell(id) {
-  if (P.dead) return; const sp = SPELLS[id]; P.path = []; P.queue = [];
+  if (P.dead || blockedWhy(P, SPELLS[id].anim)) return; const sp = SPELLS[id]; P.path = []; P.queue = [];
   if (!E.dead && id !== 'soin' && id !== 'bouclier' && id !== 'teleport') face(P, E);
   play(P, sp.anim, () => rest(P)); P.spell = { sp, done: false };
 }
@@ -868,8 +911,20 @@ function update(a, dt) {
   if (a === P && HIT_AT[a.anim] && !a.hitDone && a.t >= n * HIT_AT[a.anim]) {
     a.hitDone = true;
     if (P.spell && P.spell.sp.anim === a.anim) { /* sort : l'effet gère l'impact */ }
-    else if (adjacent(P, E) && !E.dead) { const strong = /lourde|tranche|frappe|ciseau|charge|epee2h|armada|chapa|pied/.test(a.anim);
-      hit(E, P, (strong ? 9 : 4) + (Math.random() * 6 | 0), /epee|tranche|sabre|hallebarde|lance/.test(a.anim) ? ['#ffffff', '#d8e0ff', '#8a8fb0'] : ['#fff2c8', '#ffb04a', '#c84a2a'], strong); }
+    else if (!E.dead) {
+      const [name, power = 0, at] = MELEE_FX[a.anim] || ['hitSpark', 0];
+      const near = adjacent(P, E), [ex, ey] = chest(E), [px0, py0] = chest(P);
+      const an = Math.atan2(ey - py0, ex - px0), flip = Math.cos(an) < 0, rot = flip ? -Math.atan2(Math.sin(an), -Math.cos(an)) : an;
+      const blade = /Slash|Cleave|thrust/.test(name), kick = /spin|uppercut/.test(name) && !blade;
+      if (at === 'self' && level >= 2) pfx(name, P.x, P.y - (blade || kick ? 6 : 0), { flip, angle: rot * .6, palette: kick ? KICK_PAL : undefined });   // traînée partant du perso
+      if (near) {
+        const imp = at === 'self' ? (level >= 3 && power > 1 ? 'bluntHit' : 'hitSpark') : (name === 'critHit' && level < 3 ? 'bluntHit' : name);
+        pfx(imp, ex, ey, { flip, angle: rot });
+        if (level >= 3 && power) pfx('impactFrame', ex, ey);
+        hitstop = (power > 1 ? .12 : power ? .08 : .04) * (level >= 3 ? 1.4 : 1); if (power > 1 || level >= 3 && power) shake = Math.max(shake, level >= 3 ? 7 : 4);
+        hit(E, P, Math.round(([4, 8, 12][power] + (Math.random() * 5 | 0)) * [1, 1, 1.2, 1.45][level]), ['#fff2c8', '#ffb04a', '#c84a2a'], power > 1, true);
+      }
+    }
   }
   if (a.roll) {
     const k = Math.min(1, a.t / n), [fx, fy] = a.roll.from, [tx, ty] = a.roll.to;
@@ -898,7 +953,8 @@ function drawTile(i, j, hi, css) {
 }
 function frame(now) {
   const dt = Math.min(.25, (now - last) / 1000); last = now;
-  update(P, dt); update(E, dt); updateFx(dt); updatePfx(dt);
+  const adt = hitstop > 0 ? 0 : dt; hitstop = Math.max(0, hitstop - dt);
+  update(P, adt); update(E, adt); updateFx(dt); updatePfx(adt ? dt : dt * .15);
   const s = getComputedStyle(document.documentElement);
   const css = { a: s.getPropertyValue('--tile-a'), b: s.getPropertyValue('--tile-b'), edge: s.getPropertyValue('--tile-edge'), hi: s.getPropertyValue('--tile-hi') };
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
@@ -910,7 +966,16 @@ function frame(now) {
   drawGround(); drawPfx('back');
   for (const a of [P, E].sort((u, v) => u.y - v.y)) {
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(a.x, a.y, 18, 7, 0, 0, Math.PI * 2); g.fill();
-    const c = composite(a); if (c) g.drawImage(c.canvas, Math.round(a.x - c.ax), Math.round(a.y - c.ay));
+    const o = a === P ? E : P, dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy), push = dd < 70 && dd > 0.1 ? (70 - dd) * .5 : 0;
+    const sx2 = push ? dx / dd * push : 0, sy2 = push ? dy / dd * push * .5 : 0;
+    const c = composite(a);
+    if (a === P) {                                       // traînée : les dernières poses du geste, de plus en plus transparentes
+      const fast = level >= 2 && LIMB[a.anim] && LIMB[a.anim] !== 'L' && LIMB[a.anim] !== 'R' && !LOOP[a.anim];
+      if (fast && c && c.canvas !== sil && (!GHOST.length || GHOST[0].canvas !== c.canvas)) { GHOST.unshift({ canvas: c.canvas, x: a.x + sx2 - c.ax, y: a.y + sy2 - c.ay }); GHOST.length = Math.min(GHOST.length, 4); }
+      if (!fast) GHOST.length = 0;
+      GHOST.slice(1).forEach((gh, k) => { g.globalAlpha = [.38, .22, .1][k]; g.drawImage(gh.canvas, Math.round(gh.x), Math.round(gh.y)); }); g.globalAlpha = 1;
+    }
+    if (c) g.drawImage(c.canvas, Math.round(a.x + sx2 - c.ax), Math.round(a.y + sy2 - c.ay));
   }
   drawPfx('front'); drawFx();
   document.getElementById('hud').textContent = `${BODY_LABEL[P.body]} · ${P.anim.replace('_f', ' (f)').replace('_g', ' G')} · dir ${P.dir}`;
@@ -919,7 +984,8 @@ function frame(now) {
 
 (async () => {
   await Promise.all([loadBody(P.body), loadBody(E.body)]);
-  const drawElem = () => chipRow(document.getElementById('elem'), Object.entries(ELEM_LABEL), k => element === k, k => { element = k; drawElem(); }, 'piece'); drawElem();
+  const drawElem = () => chipRow(document.getElementById('elem'), Object.entries(ELEM_LABEL), k => element === k, k => { element = k; drawElem(); }, 'piece'); drawElem(); refreshActions();
+  const drawLvl = () => chipRow(document.getElementById('lvl'), Object.entries(LEVEL_LABEL), k => level === +k, k => { level = +k; drawLvl(); }, 'piece'); drawLvl();
   await render(); await Promise.all([preload(P), preload(E)]);
   document.getElementById('loading').hidden = true; requestAnimationFrame(frame);
 })();
