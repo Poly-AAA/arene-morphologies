@@ -1,0 +1,933 @@
+<title>Arène des Morphologies</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Plateau de test nocturne façon arène tactique : plateau en haut, actions, puis garde-robe de chaque perso. Look sombre assumé (un seul thème). */
+:root {
+  color-scheme: dark;
+  --bg: #15141c; --panel: #1f1d29; --line: #34314a; --fg: #ece8f4; --muted: #9a94ad;
+  --accent: #e0a64a; --accent-ink: #1b1408;
+  --tile-a: #3a4a3c; --tile-b: #33422f; --tile-edge: #283324; --tile-hi: #e0a64a;
+  --outline: #221c34;
+  --f-display: "Pixelify Sans", "Courier New", monospace;
+  --f-body: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--fg); font-family: var(--f-body); font-size: 15px; }
+body { margin: 0; overflow: hidden; }
+.wrap { max-width: 760px; margin: 0 auto; padding-block: 10px 0; height: 100dvh; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  gap: 8px; }
+.wrap > * { flex: none; }
+.scroller { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  display: grid; gap: 14px; align-content: start; padding-bottom: max(16px, env(safe-area-inset-bottom, 0px)); }
+.panes { display: flex; gap: 6px; }
+.panes button { flex: 1; }
+.stage canvas { max-height: 42dvh; object-fit: contain; }
+header { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+h1 { font-family: var(--f-display); font-weight: 700; font-size: 1.3rem; letter-spacing: .02em; margin: 0; text-wrap: balance; }
+h1 span { color: var(--accent); }
+h2 { font-family: var(--f-display); font-weight: 500; font-size: 1.1rem; margin: 0; }
+.hint { color: var(--muted); font-size: .85rem; margin: 0; }
+.stage { position: relative; background: radial-gradient(ellipse at 50% 35%, #232031 0%, var(--bg) 70%); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; touch-action: manipulation; }
+canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; cursor: pointer; }
+.hud { position: absolute; left: 10px; top: 8px; font-family: var(--f-mono); font-size: .75rem; color: var(--muted); pointer-events: none; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 12px; display: grid; gap: 12px; }
+.row { display: grid; gap: 6px; min-width: 0; }
+.label { font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+input[type=range] { width: 100%; accent-color: var(--accent); min-height: 32px; }
+output { color: var(--fg); font-family: var(--f-mono); letter-spacing: 0; text-transform: none; }
+button { font: 600 .9rem var(--f-body); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 8px 12px; min-height: 40px; cursor: pointer; }
+button:hover { border-color: var(--muted); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+button:disabled { opacity: .35; cursor: default; }
+.chips button.piece { min-height: 34px; padding: 6px 10px; font-weight: 400; font-size: .85rem; }
+.actions { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.actions button { font-family: var(--f-display); font-weight: 500; font-size: 1rem; }
+.actions .big { background: #2a2738; }
+.actions .combo { border-color: #6b5530; }
+.actions .spell { border-color: #4a5a8a; }
+.tabs { display: flex; gap: 6px; }
+.slot { display: grid; grid-template-columns: 6.5rem 1fr; gap: 8px; align-items: start; }
+.slot .label { padding-top: 10px; }
+@media (max-width: 520px) { .actions { grid-template-columns: repeat(3, minmax(0, 1fr)); } .slot { grid-template-columns: 1fr; } .slot .label { padding-top: 0; } }
+.loading[hidden], .panel[hidden] { display: none; }
+@media (max-width: 520px) { header .hint { display: none; } }
+.loading { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--f-display); color: var(--muted); background: rgba(21,20,28,.6); }
+.swatch { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin-right: 6px; border: 1px solid rgba(255,255,255,.25); }
+.colors { align-items: center; }
+.colors label { display: inline-flex; align-items: center; gap: 6px; font-size: .85rem; color: var(--muted); }
+input[type=text] { font: .9rem var(--f-body); color: var(--fg); background: transparent; border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; min-height: 40px; box-sizing: border-box; width: 100%; max-width: 260px; }
+input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: transparent; cursor: pointer; }
+.credits { color: var(--muted); font-size: .75rem; line-height: 1.5; }
+.credits a { color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Arène des <span>Morphologies</span></h1>
+    <p class="hint">Touche une case pour marcher. Approche-toi de l'adversaire pour frapper.</p>
+  </header>
+
+  <div class="stage">
+    <canvas id="cv" width="520" height="380" aria-label="Arène de test"></canvas>
+    <div class="hud" id="hud"></div>
+    <div class="loading" id="loading">Chargement des sprites…</div>
+  </div>
+
+  <div class="panes" id="panes">
+    <button type="button" data-pane="pane-actions" aria-pressed="true">Actions</button>
+    <button type="button" data-pane="pane-perso" aria-pressed="false">Persos et tenues</button>
+  </div>
+
+  <div class="scroller" id="scroller">
+  <div class="panel" id="pane-actions">
+    <div class="row">
+      <span class="label">Élément des sorts</span>
+      <div class="chips" id="elem"></div>
+    </div>
+    <div class="row">
+      <span class="label">Sorts (avec effets)</span>
+      <div class="actions" id="spells">
+        <button data-spell="projectile" class="big spell">Projectile</button>
+        <button data-spell="eclair" class="big spell">Éclair</button>
+        <button data-spell="zone" class="big spell">Zone</button>
+        <button data-spell="boule_feu" class="big spell">Boule de feu</button>
+        <button data-spell="pousse" class="big spell">Poussée</button>
+        <button data-spell="piege" class="big spell">Piège</button>
+        <button data-spell="soin" class="big spell">Soin</button>
+        <button data-spell="bouclier" class="big spell">Bouclier</button>
+        <button data-spell="invoc" class="big spell">Invocation</button>
+        <button data-spell="teleport" class="big spell">Téléport</button>
+        <button data-spell="grenade" class="big spell">Grenade</button>
+        <button data-spell="lance" class="big spell">Lance</button>
+      </div>
+    </div>
+    <div class="row">
+      <span class="label">Actions</span>
+      <div class="actions" id="actions">
+        <button id="a-jab" data-act="jab" class="big">Jab</button>
+        <button id="a-poing" data-act="poing" class="big">Direct</button>
+        <button id="a-poing_g" data-act="poing_g" class="big">Crochet G</button>
+        <button id="a-epee" data-act="epee" class="big">Épée</button>
+        <button id="a-pied" data-act="pied" class="big">Pied D</button>
+        <button id="a-pied_g" data-act="pied_g" class="big">Pied G</button>
+        <button id="a-roulade" data-act="roulade" class="big">Roulade</button>
+        <button id="a-grenade" data-act="grenade" class="big">Grenade</button>
+        <button id="a-epee1h" data-act="epee1h" class="big">Épée 1 main</button>
+        <button id="a-epee2h" data-act="epee2h" class="big">Épée 2 mains</button>
+        <button id="a-hallebarde" data-act="hallebarde" class="big">Hallebarde</button>
+        <button id="a-bouclier" data-act="bouclier" class="big">Coup de bouclier</button>
+        <button id="a-lance" data-act="lance" class="big">Lancer de lance</button>
+        <button id="a-lancer" data-act="lancer" class="big">Lancer d'arme</button>
+        <button id="a-magie" data-act="magie" class="big">Sort direct</button>
+        <button id="a-magie2" data-act="magie2" class="big">Sort 2 mains</button>
+        <button id="a-magie_zone" data-act="magie_zone" class="big">Sort de zone</button>
+        <button id="a-invoc" data-act="invoc" class="big">Invocation</button>
+        <button id="a-crochet" data-act="crochet" class="big">Crochet</button>
+        <button id="a-ciseau" data-act="ciseau" class="big">Retourné</button>
+        <button id="a-frappe" data-act="frappe" class="big">Frappe puissante</button>
+        <button id="a-projection" data-act="projection" class="big">Projection</button>
+        <button id="a-combo_epee" data-act="combo_epee" class="big">Enchaînement épée</button>
+        <button id="a-epee_lourde" data-act="epee_lourde" class="big">Combo lourd</button>
+        <button id="a-tranche" data-act="tranche" class="big">Taille lourde</button>
+        <button id="a-sabre" data-act="sabre" class="big">Coup de sabre</button>
+        <button id="a-charge_epee" data-act="charge_epee" class="big">Charge épée</button>
+        <button id="a-charge_bouclier" data-act="charge_bouclier" class="big">Charge bouclier</button>
+        <button id="a-parade" data-act="parade" class="big">Parade</button>
+        <button id="a-boule_feu" data-act="boule_feu" class="big">Boule de feu</button>
+        <button id="a-teleport" data-act="teleport" class="big">Téléport</button>
+        <button id="a-griffe" data-act="griffe" class="big">Griffe</button>
+        <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Capoeira, boxe, acrobaties</span>
+        <button id="a-armada" data-act="armada" class="big">Armada</button>
+        <button id="a-chapa" data-act="chapa" class="big">Chapa giratória</button>
+        <button id="a-chapa2" data-act="chapa2" class="big">Chapa 2</button>
+        <button id="a-capoeira2" data-act="capoeira2" class="big">Capoeira</button>
+        <button id="a-au" data-act="au" class="big">Aú</button>
+        <button id="a-backflip" data-act="backflip" class="big">Backflip</button>
+        <button id="a-grand_saut" data-act="grand_saut" class="big">Grand saut</button>
+        <button id="a-boxe" data-act="boxe" class="big">Boxe</button>
+        <button id="a-boxe2" data-act="boxe2" class="big">Boxe 2</button>
+        <button id="a-blocage" data-act="blocage" class="big">Blocage</button>
+        <button id="a-garde_boxe" data-act="garde_boxe" class="big">Garde boxe</button>
+        <button id="a-ginga" data-act="ginga" class="big">Ginga</button>
+        <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Breakdance</span>
+        <button id="a-bd_pret" data-act="bd_pret" class="big">Prêt</button>
+        <button id="a-bd_uprock" data-act="bd_uprock" class="big">Uprock</button>
+        <button id="a-bd_brooklyn" data-act="bd_brooklyn" class="big">Brooklyn rock</button>
+        <button id="a-bd_uprock2" data-act="bd_uprock2" class="big">Uprock 2</button>
+        <button id="a-bd_descente" data-act="bd_descente" class="big">Descente au sol</button>
+        <button id="a-bd_footwork1" data-act="bd_footwork1" class="big">Footwork 1</button>
+        <button id="a-bd_footwork2" data-act="bd_footwork2" class="big">Footwork 2</button>
+        <button id="a-bd_footwork3" data-act="bd_footwork3" class="big">Footwork 3</button>
+        <button id="a-bd_vers_freeze" data-act="bd_vers_freeze" class="big">Vers le freeze</button>
+        <button id="a-bd_freeze1" data-act="bd_freeze1" class="big">Freeze 1</button>
+        <button id="a-bd_freeze2" data-act="bd_freeze2" class="big">Freeze 2</button>
+        <button id="a-bd_crossleg" data-act="bd_crossleg" class="big">Freeze jambes croisées</button>
+        <button id="a-bd_flair" data-act="bd_flair" class="big">Flair</button>
+        <button id="a-bd_1990" data-act="bd_1990" class="big">1990</button>
+        <button id="a-bd_swipes" data-act="bd_swipes" class="big">Swipes</button>
+        <button id="a-bd_final" data-act="bd_final" class="big">Final</button>
+        <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Combos</span>
+        <button id="a-c1" data-combo="jab,poing,poing_g" class="combo">Combo poings</button>
+        <button id="a-c2" data-combo="jab,poing,pied" class="combo">Jab-direct-pied</button>
+        <button id="a-c4" data-combo="epee1h,bouclier,epee2h" class="combo">Combo lame</button>
+        <button id="a-c5" data-combo="jab,crochet,pied,pied_g" class="combo">Combo boxe-pieds</button>
+        <button id="a-c3" data-combo="pied_g,pied" class="combo">Double pied</button>
+        <button id="a-c6" data-combo="armada,chapa,au" class="combo">Combo capoeira</button>
+        <button id="a-c7" data-combo="bd_uprock,bd_descente,bd_footwork1,bd_flair,bd_freeze1" class="combo">Enchaînement breakdance</button>
+        <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Autres</span>
+        <button id="a-touche" data-act="touche">Touché</button>
+        <button id="a-mort" data-act="mort">Mort</button>
+        <button id="a-course" data-toggle="course" aria-pressed="false">Courir</button>
+        <button id="a-tourne" data-act="tourne">Tourner</button>
+      </div>
+    </div>
+    <div class="row">
+      <label class="label" for="speed">Vitesse des actions (coups, roulade, chute) : <output id="speed-out">×1</output></label>
+      <input id="speed" type="range" min="0.25" max="2" step="0.05" value="1">
+    </div>
+    <div class="row">
+      <span class="label">Attente (du perso choisi plus bas)</span>
+      <div class="chips" id="idle"></div>
+    </div>
+    <div class="row">
+      <span class="label">Démarche (marche et course)</span>
+      <div class="chips" id="gait"></div>
+    </div>
+    <div class="row">
+      <span class="label">Zoom</span>
+      <div class="chips" id="zoom"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="pane-perso" hidden>
+    <div class="tabs" id="who"></div>
+    <div class="row">
+      <span class="label">Corps</span>
+      <div class="chips" id="bodies"></div>
+    </div>
+    <div class="row">
+      <span class="label">Tenue</span>
+      <div class="chips" id="presets"></div>
+    </div>
+    <div class="row">
+      <span class="label">Chaussures</span>
+      <div class="chips" id="shoes"></div>
+    </div>
+    <div class="row">
+      <span class="label">Couleur de peau</span>
+      <div class="chips" id="skin"></div>
+    </div>
+    <div class="row">
+      <span class="label">Couleur des cheveux</span>
+      <div class="chips" id="hairpal"></div>
+      <div class="chips colors" id="haircols"></div>
+    </div>
+    <div class="row">
+      <span class="label">Panoplies</span>
+      <div class="chips" id="sets"></div>
+      <div class="chips colors"><input type="text" id="setname" placeholder="Nom de ma tenue" maxlength="30" aria-label="Nom de la panoplie à enregistrer"></div>
+    </div>
+    <div class="row">
+      <span class="label">Couleur d'une pièce portée</span>
+      <div class="chips" id="eqpick"></div>
+      <div class="chips" id="eqcol"></div>
+      <label class="label" id="eqhue-wrap">Décaler les teintes (garde les motifs) <output id="eqhue-out">0°</output>
+        <input type="range" id="eqhue" min="-180" max="180" step="5" value="0"></label>
+    </div>
+    <div id="wardrobe" class="row"></div>
+    <p class="credits">Coupes de cheveux : « FREE Male Fashion Hair collection 02 » et « 12 Real-time woman Hairstyles collection 09 » par Vincent Freelance, licence <a href="http://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Corps et tenues modulaires Quaternius (CC0). Exosquelette : « Robot Spine » par Henrich Kimerling (gratuit). Animations de soldat : « Human Soldier Animations FREE ». Blouson, t-shirt, pantalon, baskets : « Streetwear Module 01 ». Animations de mêlée, de sorts et de lancer : « Human Melee / Spellcasting / Throwing Animations FREE ». Postures d'attente : « Free Animation Pack ». Bêtes : « Easy Animated Enemy Pack » (Quaternius, CC0). Coups d'Onyx : Universal Animation Library 2 (Quaternius, CC0) et Tomazod Ultimate Animation Library. Capoeira, boxe, acrobaties et breakdance : animations Mixamo (Adobe). Effets de sorts et d'impacts : <a href="https://github.com/patch-gg/pixelfx">pixelfx</a> (Patch et Hugo Duprez, licence MIT).</p>
+  </div>
+  </div>
+
+
+</div>
+
+<script src="pixelfx.js"></script>
+<script>
+// ---------- données
+const BODY_LABEL = { freya: 'Freya', free: 'Free', monster: 'Monstre', cyber: 'Cyber', cyborg: 'Cyborg', mecha: 'Mécha (invocation)', q_homme: 'Quaternius H', q_femme: 'Quaternius F', bete_spider: 'Araignée', bete_frog: 'Grenouille', bete_snake: 'Serpent', bete_wasp: 'Guêpe', bete_rat: 'Rat' };
+const SKIN_PRESETS = [['', 'Origine'], ['#f3d6c4', 'Porcelaine'], ['#e8b896', 'Claire'], ['#d19a6a', 'Dorée'], ['#b07a4f', 'Mate'], ['#8a5634', 'Brune'], ['#5e3a24', 'Foncée'], ['#3b2418', 'Ébène'], ['#b9b4c4', 'Cendre'], ['#6f9a52', 'Orc'], ['#5a7fc0', 'Bleue'], ['#b5413a', 'Démon']];
+const HAIR_PRESETS = [['Origine', []], ['Noir', ['#1c1a1f']], ['Châtain', ['#5a3a24']], ['Blond', ['#e6c271']], ['Roux', ['#b4462a']], ['Platine', ['#ece6dc']], ['Rose', ['#e870b0']],
+  ['Coucher de soleil', ['#ffd34a', '#ff6a3a', '#b8235a']], ['Océan', ['#7ff0e6', '#2a7fd4']], ['Galaxie', ['#c58cff', '#5a2fc0', '#1a1440']], ['Toxique', ['#c8ff4a', '#2fb36a']], ['Feu', ['#ffe27a', '#e23c1c']], ['Glace', ['#ffffff', '#8fd0ff']]];
+const EQ_PRESETS = [['', 'Origine'], ['#1d1c22', 'Noir'], ['#e8e4dc', 'Blanc'], ['#8a8f99', 'Acier'], ['#d4a63a', 'Or'], ['#a8432f', 'Rouge'], ['#2f5fa8', 'Bleu'], ['#3f7a3a', 'Vert'], ['#6a3f9a', 'Violet'], ['#c8a878', 'Sable'], ['#4b5a34', 'Kaki'], ['#e870b0', 'Rose'], ['#35d0e0', 'Néon cyan']];
+// panoplies : pièces + couleurs enregistrées (« c » : peinture d'une couleur, « h » : décalage de teinte en degrés)
+const SETS = [
+  ['Bastion de fer', { med_haut: { c: '#8a8f99' }, med_pantalon: { c: '#5a5e66' }, med_bottes: { c: '#4a4d55' }, mon_epaulieres: { c: '#9aa0aa' }, casque_soldat: { c: '#8a8f99' } }],
+  ["Bastion d'or", { med_haut: { c: '#d4a63a' }, med_pantalon: { c: '#7a5a22' }, med_bottes: { c: '#6a4a1a' }, mon_epaulieres: { c: '#e0b44a' }, mon_cape: { c: '#8a2a2a' } }],
+  ['Ombre', { reb_veste: { c: '#1d1c22' }, reb_pantalon: { c: '#1d1c22' }, reb_bottes: { c: '#141318' }, reb_gants: { c: '#141318' }, reb_cagoule: { c: '#1d1c22' } }],
+  ['Désert', { reb_veste: { c: '#c8a878' }, reb_pantalon: { c: '#a88a5a' }, reb_bottes: { c: '#6a5236' }, reb_gants: { c: '#6a5236' } }],
+  ['Arctique', { bloc_veste: { c: '#e8e4dc' }, bloc_pantalon: { c: '#d8d6d0' }, bloc_bottes: { c: '#8a8f99' }, bloc_gants: { c: '#e8e4dc' } }],
+  ['Néon', { cyber_combi: { h: 160 }, cyber_plastron: { h: 160 }, cyber_jambieres: { h: 160 }, cyber_gants: { h: 160 }, cyber_bottes: { h: 160 } }],
+  ['Street rouge', { sw_bomber: { c: '#a8432f' }, sw_pantalon: { c: '#1d1c22' }, sw_baskets: { c: '#e8e4dc' } }],
+  ['Commando', { sw_tshirt: { c: '#4b5a34' }, reb_pantalon: { c: '#4b5a34' }, reb_bottes: { c: '#1d1c22' }, casque_soldat: { c: '#4b5a34' } }],
+];
+const loadMySets = () => { try { return JSON.parse(localStorage.getItem('arena-sets') || '[]'); } catch (e) { return []; } };
+const saveMySets = v => { try { localStorage.setItem('arena-sets', JSON.stringify(v)); } catch (e) {} };
+const SLOT_LABEL = { arme: 'Arme', cheveux: 'Cheveux', tete: 'Tête', epaules: 'Épaules', torse: 'Haut', torse2: 'Plastron', dessous: 'Dessous', robe: 'Robe', mains: 'Gants', dos: 'Dos', jambes: 'Bas', pieds: 'Pieds' };
+const SLOT_ORDER = ['arme', 'cheveux', 'tete', 'epaules', 'torse', 'torse2', 'robe', 'dessous', 'mains', 'dos', 'jambes', 'pieds'];
+// ordre de dessin (du dessous vers le dessus) ; la cape passe devant ou derrière selon la direction
+const DRAW = ['dessous', 'jambes', 'pieds', 'torse', 'mains', 'torse2', 'robe', 'epaules', 'cheveux', 'tete', 'arme'];
+const isSkin = l => l === 'base' || l.startsWith('peau_');
+const hidesHair = id => /casque/.test(id);                 // un casque cache les cheveux ; le bonnet se pose dessus
+const DEFAULTS = {
+  freya: ['freya_haut', 'freya_jupe', 'freya_bas', 'freya_cheveux'], free: ['free_pull', 'free_bas', 'free_bonnet'],
+  monster: ['mon_casque', 'mon_epaulieres', 'mon_cape'], cyber: ['cyber_combi', 'cyber_plastron', 'cyber_jambieres', 'cyber_gants', 'cyber_bottes', 'cyber_cheveux'],
+  cyborg: ['cyborg_katana'], mecha: [], q_homme: ['cheveux_h2', 'reb_veste', 'reb_pantalon', 'reb_bottes'], q_femme: ['cheveux_f1', 'sw_tshirt', 'sw_pantalon', 'sw_baskets'], bete_spider: [], bete_frog: [], bete_snake: [], bete_wasp: [], bete_rat: [],
+};
+const FPS = { idle: 8, idle_f: 8, idle_mil: 8, grenade: 11, touche2: 9, mort2: 8, mort3: 8, marche: 12, course: 14, marche_f: 12, course_f: 14, epee: 10, jab: 11, poing: 10, poing_g: 10, pied: 10, pied_g: 10, roulade: 11, touche: 9, mort: 8, epee1h: 11, epee2h: 11, hallebarde: 11, bouclier: 11, magie: 11, magie2: 11, magie_zone: 11, invoc: 11, lance: 13, lancer: 12, idle_combat: 7, idle_magie: 7, idle_epee: 7, idle_zombie: 7, idle_f2: 8, crochet: 13, combo_epee: 8, epee_lourde: 8, charge_epee: 10, charge_bouclier: 11, griffe: 10, ciseau: 8, pied_face: 12, pied_saute: 12, frappe: 10, projection: 10, tranche: 9, boule_feu: 10, teleport: 10, parade: 9, sabre: 9, armada: 7, chapa: 5, chapa2: 5, capoeira2: 5, au: 5, backflip: 7, grand_saut: 6, boxe: 7, boxe2: 5, blocage: 5, garde_boxe: 5, ginga: 5, bd_pret: 7, bd_uprock: 6, bd_brooklyn: 5, bd_uprock2: 5, bd_descente: 8, bd_footwork1: 5, bd_footwork2: 6, bd_footwork3: 5, bd_vers_freeze: 5, bd_freeze1: 5, bd_freeze2: 5, bd_crossleg: 6, bd_flair: 5, bd_1990: 5, bd_swipes: 5, bd_final: 5 };
+const LOOP = { idle: 1, idle_f: 1, idle_mil: 1, marche: 1, course: 1, marche_f: 1, course_f: 1, idle_combat: 1, idle_magie: 1, idle_epee: 1, idle_zombie: 1, idle_f2: 1, garde_boxe: 1, ginga: 1, bd_pret: 1 };
+const HIT_AT = { armada: 0.5, chapa: 0.5, chapa2: 0.5, capoeira2: 0.5, boxe: 0.35, boxe2: 0.35, crochet: .5, combo_epee: .3, epee_lourde: .4, charge_epee: .6, charge_bouclier: .6, griffe: .5, ciseau: .55, pied_face: .5, pied_saute: .6, frappe: .55, projection: .6, tranche: .5, boule_feu: .6, sabre: .5, epee1h: .5, epee2h: .55, hallebarde: .5, bouclier: .45, lancer: .6, lance: .6, magie: .55, magie2: .55, magie_zone: .55, epee: .5, jab: .45, poing: .45, poing_g: .45, pied: .5, pied_g: .5 };
+const defaultIdle = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'idle_f' : (b === 'rebel' || b === 'rebel_bloc' ? 'idle_mil' : 'idle');
+const defaultGait = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'f' : 'm';
+let animSpeed = 1, running = false, zoom = 1.6, editing = 'P';
+
+// ---------- chargement des calques
+const IDX = {}, IMG = {};
+// une partie des planches est rangée dans le stockage de fichiers de la page : sprites/assets.json donne leur adresse
+let ASSETS = null;
+async function loadAssets() {
+  if (ASSETS) return;
+  try { ASSETS = await (await fetch('sprites/assets.json')).json(); } catch (e) { ASSETS = {}; }
+}
+const spriteUrl = f => (ASSETS && ASSETS[f]) || 'sprites/' + f;
+async function loadBody(b) {
+  if (!IDX[b]) {
+    await loadAssets();
+    const ix = await (await fetch(spriteUrl(b + '.json'))).json();
+    if (ix.nrect) {                                   // rectangles en binaire : int16 rangés par colonnes, compressés
+      const raw = ix.bin64 ? new Blob([Uint8Array.from(atob(ix.bin64), c => c.charCodeAt(0))]) : await (await fetch(spriteUrl(b + '.bin'))).blob();
+      const st = raw.stream().pipeThrough(new DecompressionStream('deflate'));
+      ix.R = new Int16Array(await new Response(st).arrayBuffer());
+    }
+    IDX[b] = ix;
+  }
+  return IDX[b];
+}
+function rectOf(ix, l, an, d, f) {                    // [x, y, w, h, dx, dy(, planche)] ou null
+  const pa = ix.patch && ix.patch[an];                 // animations refaites après coup : rangées dans des planches à part
+  if (pa) { const D = pa[l]; return (D && D[d] && D[d][f]) || null; }
+  const L = ix.layers[l]; if (!L || L[an] == null) return null;
+  if (!ix.R) { const A = L[an][d]; return (A && A[f]) || null; }
+  const i = L[an] + d * ix.anims[an].frames + f, n = ix.nrect, R = ix.R;
+  return R[2 * n + i] ? [R[i], R[n + i], R[2 * n + i], R[3 * n + i], R[4 * n + i], R[5 * n + i]] : null;
+}
+function sheetImg(b, s) {
+  const k = b + '__' + s;
+  if (!IMG[k]) { const im = new Image(); im.src = spriteUrl(k + '.png'); IMG[k] = im; }
+  return IMG[k];
+}
+function layerImg(b, l) {
+  const s = IDX[b] && IDX[b].src && IDX[b].src[l];   // petits calques regroupés dans une planche commune
+  const k = b + '__' + (s || l);
+  if (!IMG[k]) { const im = new Image(); im.src = spriteUrl(k + '.png'); IMG[k] = im; }
+  return IMG[k];
+}
+async function preload(a) {
+  const ix = await loadBody(a.body);
+  const ims = [...Object.keys(ix.layers).filter(isSkin), ...a.pieces].filter(l => ix.layers[l]).map(l => layerImg(a.body, l));
+  for (const s of ix.patchFiles || []) ims.push(sheetImg(a.body, s));
+  await Promise.all([...new Set(ims)].map(im => im.complete ? 0 : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); })));
+}
+
+// ---------- plateau iso
+const cv = document.getElementById('cv'), g = cv.getContext('2d');
+const N = 7, TW = 72, TH = 36, OX = 260, OY = 118;
+const toScreen = (i, j) => [OX + (i - j) * TW / 2, OY + (i + j) * TH / 2];
+function toTile(x, y) { const a = (x - OX) / (TW / 2), b = (y - OY) / (TH / 2); return [Math.round((a + b) / 2), Math.round((b - a) / 2)]; }
+function dirFrom(dx, dy) { const th = Math.atan2(dx, dy * 2); return ((Math.round(th / (Math.PI / 4)) % 8) + 8) % 8; }
+
+// ---------- persos
+function actor(body, i, j, dir) {
+  return { body, pieces: [...DEFAULTS[body]], gait: defaultGait(body), idleAnim: defaultIdle(body), i, j, x: 0, y: 0, dir, anim: defaultIdle(body), t: 0, path: [], dead: false, onEnd: null, hitDone: false, queue: [] };
+}
+const P = actor('freya', 2, 4, 1), E = actor('monster', 4, 2, 5);
+for (const a of [P, E]) [a.x, a.y] = toScreen(a.i, a.j);
+const rest = a => play(a, a.idleAnim);
+const pickOne = l => l[Math.floor(Math.random() * l.length)];
+// une animation absente pour ce corps (les bêtes n'ont que quelques clips) : la plus proche qu'il possède
+function resolve(body, anim) {
+  const has = x => IDX[body] && IDX[body].anims[x];
+  if (!IDX[body] || has(anim)) return anim;
+  const tries = LOOP[anim] ? (anim.startsWith('course') ? ['course', 'marche', 'idle'] : anim.startsWith('marche') ? ['marche', 'idle'] : ['idle'])
+    : anim.startsWith('mort') ? ['mort', 'roulade', 'jab'] : anim.startsWith('touche') ? ['touche', 'jab'] : ['jab', 'idle'];
+  return tries.find(has) || anim;
+}
+function play(a, anim, onEnd) { a.anim = resolve(a.body, anim); a.t = 0; a.onEnd = onEnd || null; a.hitDone = false; warm(a); }
+const frames = a => (IDX[a.body] && IDX[a.body].anims[a.anim] || { frames: 1 }).frames;
+function face(a, b) { a.dir = dirFrom(b.x - a.x, b.y - a.y); }
+const adjacent = (a, b) => Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j)) === 1;
+const inside = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
+const busy = a => !LOOP[a.anim] || a.dead;
+
+function pathTo(a, ti, tj) {
+  const p = []; let i = a.i, j = a.j, guard = 30;
+  while ((i !== ti || j !== tj) && guard--) {
+    const ni = i + Math.sign(ti - i), nj = j + Math.sign(tj - j); let step = [ni, nj];
+    if (ni === E.i && nj === E.j && a === P) { if (ti === E.i && tj === E.j) break; step = (ni !== i && !(ni === E.i && j === E.j)) ? [ni, j] : [i, nj]; }
+    [i, j] = step; p.push(step);
+  }
+  return p;
+}
+
+// ---------- actions et combos
+function attack(name) {
+  if (!E.dead) face(P, E);                              // toute attaque se tourne vers l'adversaire, à portée ou non
+  play(P, name, () => { const nx = P.queue.shift(); nx ? attack(nx) : rest(P); });
+}
+function act(name) {
+  if (name === 'tourne') { P.dir = (P.dir + 1) % 8; return; }
+  if (name === 'mort') { if (P.dead) { P.dead = false; rest(P); } else { P.path = []; P.queue = []; play(P, pickOne(['mort', 'mort2', 'mort3']), () => { P.dead = true; }); } return; }
+  if (P.dead) return;
+  P.path = []; P.queue = [];
+  if (name === 'roulade') {
+    const v = [[0,1],[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1]];
+    const best = v.map(([di, dj]) => { const [x, y] = toScreen(P.i + di, P.j + dj); return [di, dj, dirFrom(x - P.x, y - P.y)]; }).find(d => d[2] === P.dir);
+    play(P, 'roulade', () => rest(P));
+    if (best) {
+      let ti = P.i, tj = P.j;
+      for (let s = 0; s < 2; s++) { const ni = ti + best[0], nj = tj + best[1]; if (!inside(ni, nj) || (ni === E.i && nj === E.j)) break; ti = ni; tj = nj; }
+      P.roll = { from: [P.x, P.y], to: toScreen(ti, tj), ti, tj };
+    }
+    return;
+  }
+  if (name === 'touche') { play(P, pickOne(['touche', 'touche2']), () => rest(P)); return; }
+  attack(name);
+}
+document.getElementById('actions').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.toggle) { running = !running; b.setAttribute('aria-pressed', running); return; }
+  if (b.dataset.combo) { if (P.dead) return; P.path = []; const seq = b.dataset.combo.split(','); P.queue = seq.slice(1); attack(seq[0]); return; }
+  act(b.dataset.act);
+});
+document.getElementById('spells').addEventListener('click', e => { const b = e.target.closest('button'); if (b) castSpell(b.dataset.spell); });
+cv.addEventListener('click', e => {
+  if (P.dead || busy(P)) return;
+  const r = cv.getBoundingClientRect();
+  const x = (e.clientX - r.left) * cv.width / r.width, y = (e.clientY - r.top) * cv.height / r.height;
+  const cx = cv.width / 2, cy = cv.height / 2;
+  const fx = zoom === 1 ? cx : P.x, fy = zoom === 1 ? cy : P.y - 40;
+  const [ti, tj] = toTile(fx + (x - cx) / zoom, fy + (y - cy) / zoom);
+  if (!inside(ti, tj)) return;
+  if (ti === E.i && tj === E.j && adjacent(P, E)) { act('jab'); return; }
+  P.path = pathTo(P, ti, tj);
+});
+
+// ---------- interface : garde-robe
+function chipRow(el, items, isOn, pick, cls) {
+  el.innerHTML = '';
+  for (const [k, label] of items) {
+    const b = document.createElement('button'); b.id = el.id + '-' + String(k).replace(/\W/g, '-'); b.textContent = label;
+    if (cls) b.className = cls; b.setAttribute('aria-pressed', isOn(k));
+    b.onclick = async () => { await pick(k); render(); };
+    el.appendChild(b);
+  }
+}
+async function render() {
+  const a = editing === 'P' ? P : E, ix = await loadBody(a.body);
+  chipRow(document.getElementById('who'), [['P', 'Ton perso'], ['E', 'Adversaire']], k => editing === k, k => { editing = k; });
+  chipRow(document.getElementById('bodies'), Object.entries(BODY_LABEL), k => a.body === k, async k => {
+    a.body = k; a.pieces = [...DEFAULTS[k]]; a.colors = {}; a.gait = defaultGait(k); a.idleAnim = defaultIdle(k); if (LOOP[a.anim]) rest(a); await loadBody(k); await refresh(a);
+  });
+  chipRow(document.getElementById('presets'), [['orig', "D'origine"], ['nu', 'Sans tenue']], () => false, async k => {
+    a.pieces = k === 'orig' ? [...DEFAULTS[a.body]] : []; await refresh(a);
+  });
+  chipRow(document.getElementById('shoes'), [['over', 'Par-dessus le pantalon'], ['under', 'Sous le pantalon']], k => (k === 'under') === !!a.shoesUnder, k => { a.shoesUnder = k === 'under'; });
+  // couleurs : peau (préréglages + nuancier libre), cheveux (préréglages, puis 1 à 3 couleurs en dégradé de haut en bas)
+  const skinEl = document.getElementById('skin');
+  chipRow(skinEl, SKIN_PRESETS, k => (a.skin || '') === k, k => { a.skin = k; warm(a); }, 'piece');
+  skinEl.querySelectorAll('button').forEach((b, i) => { const c = SKIN_PRESETS[i][0]; if (c) b.insertAdjacentHTML('afterbegin', `<span class="swatch" style="background:${c}"></span>`); });
+  const sk = document.createElement('label'); sk.innerHTML = 'Libre <input type="color" aria-label="Couleur de peau libre">';
+  const ski = sk.querySelector('input'); ski.value = a.skin || '#d19a6a';
+  ski.addEventListener('input', () => { a.skin = ski.value; FCACHE.clear(); warm(a); skinEl.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); });
+  skinEl.appendChild(sk);
+  const hp = document.getElementById('hairpal');
+  chipRow(hp, HAIR_PRESETS.map(([n], i) => [i, n]), i => JSON.stringify(a.hairCols || []) === JSON.stringify(HAIR_PRESETS[i][1]), i => { a.hairCols = [...HAIR_PRESETS[i][1]]; warm(a); }, 'piece');
+  hp.querySelectorAll('button').forEach((b, i) => { const c = HAIR_PRESETS[i][1]; if (c.length) b.insertAdjacentHTML('afterbegin', `<span class="swatch" style="background:${c.length > 1 ? `linear-gradient(${c.join(',')})` : c[0]}"></span>`); });
+  const hc = document.getElementById('haircols'); hc.innerHTML = '';
+  const cols = a.hairCols && a.hairCols.length ? a.hairCols : [];
+  const nb = document.createElement('span'); nb.className = 'chips';
+  for (const n of [1, 2, 3]) {
+    const b = document.createElement('button'); b.className = 'piece'; b.textContent = n === 1 ? 'Unie' : `Dégradé ${n} couleurs`;
+    b.setAttribute('aria-pressed', cols.length === n);
+    b.onclick = () => { const base = cols.length ? cols : ['#8a5634']; a.hairCols = Array.from({ length: n }, (_, i) => base[Math.min(i, base.length - 1)] || base[0]); if (n > 1 && a.hairCols.every(c => c === a.hairCols[0])) a.hairCols = a.hairCols.map((c, i) => i ? ['#e8b896', '#f3d6c4'][i - 1] : c); warm(a); render(); };
+    nb.appendChild(b);
+  }
+  hc.appendChild(nb);
+  cols.forEach((c, i) => {
+    const lb = document.createElement('label'); lb.innerHTML = `${cols.length > 1 ? ['Haut', cols.length === 3 ? 'Milieu' : 'Pointes', 'Pointes'][i] : 'Teinte'} <input type="color" aria-label="Couleur de cheveux ${i + 1}">`;
+    const inp = lb.querySelector('input'); inp.value = c;
+    inp.addEventListener('input', () => { a.hairCols[i] = inp.value; FCACHE.clear(); warm(a); hp.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); });
+    hc.appendChild(lb);
+  });
+  // panoplies (toutes faites + celles du joueur, gardées dans ce navigateur)
+  a.colors ??= {};
+  const mine = loadMySets(), allSets = [...SETS.map(([n, v]) => [n, v, false]), ...mine.map(m => [m.name, m.v, true])];
+  const setsEl = document.getElementById('sets');
+  chipRow(setsEl, [...allSets.map((st, i) => [i, st[0] + (st[2] ? ' ★' : '')]), ['save', '+ Enregistrer ma tenue'], ...(mine.length ? [['clear', 'Effacer mes tenues']] : [])], () => false, async k => {
+    if (k === 'clear') { saveMySets([]); return; }
+    if (k === 'save') {
+      const ni = document.getElementById('setname'), name = (ni.value || '').trim() || 'Ma tenue ' + (mine.length + 1); ni.value = '';
+      const v = {}; for (const p of a.pieces) v[p] = a.colors[p] || {};
+      mine.push({ name, v, skin: a.skin || '', hair: a.hairCols || [] }); saveMySets(mine); return;
+    }
+    const [, v, own] = allSets[k];
+    const ids = Object.keys(v).filter(p => ix.layers[p]);
+    const keepHair = a.pieces.filter(p => ix.catalog[p] && ix.catalog[p].slot === 'cheveux');
+    a.pieces = [...keepHair]; a.colors = {};
+    for (const p of ids) { const sl = ix.catalog[p] && ix.catalog[p].slot; a.pieces = a.pieces.filter(q => !(ix.catalog[q] && ix.catalog[q].slot === sl)); a.pieces.push(p); if (v[p] && (v[p].c || v[p].h)) a.colors[p] = { ...v[p] }; }
+    if (own) { const m = mine[k - SETS.length]; if (m.skin !== undefined) a.skin = m.skin; if (m.hair) a.hairCols = [...m.hair]; }
+    await refresh(a);
+  }, 'piece');
+  // couleur d'une pièce portée : peinture d'une couleur (ombres gardées) ou décalage des teintes (motifs gardés)
+  const worn = a.pieces.filter(p => ix.catalog[p] && ix.catalog[p].slot !== 'cheveux');
+  if (!worn.includes(a.eqSel)) a.eqSel = worn[0];
+  chipRow(document.getElementById('eqpick'), worn.map(p => [p, ix.catalog[p].label]), p => a.eqSel === p, p => { a.eqSel = p; }, 'piece');
+  const eqc = document.getElementById('eqcol'), hueIn = document.getElementById('eqhue'), hueOut = document.getElementById('eqhue-out');
+  document.getElementById('eqhue-wrap').hidden = !a.eqSel;
+  if (a.eqSel) {
+    const cur = a.colors[a.eqSel] || {};
+    chipRow(eqc, EQ_PRESETS, k => (cur.c || '') === k && !cur.h, k => { a.colors[a.eqSel] = k ? { c: k } : {}; warm(a); }, 'piece');
+    eqc.querySelectorAll('button').forEach((b, i) => { const c = EQ_PRESETS[i][0]; if (c) b.insertAdjacentHTML('afterbegin', `<span class="swatch" style="background:${c}"></span>`); });
+    const lb = document.createElement('label'); lb.innerHTML = 'Libre <input type="color" aria-label="Couleur libre de la pièce">';
+    const ci = lb.querySelector('input'); ci.value = cur.c || '#8a8f99';
+    ci.addEventListener('input', () => { a.colors[a.eqSel] = { c: ci.value }; hueIn.value = 0; hueOut.textContent = '0°'; FCACHE.clear(); warm(a); eqc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); });
+    eqc.appendChild(lb);
+    hueIn.value = cur.h || 0; hueOut.textContent = (cur.h || 0) + '°';
+    hueIn.oninput = () => { const h = +hueIn.value; a.colors[a.eqSel] = h ? { h } : {}; hueOut.textContent = h + '°'; FCACHE.clear(); warm(a); eqc.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); };
+  } else eqc.innerHTML = '<span class="hint">Aucune pièce portée.</span>';
+  // pièces disponibles pour ce corps, rangées par emplacement ; une seule pièce par emplacement
+  const cat = ix.catalog, wr = document.getElementById('wardrobe'); wr.innerHTML = '';
+  for (const slot of SLOT_ORDER) {
+    const ids = Object.keys(cat).filter(id => cat[id].slot === slot && ix.layers[id]);
+    if (!ids.length) continue;
+    const row = document.createElement('div'); row.className = 'slot';
+    row.innerHTML = `<span class="label">${SLOT_LABEL[slot]}</span><div class="chips" id="slot-${slot}"></div>`;
+    wr.appendChild(row);
+    chipRow(row.querySelector('.chips'), ids.map(id => [id, cat[id].label]), id => a.pieces.includes(id), async id => {
+      const on = a.pieces.includes(id);
+      a.pieces = a.pieces.filter(p => cat[p] && cat[p].slot !== slot);
+      if (!on) a.pieces.push(id);
+      await refresh(a);
+    }, 'piece');
+  }
+  chipRow(document.getElementById('idle'), [['idle', 'Onyx'], ['idle_f', 'Féminine'], ['idle_f2', 'Féminine 2'], ['idle_mil', 'Militaire'], ['idle_combat', 'Combat'], ['idle_epee', 'Épée'], ['idle_magie', 'Mage'], ['idle_zombie', 'Zombie'], ['garde_boxe', 'Garde boxe'], ['ginga', 'Ginga'], ['bd_pret', 'Breakdance']], k => a.idleAnim === k, k => { a.idleAnim = k; if (LOOP[a.anim] && !a.path.length) rest(a); });
+  chipRow(document.getElementById('gait'), [['m', 'Masculine (Onyx)'], ['f', 'Féminine']], k => P.gait === k, k => { P.gait = E.gait = k; });
+  chipRow(document.getElementById('zoom'), [[1, 'Plateau'], [1.6, 'Proche'], [2.4, 'Très proche']], k => zoom === +k, k => { zoom = +k; });
+}
+async function refresh(a) {
+  const l = document.getElementById('loading'); l.hidden = false;
+  await preload(a); l.hidden = true;
+  const keep = new Set([P.body, E.body]);
+  for (const k of Object.keys(IMG)) if (!keep.has(k.split('__')[0])) { IMG[k].src = ''; delete IMG[k]; }
+  for (const k of [...FCACHE.keys()]) if (!keep.has(k.split('|')[0])) FCACHE.delete(k);
+  warm(a);
+}
+document.getElementById('speed').addEventListener('input', e => {
+  animSpeed = +e.target.value; document.getElementById('speed-out').textContent = '×' + animSpeed.toFixed(2).replace(/\.?0+$/, '');
+});
+
+// ---------- assemblage d'un perso : calques -> contour -> plateau
+const comp = document.createElement('canvas'), cg = comp.getContext('2d');
+const tint = document.createElement('canvas'), tg = tint.getContext('2d');
+const HAIRCOL = {};
+function hairColor(b, h) {                                  // couleur moyenne des pixels de la coupe (calculée une fois)
+  const k = b + '__' + h; if (HAIRCOL[k]) return HAIRCOL[k];
+  const pre = IDX[b] && IDX[b].haircol && IDX[b].haircol[h]; if (pre) return (HAIRCOL[k] = pre);
+  const im = layerImg(b, h); if (!im.complete || !im.naturalWidth) return '#3a2a20';
+  const c = document.createElement('canvas'); c.width = Math.min(256, im.naturalWidth); c.height = Math.min(256, im.naturalHeight);
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data;
+  let R = 0, G = 0, B = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { R += d[i]; G += d[i + 1]; B += d[i + 2]; n++; }
+  return (HAIRCOL[k] = n ? `rgb(${R / n * 0.8 | 0},${G / n * 0.8 | 0},${B / n * 0.8 | 0})` : '#3a2a20');
+}
+const sil = document.createElement('canvas'), sg = sil.getContext('2d');
+// Recoloration : la luminosité de chaque pixel (rapportée à la luminosité moyenne de la peau ou de la coupe)
+// module la couleur choisie ; plus sombre que la moyenne -> ombre, plus clair -> reflet vers le blanc.
+const rc = document.createElement('canvas'), rg = rc.getContext('2d', { willReadFrequently: true });
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const lum = (r, g, b) => (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+const SKINREF = {};
+function skinRef(b) {                                  // luminosité moyenne de la peau du corps (une fois, sur l'image d'attente)
+  if (SKINREF[b]) return SKINREF[b];
+  const ix = IDX[b]; const l = ['peau_torse', 'peau_tete', 'peau_bras', 'peau_corps', 'base'].find(l => ix.layers[l]); if (!l) return 0.6;
+  const an = ix.anims.idle_f ? 'idle_f' : 'idle', r = rectOf(ix, l, an, 0, 0), im = r && (r[6] ? sheetImg(b, r[6]) : layerImg(b, l));
+  if (!r || !im.complete || !im.naturalWidth) return 0.6;
+  rc.width = r[2]; rc.height = r[3]; rg.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+  const d = rg.getImageData(0, 0, r[2], r[3]).data; let s = 0, n = 0;
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 128) { s += lum(d[i], d[i + 1], d[i + 2]); n++; }
+  return (SKINREF[b] = n ? s / n : 0.6);
+}
+const LREF = {};
+function layerRef(b, l) {                              // luminosité moyenne d'une pièce (sur quelques images d'attente)
+  const k = b + '__' + l; if (LREF[k]) return LREF[k];
+  const ix = IDX[b], an = ix.anims.idle_f ? 'idle_f' : 'idle'; let s = 0, n = 0, ok = true;
+  for (const d of [0, 2, 4]) {
+    const r = rectOf(ix, l, an, d, 0); if (!r) continue;
+    const im = r[6] ? sheetImg(b, r[6]) : layerImg(b, l); if (!im.complete || !im.naturalWidth) { ok = false; continue; }
+    rc.width = r[2]; rc.height = r[3]; rg.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+    const dd = rg.getImageData(0, 0, r[2], r[3]).data;
+    for (let i = 0; i < dd.length; i += 4) if (dd[i + 3] > 128) { s += lum(dd[i], dd[i + 1], dd[i + 2]); n++; }
+  }
+  const v = n ? Math.max(0.06, s / n) : 0.5; if (ok && n) LREF[k] = v; return v;
+}
+function hueShifted(im, r, deg) {                    // rotation des teintes (les gris restent gris)
+  rc.width = r[2]; rc.height = r[3]; rg.clearRect(0, 0, r[2], r[3]); rg.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+  const id = rg.getImageData(0, 0, r[2], r[3]), d = id.data, t = deg * Math.PI / 180, c = Math.cos(t), sn = Math.sin(t);
+  const m = [.213 + c * .787 - sn * .213, .715 - c * .715 - sn * .715, .072 - c * .072 + sn * .928,
+             .213 - c * .213 + sn * .143, .715 + c * .285 + sn * .140, .072 - c * .072 - sn * .283,
+             .213 - c * .213 - sn * .787, .715 - c * .715 + sn * .715, .072 + c * .928 + sn * .072];
+  for (let i = 0; i < d.length; i += 4) { if (!d[i + 3]) continue; const R = d[i], G = d[i + 1], B = d[i + 2];
+    d[i] = m[0] * R + m[1] * G + m[2] * B; d[i + 1] = m[3] * R + m[4] * G + m[5] * B; d[i + 2] = m[6] * R + m[7] * G + m[8] * B; }
+  rg.putImageData(id, 0, 0); return rc;
+}
+function hairRef(b, h) { const c = hairColor(b, h); const m = /^#/.test(c) ? hex(c) : (c.match(/\d+/g) || [90, 60, 40]).map(Number); return Math.max(0.08, lum(...m) / 0.8); }
+function recolored(im, r, cols, ref) {               // -> canevas recolorié du morceau r ; cols : 1 couleur ou dégradé de haut en bas
+  rc.width = r[2]; rc.height = r[3]; rg.clearRect(0, 0, r[2], r[3]); rg.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+  const id = rg.getImageData(0, 0, r[2], r[3]), d = id.data, C = cols.map(hex), H = r[3];
+  for (let y = 0; y < H; y++) {
+    let T = C[0];
+    if (C.length > 1) { const t = H > 1 ? y / (H - 1) * (C.length - 1) : 0, k = Math.min(C.length - 2, Math.floor(t)), u = t - k; T = [0, 1, 2].map(j => C[k][j] + (C[k + 1][j] - C[k][j]) * u); }
+    for (let x = 0; x < r[2]; x++) {
+      const i = (y * r[2] + x) * 4; if (!d[i + 3]) continue;
+      const s = lum(d[i], d[i + 1], d[i + 2]) / ref;
+      for (let j = 0; j < 3; j++) d[i + j] = s <= 1 ? T[j] * s : T[j] + (255 - T[j]) * Math.min(1, (s - 1) * 0.7);
+    }
+  }
+  rg.putImageData(id, 0, 0); return rc;
+}
+// Les images assemblées sont gardées en cache : sur téléphone, redessiner chaque image depuis les grandes planches
+// à chaque affichage forçait le navigateur à les redécoder sans arrêt (animations au ralenti).
+const FCACHE = new Map(), FCACHE_MAX = 220;
+let OUTLINE = null;
+function composite(a, fOverride) {
+  const ix = IDX[a.body]; if (!ix) return null;
+  const [cw, ch] = ix.cell;
+  const mirror = a.dir >= 5, d = mirror ? 8 - a.dir : a.dir;      // directions 5-7 = miroir de 3-1
+  const f = fOverride ?? Math.min(frames(a) - 1, Math.floor(a.t));
+  const key = [a.body, a.pieces.join(','), a.shoesUnder ? 1 : 0, a.anim, d, f, mirror ? 1 : 0, a.skin || '', (a.hairCols || []).join(','), JSON.stringify(a.colors || {})].join('|');
+  const ax = (mirror ? cw - ix.anchor[0] : ix.anchor[0]) + 1, ay = ix.anchor[1] + 1;
+  const hit = FCACHE.get(key);
+  if (hit) { FCACHE.delete(key); FCACHE.set(key, hit); return { canvas: hit, ax, ay }; }
+  if (comp.width !== cw + 2 || comp.height !== ch + 2) { comp.width = cw + 2; comp.height = ch + 2; }
+  let complete = true;
+  const back = d >= 3;                                           // perso vu de dos : la cape passe devant
+  const bySlot = {}; for (const p of a.pieces) { const s = ix.catalog[p] && ix.catalog[p].slot; if (s) (bySlot[s] ??= []).push(p); }
+  // morceaux de peau recouverts par une pièce portée : cachés (sauf le crâne, peint de la couleur des cheveux)
+  const hidden = new Set(a.pieces.flatMap(p => (ix.catalog[p] && ix.catalog[p].slot !== 'cheveux' && ix.catalog[p].covers) || []));
+  if ((bySlot.tete || []).some(hidesHair)) delete bySlot.cheveux;
+  const hair = (bySlot.cheveux || [])[0];
+  const skin = Object.keys(ix.layers).filter(l => isSkin(l) && !hidden.has(l.slice(5)));
+  const draw = a.shoesUnder ? DRAW.map(s => s === 'jambes' ? 'pieds' : s === 'pieds' ? 'jambes' : s) : DRAW;
+  const order = [...(back ? [] : bySlot.dos || []), ...skin, ...draw.flatMap(s => bySlot[s] || []), ...(back ? bySlot.dos || [] : [])];
+  cg.clearRect(0, 0, comp.width, comp.height);
+  cg.save(); if (mirror) { cg.translate(comp.width, 0); cg.scale(-1, 1); }
+  for (const l of order) {
+    const r = rectOf(ix, l, a.anim, d, f);
+    const im = r && r[6] ? sheetImg(a.body, r[6]) : layerImg(a.body, l);
+    if (!r) continue;
+    if (!im.complete || !im.naturalWidth) { complete = false; continue; }
+    const hcols = a.hairCols && a.hairCols.length ? a.hairCols : null;
+    if (l === 'peau_crane' && hair) {                     // crâne sous les cheveux : rempli de leur couleur
+      tint.width = r[2]; tint.height = r[3]; tg.globalCompositeOperation = 'source-over';
+      tg.drawImage(im, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+      if (hcols) { const c = hex(hcols[0]).map(v => v * 0.8 | 0); tg.globalCompositeOperation = 'source-in'; tg.fillStyle = `rgb(${c})`; }
+      else { tg.globalCompositeOperation = 'source-in'; tg.fillStyle = hairColor(a.body, hair); }
+      tg.fillRect(0, 0, r[2], r[3]);
+      cg.drawImage(tint, 1 + r[4], 1 + r[5]); continue;
+    }
+    if (a.skin && isSkin(l)) { cg.drawImage(recolored(im, r, [a.skin], skinRef(a.body)), 1 + r[4], 1 + r[5]); continue; }
+    if (hcols && l === hair) { cg.drawImage(recolored(im, r, hcols, hairRef(a.body, hair)), 1 + r[4], 1 + r[5]); continue; }
+    const ec = a.colors && a.colors[l];
+    if (ec && ec.c) { cg.drawImage(recolored(im, r, [ec.c], layerRef(a.body, l)), 1 + r[4], 1 + r[5]); continue; }
+    if (ec && ec.h) { cg.drawImage(hueShifted(im, r, ec.h), 1 + r[4], 1 + r[5]); continue; }
+    cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4], 1 + r[5], r[2], r[3]);
+  }
+  cg.restore();
+  // contour sombre de 1 px autour du perso assemblé
+  const out = complete ? document.createElement('canvas') : sil, og = complete ? out.getContext('2d') : sg;
+  if (out.width !== cw + 2 || out.height !== ch + 2) { out.width = cw + 2; out.height = ch + 2; }
+  og.clearRect(0, 0, out.width, out.height);
+  og.globalCompositeOperation = 'source-over';
+  for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) og.drawImage(comp, ox, oy);
+  OUTLINE ??= getComputedStyle(document.documentElement).getPropertyValue('--outline');
+  og.globalCompositeOperation = 'source-in'; og.fillStyle = OUTLINE; og.fillRect(0, 0, out.width, out.height);
+  og.globalCompositeOperation = 'source-over'; og.drawImage(comp, 0, 0);
+  if (complete) { FCACHE.set(key, out); while (FCACHE.size > FCACHE_MAX) FCACHE.delete(FCACHE.keys().next().value); }
+  return { canvas: out, ax, ay };
+}
+// au lancement d'une animation, toutes ses images sont assemblées d'un coup (un seul décodage des planches)
+function warm(a) {
+  if (!IDX[a.body]) return;
+  for (let f = 0; f < frames(a); f++) composite(a, f);
+}
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { OUTLINE = null; FCACHE.clear(); });
+
+// ---------- boucle
+// ---------- effets de sorts et d'impacts (dessinés en pixels par-dessus le plateau)
+const ELEM = { feu: ['#fff2a8', '#ff9a2a', '#d2361c'], eau: ['#e2f8ff', '#4ab4ff', '#1f4fc0'], air: ['#ffffff', '#c4ffe0', '#3cc884'],
+  terre: ['#f4dca4', '#c08a44', '#5e3a1c'], neutre: ['#ffffff', '#d0ccdc', '#7a7590'], soin: ['#ffffff', '#9dffa8', '#2fb35a'], ombre: ['#e8d0ff', '#9a5cff', '#3a1a6a'] };
+const ELEM_LABEL = { feu: 'Feu', eau: 'Eau', air: 'Air', terre: 'Terre', neutre: 'Neutre' };
+let element = 'feu', shake = 0;
+const FX = [], GROUND = [];
+const rnd = (a, b) => a + Math.random() * (b - a);
+const chest = a => [a.x, a.y - 44], feet = a => [a.x, a.y];
+function px(x, y, sz, c) { g.fillStyle = c; g.fillRect(Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz); }
+function burst(x, y, pal, n = 14, sp = 70, life = .45, up = 0) {
+  for (let i = 0; i < n; i++) { const a = rnd(0, Math.PI * 2), v = rnd(sp * .3, sp);
+    FX.push({ k: 'p', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v * .6 - up, t: 0, life: rnd(life * .6, life), c: pal[i % 3], sz: pick([2, 2, 3]) }); }
+}
+const pick = l => l[Math.floor(Math.random() * l.length)];
+function number(a, txt, c) { const [x, y] = chest(a); FX.push({ k: 'n', x: x + rnd(-6, 6), y: y - 26, t: 0, life: 1.1, txt, c }); }
+// coup qui touche l'adversaire : étincelles, chiffre, réaction, secousse si fort
+function hit(target, from, dmg, pal, strong, quiet) {
+  if (target.dead) return;
+  const [x, y] = chest(target);
+  if (!quiet) {                                          // coup au contact : étincelle pixelfx orientée dans le sens du coup
+    const a = ang(chest(from), [x, y]), flip = Math.cos(a) < 0, an = flip ? Math.atan2(Math.sin(a), -Math.cos(a)) : a;
+    pfx(strong ? 'critHit' : (pal[0] === '#ffffff' ? 'hitSpark' : 'bluntHit'), x, y, { angle: flip ? -an : an, flip });
+  }
+  number(target, '-' + dmg, pal[1]); if (strong) shake = Math.max(shake, 5);
+  face(target, from); play(target, pickOne(['touche', 'touche2']), () => rest(target));
+}
+function tileCenter(i, j) { return toScreen(i, j); }
+// ---------- effets pixelfx (bibliothèque MIT de Patch et Hugo Duprez) : chaque effet se dessine dans son propre
+// petit tampon de pixels, agrandi ×2 pour l'échelle des persos ; « back » derrière les persos, « front » devant.
+const PS = 2, PFXI = [];
+const RAMP = { feu: ['#4a1712', '#8a1f17', '#c9281f', '#f2561d', '#ff8a2a', '#ffc23d', '#ffe26b', '#fff3a6', '#ffffff'],
+  eau: ['#0a1430', '#10275a', '#173f8a', '#1f5fc0', '#2f86e6', '#5ab4ff', '#9ad8ff', '#d8f2ff', '#ffffff'],
+  air: ['#0a2418', '#124030', '#1a6a48', '#22955e', '#3cc884', '#7ae8ac', '#b8ffd4', '#e8fff2', '#ffffff'],
+  terre: ['#1a0e08', '#2e1a10', '#4a2c18', '#6a4222', '#8e5c30', '#b47e44', '#d8a868', '#f0d29a', '#fff4d8'],
+  neutre: ['#141221', '#231f33', '#36314a', '#4d4762', '#68617d', '#8a839e', '#b3adc4', '#e2def0', '#ffffff'] };
+function pfx(name, x, y, o = {}) {                     // lance un effet ; o : angle, flip, palette, life (pour les boucles), move
+  if (!window.PFX) return null;
+  const mod = PFX.FX[name], m = mod.meta, rot = o.angle != null;
+  const side = rot ? Math.ceil(Math.max(...m.size) * 1.6) : 0, w = rot ? side : m.size[0], h = rot ? side : m.size[1];
+  const ox = rot ? side / 2 : m.origin[0], oy = rot ? side / 2 : m.origin[1];
+  const opts = { x: ox, y: oy, seed: Math.random() * 1e6 | 0 }; if (o.angle != null) opts.angle = o.angle; if (o.flip) opts.flip = true; if (o.palette) opts.palette = o.palette;
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const it = { fx: PFX.createFx(mod, opts), frame: PFX.createFrame(w, h), c, cx: c.getContext('2d'), img: new ImageData(w, h), w, h, ox, oy, x, y, t: 0, life: o.life, move: o.move, onArrive: o.onArrive, at: o.at, onAt: o.onAt, follow: o.follow };
+  PFXI.push(it); return it;
+}
+function updatePfx(dt) {
+  for (let i = PFXI.length - 1; i >= 0; i--) {
+    const it = PFXI[i]; it.t += dt; it.fx.update(dt);
+    if (it.follow) { const [fx, fy] = it.follow(); it.x = fx; it.y = fy; }
+    if (it.move) { const m = it.move, k = Math.min(1, it.t / m.dur); it.x = m.x0 + (m.x1 - m.x0) * k; it.y = m.y0 + (m.y1 - m.y0) * k - Math.sin(k * Math.PI) * (m.arc || 0);
+      if (k >= 1) { it.move = null; it.fx.stop(); it.dead = true; if (it.onArrive) it.onArrive(); } }
+    if (it.onAt && it.t >= it.at) { const f = it.onAt; it.onAt = null; f(); }
+    if (it.life && it.t >= it.life) it.fx.stop();
+    if (it.dead || it.fx.done()) PFXI.splice(i, 1);
+  }
+}
+function drawPfx(layer) {
+  for (const it of PFXI) {
+    PFX.clearFrame(it.frame); it.fx.draw(it.frame, layer); PFX.composite(it.frame, it.img.data, null);
+    it.cx.putImageData(it.img, 0, 0); g.drawImage(it.c, Math.round(it.x - it.ox * PS), Math.round(it.y - it.oy * PS), it.w * PS, it.h * PS);
+  }
+}
+const ang = (a, b) => { const [x0, y0] = a, [x1, y1] = b; return Math.atan2(y1 - y0, x1 - x0); };
+// position d'une main dans l'image affichée (mesurée sur le squelette 3D au rendu) ; sinon devant la poitrine
+function handPos(a, which) {
+  const ix = IDX[a.body], H = ix && ix.hands && ix.hands[a.anim];
+  const mirror = a.dir >= 5, d = mirror ? 8 - a.dir : a.dir, f = Math.min(frames(a) - 1, Math.floor(a.t));
+  const hh = H && H[d] && H[d][f];
+  if (hh) {
+    let pts = hh.filter(Boolean); if (!pts.length) pts = null;
+    if (pts) {
+      const [ax, ay] = ix.anchor; const toW = ([hx, hy]) => [a.x + (mirror ? -(hx - ax) : hx - ax), a.y + (hy - ay)];
+      const W = pts.map(toW);
+      if (which === 'both' && W.length === 2) return [(W[0][0] + W[1][0]) / 2, (W[0][1] + W[1][1]) / 2];
+      const tgt = chest(E); W.sort((u, v) => Math.hypot(u[0] - tgt[0], u[1] - tgt[1]) - Math.hypot(v[0] - tgt[0], v[1] - tgt[1]));
+      return W[0];                                      // la main la plus proche de la cible
+    }
+  }
+  const [x, y] = chest(a), t = chest(E), an = Math.atan2(t[1] - y, t[0] - x); return [x + Math.cos(an) * 16, y - 2 + Math.sin(an) * 8];
+}
+function behind(a, b, k = 1) {                         // case derrière b par rapport à a (pour la poussée)
+  const di = Math.sign(b.i - a.i), dj = Math.sign(b.j - a.j); return [b.i + di * k, b.j + dj * k];
+}
+// sorts : animation jouée, instant du lancer (fraction), et ce qui se passe à ce moment
+const IMPACT = { feu: 'manaBurst', eau: 'splash', air: 'zapHit', terre: 'dirtExplosion', neutre: 'manaBurst' };
+const dmgOf = (a, b) => a + (Math.random() * (b - a + 1) | 0);
+function projectile(name, palette, dmg, impact, impactPal, speed = 260) {
+  const [x0, y0] = handPos(P), [x1, y1] = chest(E), a = ang([x0, y0], [x1, y1]), d = Math.hypot(x1 - x0, y1 - y0);
+  const flip = Math.cos(a) < 0, an = flip ? Math.atan2(y1 - y0, x0 - x1) : a;   // les effets regardent à droite : on retourne vers la gauche
+  pfx(name, x0, y0, { flip, angle: flip ? -an : an, palette, move: { x0, y0, x1, y1, dur: Math.max(.2, d / speed) },
+    onArrive: () => { pfx(impact, x1, impact === 'dirtExplosion' || impact === 'smallExplosion' ? E.y : y1, { palette: impactPal }); hit(E, P, dmg, ELEM[element], true, true); } });
+}
+const SPELLS = {
+  projectile: { anim: 'magie', at: .55, go: () => projectile('plasmaShot', RAMP[element], dmgOf(9, 14), IMPACT[element], element === 'eau' ? undefined : RAMP[element]) },
+  eclair: { anim: 'magie2', at: .55, go: () => { const it = pfx('lightningStrike', E.x, E.y, { palette: element === 'air' ? undefined : RAMP[element] }); it.at = .73; it.onAt = () => hit(E, P, dmgOf(12, 18), ELEM[element], true, true); } },
+  zone: { anim: 'magie_zone', at: .55, go: () => {
+    const Z = { feu: ['fireRing', .3], eau: ['geyser', 1.1], air: ['tornado', .7], terre: ['earthSpike', .35], neutre: ['frostNova', .4] }[element];
+    const it = pfx(Z[0], E.x, E.y, { palette: element === 'neutre' ? RAMP.neutre : undefined, life: Z[0] === 'tornado' ? 2 : undefined }); it.at = Z[1]; it.onAt = () => hit(E, P, dmgOf(9, 15), ELEM[element], false, true); } },
+  boule_feu: { anim: 'boule_feu', at: .6, go: () => projectile('fireball', undefined, dmgOf(14, 20), 'smallExplosion', undefined, 240) },
+  pousse: { anim: 'magie', at: .55, go: () => { const it = pfx('groundSlam', E.x, E.y, { palette: element === 'terre' ? undefined : RAMP[element] }); it.at = .05;
+    it.onAt = () => { if (E.dead) return; hit(E, P, 6, ELEM[element], true, true); const [ni, nj] = behind(P, E); if (inside(ni, nj) && !(ni === P.i && nj === P.j)) E.slide = { from: [E.x, E.y], to: toScreen(ni, nj), ni, nj, t: 0 }; }; } },
+  piege: { anim: 'magie_zone', at: .55, go: () => { const ti = Math.round((P.i + E.i) / 2), tj = Math.round((P.j + E.j) / 2), [x, y] = toScreen(ti, tj);
+    const rune = pfx('runeCircle', x, y, { palette: RAMP[element], life: 12 }); GROUND.push({ k: 'trap', i: ti, j: tj, t: 0, life: 12, rune });
+    setTimeout(() => { if (!E.dead && !(ti === P.i && tj === P.j)) E.path = pathTo(E, ti, tj); }, 800); } },   // démo : l'adversaire marche dessus
+  soin: { anim: 'magie2', at: .5, go: () => { pfx('healAoe', P.x, P.y); setTimeout(() => number(P, '+' + dmgOf(12, 19), ELEM.soin[1]), 600); } },
+  bouclier: { anim: 'parade', at: .3, go: () => pfx('divineShield', P.x, P.y, { palette: element === 'feu' ? undefined : RAMP[element], life: 2.6, follow: () => [P.x, P.y] }) },
+  invoc: { anim: 'invoc', at: .5, go: () => { const [ni, nj] = behind(E, P, -1), ok = inside(ni, nj) && !(ni === E.i && nj === E.j); const [x, y] = toScreen(ok ? ni : P.i, ok ? nj : P.j); pfx('summonRise', x, y); } },
+  teleport: { anim: 'teleport', at: .3, go: () => pfx('blinkOut', P.x, P.y, { palette: RAMP[element], follow: () => [P.x, P.y] }) },
+  grenade: { anim: 'grenade', at: .6, go: () => shoot('grenade') },
+  lance: { anim: 'lance', at: .6, go: () => shoot('spear') },
+};
+function shoot(kind) {
+  const [x0, y0] = handPos(P), [x1, y1] = chest(E), d = Math.hypot(x1 - x0, y1 - y0);
+  const pal = kind === 'grenade' ? ['#ffe27a', '#ff7a2a', '#3a3a40'] : ['#e8e4dc', '#8a8f99', '#5a3a24'];
+  FX.push({ k: 'shot', kind, x0, y0, x1, y1, t: 0, life: Math.max(.25, d / (kind === 'grenade' ? 220 : 380)), pal, arc: kind === 'grenade' ? 40 : 14,
+    done: () => { if (kind === 'grenade') { pfx('smallExplosion', x1, E.y); shake = 6; hit(E, P, dmgOf(14, 20), pal, true, true); }
+      else { pfx('critHit', x1, y1, { angle: 0, flip: x1 < x0 }); hit(E, P, dmgOf(9, 13), pal, true, true); } } });
+}
+function castSpell(id) {
+  if (P.dead) return; const sp = SPELLS[id]; P.path = []; P.queue = [];
+  if (!E.dead && id !== 'soin' && id !== 'bouclier' && id !== 'teleport') face(P, E);
+  play(P, sp.anim, () => rest(P)); P.spell = { sp, done: false };
+}
+function updateFx(dt) {
+  if (P.spell && !P.spell.done && P.t >= frames(P) * P.spell.sp.at) { P.spell.done = true; P.spell.sp.go(); }
+  if (P.spell && P.spell.done && P.t < 1 && P.anim !== P.spell.sp.anim) P.spell = null;
+  for (const a of [P, E]) if (a.slide) { const s = a.slide; s.t += dt / .25; const k = Math.min(1, s.t), e = 1 - (1 - k) * (1 - k);
+    a.x = s.from[0] + (s.to[0] - s.from[0]) * e; a.y = s.from[1] + (s.to[1] - s.from[1]) * e; if (k >= 1) { a.i = s.ni; a.j = s.nj; a.slide = null; } }
+  for (const L of [FX, GROUND]) for (let i = L.length - 1; i >= 0; i--) {
+    const f = L[i]; f.t += dt;
+    if (f.k === 'p') { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 160 * dt; }
+    if (f.k === 'shot' && f.t >= f.life && f.done) { const d = f.done; f.done = null; d(); }
+    if (f.k === 'trap' && E.i === f.i && E.j === f.j && !f.fired) { f.fired = 1; f.life = f.t + .1; if (f.rune) f.rune.fx.stop(); const [x, y] = toScreen(f.i, f.j); pfx('manaBurst', x, y - 30, { palette: f.rune && f.rune.fx.options.palette }); hit(E, P, 13, ELEM[element], true, true); }
+    if (f.t >= f.life) L.splice(i, 1);
+  }
+  shake = Math.max(0, shake - dt * 30);
+}
+function diamond(x, y, w, h) { g.beginPath(); g.moveTo(x, y - h); g.lineTo(x + w, y); g.lineTo(x, y + h); g.lineTo(x - w, y); g.closePath(); }
+function drawGround() {
+  for (const f of GROUND) {
+    const [x, y] = toScreen(f.i, f.j), k = f.t / f.life, fade = Math.min(1, (f.life - f.t) * 3, f.t * 6);
+    g.save(); g.globalAlpha = Math.max(0, fade);
+    if (f.k === 'zone') {
+      const R = f.small ? 1 : 1.6, pulse = 1 + Math.sin(f.t * 18) * .05;
+      g.fillStyle = f.pal[2]; g.globalAlpha *= .35; diamond(x, y, TW / 2 * R * pulse, TH / 2 * R * pulse); g.fill();
+      g.globalAlpha = Math.max(0, fade); g.strokeStyle = f.pal[1]; g.lineWidth = 2; diamond(x, y, TW / 2 * R * pulse, TH / 2 * R * pulse); g.stroke();
+      g.strokeStyle = f.pal[0]; g.lineWidth = 1; diamond(x, y, TW / 4 * R * (1 + k), TH / 4 * R * (1 + k)); g.stroke();
+      if (Math.random() < .6) FX.push({ k: 'rise', x: x + rnd(-TW / 2.5, TW / 2.5) * R, y: y + rnd(-TH / 3, TH / 3) * R, t: 0, life: .7, c: pick(f.pal) });
+    } else if (f.k === 'rune') {
+      g.strokeStyle = f.pal[1]; g.lineWidth = 1; const r = 9 + Math.sin(f.t * 4) * 1.5;
+      g.beginPath(); g.ellipse(x, y, r * 1.6, r * .8, 0, 0, Math.PI * 2); g.stroke();
+      for (let n = 0; n < 6; n++) { const an = f.t * 1.5 + n * Math.PI / 3; px(x + Math.cos(an) * r * 1.6, y + Math.sin(an) * r * .8, 2, f.pal[n % 2 ? 0 : 2]); }
+    } else if (f.k === 'portal') {
+      const r = Math.min(1, f.t * 3) * 16;
+      for (let n = 0; n < 3; n++) { g.strokeStyle = f.pal[n]; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, Math.max(.5, r * 1.8 - n * 5), Math.max(.5, r * .8 - n * 2.2), 0, f.t * 4 + n, f.t * 4 + n + Math.PI * 1.5); g.stroke(); }
+      if (Math.random() < .7) FX.push({ k: 'rise', x: x + rnd(-r, r), y, t: 0, life: .9, c: pick(f.pal) });
+    } else if (f.k === 'scorch') { g.fillStyle = '#1a1414'; g.globalAlpha *= .5; g.beginPath(); g.ellipse(x, y, 22, 10, 0, 0, Math.PI * 2); g.fill(); }
+    g.restore();
+  }
+}
+function drawFx() {
+  for (const f of FX) {
+    if (f.t < 0) continue;
+    const k = Math.min(1, f.t / f.life), al = 1 - k;
+    if (f.k === 'p') { g.globalAlpha = al; px(f.x, f.y, f.sz, f.c); }
+    else if (f.k === 'rise') { g.globalAlpha = Math.min(1, al * 1.5); const y = f.y - k * 34; if (f.cross) { px(f.x, y, 2, f.c); px(f.x - 2, y, 2, f.c); px(f.x + 2, y, 2, f.c); px(f.x, y - 2, 2, f.c); px(f.x, y + 2, 2, f.c); } else px(f.x + Math.sin(f.t * 9 + f.x) * 2, y, 2, f.c); }
+    else if (f.k === 'n') { g.globalAlpha = Math.min(1, al * 2); g.font = '700 13px "Pixelify Sans", monospace'; g.textAlign = 'center'; const y = f.y - k * 22 + (k < .15 ? (.15 - k) * 40 : 0);
+      g.fillStyle = '#120e1a'; g.fillText(f.txt, f.x + 1, y + 1); g.fillStyle = f.c; g.fillText(f.txt, f.x, y); }
+    else if (f.k === 'ring') { g.globalAlpha = al; g.strokeStyle = f.c; g.lineWidth = 2; g.beginPath(); const r = f.r * (0.4 + k); if (f.flat) g.ellipse(f.x, f.y, r * 1.6, r * .6, 0, 0, Math.PI * 2); else g.arc(f.x, f.y, r, 0, Math.PI * 2); g.stroke(); }
+    else if (f.k === 'shot') {
+      const x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * f.arc;
+      g.globalAlpha = 1;
+      if (f.kind === 'spear') { const ang = Math.atan2(f.y1 - f.y0, f.x1 - f.x0); for (let n = -6; n <= 6; n += 2) px(x + Math.cos(ang) * n, y + Math.sin(ang) * n, 2, n > 3 ? f.pal[1] : f.pal[2]); px(x + Math.cos(ang) * 8, y + Math.sin(ang) * 8, 3, f.pal[0]); }
+      else if (f.kind === 'grenade') { px(x, y, 4, f.pal[2]); px(x - 1, y - 1, 2, '#6a6a70'); }
+      else { const big = f.kind === 'fire' ? 7 : 5; px(x, y, big + 2, f.pal[2]); px(x, y, big, f.pal[1]); px(x, y, big - 3, f.pal[0]);
+        for (let n = 0; n < 3; n++) FX.push({ k: 'p', x: x + rnd(-2, 2), y: y + rnd(-2, 2), vx: rnd(-15, 15), vy: rnd(-25, 5), t: 0, life: rnd(.15, .35), c: pick(f.pal), sz: 2 }); }
+    }
+    else if (f.k === 'bolt') {
+      g.globalAlpha = al > .5 ? 1 : al * 2; const n = 7; let pts = [[f.x0, f.y0]];
+      for (let i = 1; i < n; i++) pts.push([f.x0 + (f.x1 - f.x0) * i / n + rnd(-6, 6), f.y0 + (f.y1 - f.y0) * i / n + rnd(-8, 8)]); pts.push([f.x1, f.y1]);
+      for (const [w, c] of [[5, f.pal[2]], [3, f.pal[1]], [1, f.pal[0]]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+    }
+    else if (f.k === 'wave') { g.globalAlpha = al; const x = f.x + (f.tx - f.x) * k, y = f.y + (f.ty - f.y) * k, ang = Math.atan2(f.ty - f.y, f.tx - f.x);
+      for (const [r, c] of [[14, f.pal[2]], [11, f.pal[1]], [8, f.pal[0]]]) { g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.arc(x, y, r, ang - 1, ang + 1); g.stroke(); } }
+    else if (f.k === 'bubble') { const [x, y] = chest(f.a), r = 26 + Math.sin(f.t * 6) * 1.5; g.globalAlpha = Math.min(.9, al * 2, f.t * 6);
+      g.fillStyle = f.pal[2]; g.globalAlpha *= .25; g.beginPath(); g.ellipse(x, y + 6, r * .85, r * 1.15, 0, 0, Math.PI * 2); g.fill();
+      g.globalAlpha = Math.min(.9, al * 2, f.t * 6); g.strokeStyle = f.pal[1]; g.lineWidth = 2; g.stroke();
+      px(x - r * .4, y - r * .5, 3, f.pal[0]); px(x - r * .55, y - r * .25, 2, f.pal[0]); }
+  }
+  g.globalAlpha = 1;
+}
+let last = performance.now();
+function update(a, dt) {
+  const n = frames(a);
+  a.t += dt * (FPS[a.anim] || 12) * (LOOP[a.anim] ? 1 : animSpeed);
+  if (a === P && HIT_AT[a.anim] && !a.hitDone && a.t >= n * HIT_AT[a.anim]) {
+    a.hitDone = true;
+    if (P.spell && P.spell.sp.anim === a.anim) { /* sort : l'effet gère l'impact */ }
+    else if (adjacent(P, E) && !E.dead) { const strong = /lourde|tranche|frappe|ciseau|charge|epee2h|armada|chapa|pied/.test(a.anim);
+      hit(E, P, (strong ? 9 : 4) + (Math.random() * 6 | 0), /epee|tranche|sabre|hallebarde|lance/.test(a.anim) ? ['#ffffff', '#d8e0ff', '#8a8fb0'] : ['#fff2c8', '#ffb04a', '#c84a2a'], strong); }
+  }
+  if (a.roll) {
+    const k = Math.min(1, a.t / n), [fx, fy] = a.roll.from, [tx, ty] = a.roll.to;
+    a.x = fx + (tx - fx) * k; a.y = fy + (ty - fy) * k;
+    if (k >= 1) { a.i = a.roll.ti; a.j = a.roll.tj; a.roll = null; }
+  }
+  if (a.t >= n) {
+    if (LOOP[a.anim]) a.t %= n;
+    else if (a.anim.startsWith('mort')) a.t = n - 0.001;
+    else { a.t = n - 0.001; const cb = a.onEnd; a.onEnd = null; if (cb) cb(); }
+  }
+  if (a.path.length && LOOP[a.anim]) {
+    const [ni, nj] = a.path[0], [tx, ty] = toScreen(ni, nj);
+    const dx = tx - a.x, dy = ty - a.y, dist = Math.hypot(dx, dy), speed = (running ? 150 : 80) * dt;
+    if (dist > 0.5) a.dir = dirFrom(dx, dy);
+    const want = (running ? 'course' : 'marche') + (a.gait === 'f' ? '_f' : ''); if (a.anim !== resolve(a.body, want)) play(a, want);
+    if (dist <= speed) { a.x = tx; a.y = ty; a.i = ni; a.j = nj; a.path.shift(); if (!a.path.length) rest(a); }
+    else { a.x += dx / dist * speed; a.y += dy / dist * speed; }
+  }
+}
+function drawTile(i, j, hi, css) {
+  const [x, y] = toScreen(i, j);
+  g.beginPath(); g.moveTo(x, y - TH / 2); g.lineTo(x + TW / 2, y); g.lineTo(x, y + TH / 2); g.lineTo(x - TW / 2, y); g.closePath();
+  g.fillStyle = hi ? css.hi : ((i + j) % 2 ? css.a : css.b); g.globalAlpha = hi ? .35 : 1; g.fill(); g.globalAlpha = 1;
+  g.strokeStyle = css.edge; g.lineWidth = 1; g.stroke();
+}
+function frame(now) {
+  const dt = Math.min(.25, (now - last) / 1000); last = now;
+  update(P, dt); update(E, dt); updateFx(dt); updatePfx(dt);
+  const s = getComputedStyle(document.documentElement);
+  const css = { a: s.getPropertyValue('--tile-a'), b: s.getPropertyValue('--tile-b'), edge: s.getPropertyValue('--tile-edge'), hi: s.getPropertyValue('--tile-hi') };
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
+  const cx = cv.width / 2, cy = cv.height / 2, fx = zoom === 1 ? cx : P.x, fy = zoom === 1 ? cy : P.y - 40;
+  const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0;
+  g.setTransform(zoom, 0, 0, zoom, cx - fx * zoom + sx, cy - fy * zoom + sy); g.imageSmoothingEnabled = false;
+  const target = P.path.length ? P.path[P.path.length - 1] : null;
+  for (let sm = 0; sm < N * 2 - 1; sm++) for (let i = 0; i < N; i++) { const j = sm - i; if (j >= 0 && j < N) drawTile(i, j, target && target[0] === i && target[1] === j, css); }
+  drawGround(); drawPfx('back');
+  for (const a of [P, E].sort((u, v) => u.y - v.y)) {
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(a.x, a.y, 18, 7, 0, 0, Math.PI * 2); g.fill();
+    const c = composite(a); if (c) g.drawImage(c.canvas, Math.round(a.x - c.ax), Math.round(a.y - c.ay));
+  }
+  drawPfx('front'); drawFx();
+  document.getElementById('hud').textContent = `${BODY_LABEL[P.body]} · ${P.anim.replace('_f', ' (f)').replace('_g', ' G')} · dir ${P.dir}`;
+  requestAnimationFrame(frame);
+}
+
+(async () => {
+  await Promise.all([loadBody(P.body), loadBody(E.body)]);
+  const drawElem = () => chipRow(document.getElementById('elem'), Object.entries(ELEM_LABEL), k => element === k, k => { element = k; drawElem(); }, 'piece'); drawElem();
+  await render(); await Promise.all([preload(P), preload(E)]);
+  document.getElementById('loading').hidden = true; requestAnimationFrame(frame);
+})();
+
+document.querySelectorAll('#panes button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#panes button').forEach(x => {
+    const on = x === b; x.setAttribute('aria-pressed', on); document.getElementById(x.dataset.pane).hidden = !on;
+  });
+  document.getElementById('scroller').scrollTop = 0;
+}));
+</script>
