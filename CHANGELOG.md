@@ -1,5 +1,28 @@
 # Versions
 
+## v0.26 (3 décembre 2026)
+D'après l'avis de Grok sur la v0.25 (issue #2).
+
+**Nouveau :**
+- **Niveau 1 :** chaque coup a déjà son propre effet sur l'adversaire (entaille, taille, estoc, arc de pied…), sans la traînée.
+- **Niveau 3 :** plus de flash plein écran. L'impact est renforcé sur l'adversaire, qui recule un peu, avec un gel plus long et une secousse.
+- **Pied D et Pied G :** ils ont maintenant un arc de coup de pied au niveau 2.
+- **Téléport :** le perso disparaît et réapparaît vraiment sur une case à côté de l'adversaire.
+
+**Corrections :**
+- Le sort Bouclier (et les autres sorts) ne dépend plus de l'arme tenue. Seules la Grenade et la Lance, lancées à la main, en dépendent.
+- Les débris sombres qui restaient au sol après Taille lourde et la Poussée disparaissent.
+- Les chiffres de dégâts qui arrivent en même temps ne se superposent plus (le « -88 » était deux « -8 »).
+
+**Règle des armes (choix voulu, pas un bug) :**
+- L'arme reste toujours en main, il n'y a pas d'animation pour la ranger. Le Katana reste donc visible pendant les coups de pied et la capoeira.
+- Avec le Katana (tenu à droite), seuls les coups de la main droite sont grisés : Direct, Crochet, Griffe, Boxe 2, Projection et les combos qui les contiennent. Les coups de la main gauche (Jab, Crochet G, Boxe) et tous les coups de pied restent possibles.
+
+**À tester en priorité :**
+- Les trois niveaux sur Taille lourde, Épée 1 main, Enchaînement épée, Armada, Chapa et Pied D. Le niveau 1 a-t-il assez de style ? Le niveau 3 laisse-t-il voir le coup ?
+- Le Téléport.
+- Le sort Bouclier avec le Katana en main.
+
 ## v0.25 (3 décembre 2026)
 D'après le premier avis de Grok (issue #1).
 
