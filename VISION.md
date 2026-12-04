@@ -49,7 +49,7 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 
 ## Ordre de marche proposé par Claude (à valider à trois)
 1. **Finir la base graphique minimale** : corriger les flottements, armes sur tous les corps, premières tenues streetwear (pack Tajsensei). Pas tout le catalogue.
-2. **La boucle de combat contre l'IA** : règles du jeu de base sur ces graphismes, toucher/raté (précision contre esquive), esquive, contre-attaque, 3 combos d'éléments.
+2. **Porter la boucle du jeu 2D (elle existe déjà et elle marche)** : on reprend telle quelle la boucle du jeu de base sur ces graphismes, puis on ajoute toucher/raté (précision contre esquive), esquive, contre-attaque, 3 combos d'éléments.
 3. **Le PvP en ligne asynchrone, tôt** : c'est le but final, donc on le valide dès que la boucle est fun, avec 4 ou 5 persos tirés au hasard.
 4. **La progression** : niveaux d'armes et de sorts, choix façon roguelike light, animations qui évoluent avec la stat.
 5. **La couche sombre** : corruption, invocations d'horreur PSX, sang, démembrement, prothèses.
