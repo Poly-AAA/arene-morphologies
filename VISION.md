@@ -25,6 +25,8 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
   - marchés normaux et marchés noirs.
 - **La ville (à voir plus tard, on triche)** : une ville sur plusieurs étages noyée dans le fog, faite surtout d'images. Pour la vie, des GIF ou vidéos en boucle : voitures et motos volantes ou au sol, drones, robots façon Tachikoma, foule, PNJ qui parlent. Pas besoin de beaucoup se déplacer.
 - **Chaque perso a son histoire** : une histoire différente pour chaque personnage créé.
+- **Sang et démembrement** : du sang en combat. On peut perdre un membre en morceaux (bas de jambe, jambe entière, avant-bras, bras entier…). Finitions façon Mortal Kombat (ex. tête qui tombe).
+- **Prothèses cyber** : un membre perdu se remplace par un implant cybernétique, segment par segment. Source possible : des assets de robots découpés membre par membre.
 - **Mort définitive** : si le perso meurt, il est mort. Comment on le fait : à décider ensemble.
 - **But final** : PvP tactique mais rythmé et spectaculaire, tirage aléatoire du perso au départ, missions, lore cohérent avec le PvP.
 - **Lore déjà présent dans le jeu de base** : ligues Amateur, Nationale et Mondiale, présentateurs (Sia Lumen, Bram d'Ocre, Ora Vesper, Kal Étain, Vey Orbite, Lis des Trois Lunes), arènes et équipes.
