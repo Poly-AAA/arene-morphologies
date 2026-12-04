@@ -6523,6 +6523,7 @@ var Roguelite = (() => {
         }catch(_e){}
         warmAnimForPlayer(step.anim);
         playAnim(G.player, step.anim);
+        G.player._sp = sp; G.player._spStep = i;   /* Arène : quel sort est joué, pour choisir notre animation */
         let fps = Number(step.fps);
         if(!isFinite(fps) || fps < 1) fps = 14;
         G.player.stepFps = fps;
@@ -28615,6 +28616,7 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
 
 </script>
 <!-- v3.7.8 -->
+<style>#merakiVfxPill { display: none !important; }</style>
 <script>window.ARENA_SPRITES_BASE = '../';</script>
 <script src="../sprites-engine.js"></script>
 <script>
@@ -28668,10 +28670,40 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
     a.pieces = pieces.length ? pieces : [...(AS.DEFAULTS[a.body] || [])]; a.colors = colors;
     AS.preload(a).then(() => AS.warm(a));
   }
+  // Règles de l'Arène : l'arme reste en main ; une main qui tient une arme ne donne pas de coup de poing ;
+  // chaque arme a son geste. Chaque sort du jeu 2D joue notre animation la plus proche (choisie par son nom).
+  const W_MOVE = { arme_epee: 'epee1h', cyborg_katana: 'epee1h', arme_dague: 'poing', arme_couteau: 'poing', arme_hache: 'lancer', arme_espadon: 'tranche',
+    arme_marteau: 'epee2h', arme_hallebarde: 'hallebarde', arme_pistolet: 'pistolet_tir', arme_fusil: 'fusil_tir', arme_assaut: 'assaut_tir' };
+  function held(a) { return a.pieces.find(p => W_MOVE[p]); }
+  function ourMove(a, sp, anim, ent) {
+    ent._alt = (ent._alt || 0) + 1; const n = ((sp && (sp.name || sp.shortName || sp.id)) || '').toLowerCase(), w = held(a);
+    const pick = l => l[(ent._alt || 0) % l.length];
+    if (/roulade|esquive/.test(n)) return 'roulade';
+    if (/glissade|glisse/.test(n)) return pick(['bd_footwork1', 'roulade']);
+    if (/pied|kick|balayage/.test(n) || anim === 'Kick') return pick(['pied', 'pied_g', 'armada', 'chapa']);
+    if (/uppercut/.test(n)) return w ? W_MOVE[w] : 'boxe2';
+    if (/brise|os|titan|frappe/.test(n)) return w ? (W_MOVE[w] === 'epee1h' ? 'epee2h' : W_MOVE[w]) : 'frappe';
+    if (/double|impact|enchain|combo/.test(n)) return w ? (/epee/.test(W_MOVE[w]) ? 'combo_epee' : W_MOVE[w]) : 'boxe';
+    if (/peau|pierre|égide|egide|bouclier|armure|parade/.test(n)) return a.pieces.includes('arme_bouclier') ? 'parade' : 'blocage';
+    if (/charge|sanglier|ruée/.test(n)) return a.pieces.includes('arme_bouclier') ? 'charge_bouclier' : 'charge_epee';
+    if (/brume|téléport|teleport|faille|échange|swap/.test(n)) return 'teleport';
+    if (/bond|saut/.test(n)) return 'grand_saut';
+    if (/totem|familier|sosie|tourelle|drone|invoc/.test(n)) return 'invoc';
+    if (/lance|trident|javelot/.test(n)) return 'lance';
+    if (/grenade|bombe|mine|explos|détonation/.test(n)) return 'grenade';
+    if (/feu|brasier|flamme|dragon|orbe|soleil|solai/.test(n)) return 'boule_feu';
+    if (/tempête|zone|souffle|séisme|tellur/.test(n)) return 'magie_zone';
+    if (/soin|bénédiction|lumière|heal/.test(n)) return 'magie2';
+    if (/éclair|foudre|blast|rune|maléfice|emprise|brisure|étreinte|décharge|arcan/.test(n)) return pick(['magie', 'magie2']);
+    if (/càc|cac|coup|punch|brut|direct|poing/.test(n) || /^Attack[12]$/.test(anim)) return w ? W_MOVE[w] : pick(['jab', 'crochet', 'poing_g']);
+    if (/^Attack/.test(anim)) return w ? W_MOVE[w] : pick(['jab', 'crochet']);
+    return null;
+  }
   window.ArenaHook = function (ctx, ent, isEnemy, anim, elapsed, x, y, alpha, dying, scale, layers) {
     const a = actorFor(ent, isEnemy); if (!a.ready) return false;
     if (!dying) applyLayers(a, layers);
     let our = MAP[anim]; if (our === undefined) our = /^Attack/.test(anim) ? 'jab' : /^Special/.test(anim) ? 'magie' : null;
+    if (/^(Attack|Kick|Special|Taunt|Slide)/.test(anim)) { if (ent._mt0 !== ent.t0) { ent._mt0 = ent.t0; ent._mv = ourMove(a, ent._sp, anim, ent); } if (ent._mv) our = ent._mv; }
     if (our === 'marche' && a.gait === 'f') our = 'marche_f';
     if (our === 'course' && a.gait === 'f') our = 'course_f';
     if (!our) our = a.idleAnim;

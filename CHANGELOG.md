@@ -12,6 +12,15 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.45 (4 décembre 2026)
+**/jeu/ :**
+- **Nos animations et nos règles sur les sorts du jeu.** Chaque sort joue notre animation la plus proche, d'après son nom : Roulade → roulade, Glissade → footwork, Coup de pied → Pied D, Pied G, armada ou chapa, Uppercut, Brise-Os, Double Impact, Peau de pierre → parade, charges, téléport, bond, invocations, lance, grenade, sorts de feu, de zone, de soin et de foudre.
+- **Règle de l'arme respectée** : une main qui tient une arme ne donne plus de coup de poing, le perso fait le geste de son arme (épée, dague, hache, espadon, marteau, hallebarde, armes à feu).
+- **La barre « VFX : Hybride / Élém / Évo Auto » est masquée**, elle ne servait à rien (demande de Sou).
+- Icônes de sorts : inchangées pour l'instant.
+
+**Connu, en cours :** au contact, le coup peut ne pas partir (vu par Grok). Rappel : on touche d'abord le bouton du coup, puis l'adversaire.
+
 ## v0.44 (4 décembre 2026)
 **/jeu/ : les persos portent l'équipement du jeu.** Chaque pièce équipée dans le jeu 2D (torse, jambes, pieds, tête, cheveux, gants, sac, arme, bouclier) devient une pièce de nos persos 3D, avec sa couleur. La même pièce 2D donne toujours la même pièce 3D. Les armes suivent leur type quand le nom le dit (hache, dague, marteau, lance, espadon, fusil, bouclier). Les adversaires aussi portent leur équipement.
 
