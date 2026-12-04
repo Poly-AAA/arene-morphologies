@@ -1,5 +1,17 @@
 # Versions
 
+## v0.51 (4 décembre 2026) — Étape 1 de l'ordre de marche : écran et grille
+**/jeu/ refait proprement** à partir du jeu 2D, dont on garde le cerveau (règles, IA, grille, PA/PM, stats, ADN), avec un affichage neuf :
+- **Tout le plateau tient dans l'écran** du téléphone en portrait, sans morceau coupé : on voit tous les persos.
+- **Plateau plus beau, différent d'un combat à l'autre** : 4 ambiances tirées de la direction artistique (désert rouge, ville pastel, nuit violet et or, chrome), avec un ciel en dégradé.
+- **Nos persos dessinés par l'affichage neuf**, un peu plus grands, avec le socle bleu (toi) ou rouge (adversaire) et l'anneau doré de celui qui joue. Plus aucun calque ni effet 2D.
+- Pas de minuteur pour le joueur, pas de carrière, pas de barre VFX.
+- Caméra : glisser à un doigt pour déplacer, pincer à deux doigts pour zoomer.
+- **Fluidité** (téléphone simulé 4 fois plus lent qu'un PC) : 50 à 54 images par seconde pendant les actions.
+
+**À tester en priorité :** l'écran au premier coup d'œil (taille, place, beauté du plateau), se déplacer avec la croix, la fluidité sur le Poco.
+
+
 ## Retour à la v0.40 (4 décembre 2026, 22h40)
 La greffe de nos persos sur l'affichage du jeu 2D (/jeu/, v0.42 à v0.50) est abandonnée : trop de bugs et de ralentissements. La page de test revient à la v0.40. Nouvel ordre de marche dans CHANTIERS.md, défini avec Sou.
 

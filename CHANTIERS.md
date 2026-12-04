@@ -2,7 +2,7 @@
 
 **Ordre de marche (4 déc., 22h40, défini avec Sou ; une étape = une version testée sur téléphone, puis on attend l'avis de Sou) :**
 Principe : on garde tel quel le « cerveau » du jeu 2D (règles, IA entraînée, grille, PA/PM, stats, ADN aléatoire) ; on refait proprement uniquement l'affichage, avec nos persos, nos animations et nos effets. Pas de carrière. Rien des sorts 2D.
-1. **Écran et grille** : la grille et le HUD du jeu remplissent tout le téléphone en portrait (pas d'espace vide), caméra plus proche, grille plus belle (variée d'un combat à l'autre), croix directionnelle dans le sens de la grille, nos persos dessinés par un affichage neuf. Objectif : 60 images/s sur le Poco.
+1. 🟡 (v0.51, en attente de l'avis de Sou) **Écran et grille** : la grille et le HUD du jeu remplissent tout le téléphone en portrait (pas d'espace vide), caméra plus proche, grille plus belle (variée d'un combat à l'autre), croix directionnelle dans le sens de la grille, nos persos dessinés par un affichage neuf. Objectif : 60 images/s sur le Poco.
 2. **Tour par tour lisible** : portée en couleur quand on touche un sort, un geste par action (sort puis cible), pas de minuteur pour le joueur, l'IA du jeu 2D.
 3. **Nos attaques et nos sorts** uniquement, avec nos animations, nos effets (flash blanc, gros dégâts, recul) et la règle des armes.
 4. **Éléments au sol** (huile, eau, feu, électricité).
