@@ -12,6 +12,26 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.41 (4 décembre 2026) — PREMIÈRE VERSION JOUABLE
+Étape J1 de l'ordre de marche : un vrai combat.
+
+**Nouveau : bouton rouge « ▶ Lancer un vrai combat »** tout en haut de l'onglet Actions.
+- **Tour par tour contre l'ordinateur.** À ton tour, tu as 7 PA et 4 PM. L'adversaire a 6 PA et 3 PM.
+- **Se déplacer** : les cases vertes montrent où tu peux aller avec tes PM. Touche une case pour y marcher (1 PM par case).
+- **Attaquer** : touche une attaque dans la barre sous l'arène. Sa portée s'affiche en bleu (la case de l'adversaire en rouge s'il est à portée). Touche l'adversaire pour frapper, ou n'importe où ailleurs pour annuler.
+  - Coup (3 PA, au contact) : le geste de l'arme tenue, ou un coup de poing.
+  - Coup de pied (4 PA, au contact).
+  - Tir (4 PA, portée 2 à 5), seulement avec une arme à feu.
+  - Boule de feu (4 PA, portée 2 à 5) : fait brûler et met le feu au sol.
+  - Éclair (5 PA, portée 3 à 6).
+  - Soin (3 PA, sur soi, +15 PV).
+  - Combo Plasma (7 PA, portée 2 à 5), avec le timing « Enchaîner ».
+- **L'adversaire joue** : il avance vers toi, évite le feu, puis frappe au contact. L'esquive et la contre-attaque (réglage « Réactions de l'adversaire ») restent actives.
+- **Fin du combat** : animation de mort, écran VICTOIRE ou DÉFAITE, puis « Rejouer » ou « Quitter le combat ».
+- Les éléments au sol marchent aussi en combat : tu peux huiler la case de l'adversaire avant un combat, puis l'enflammer.
+
+**À tester en priorité :** jouer plusieurs combats complets. Est-ce qu'on comprend sans explication ? Est-ce trop facile ou trop dur ? Ce qui manque le plus pour que ce soit fun.
+
 ## v0.40 (4 décembre 2026)
 Chantier « éléments sur les cases », première version (références kikithedev + idée de Sou).
 
