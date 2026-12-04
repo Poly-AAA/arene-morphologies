@@ -28643,7 +28643,7 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
   }
   // équipement du jeu 2D -> nos pièces : chaque emplacement (torse, jambes, pieds, tête, cheveux, arme, bouclier)
   // reçoit une pièce de notre corps choisie de façon stable d'après le nom de la pièce 2D, avec sa teinte.
-  const SLOT_OF = { chest: ['torse', 'torse2', 'robe'], legs: ['jambes', 'dessous'], shoes: ['pieds'], head: ['tete'], hair: ['cheveux'], gloves: ['mains'], belt: [], backpack: ['dos'] };
+  const SLOT_OF = { chest: ['torse', 'torse2', 'robe'], legs: ['jambes'], shoes: ['pieds'], head: ['tete'], hair: ['cheveux'], gloves: ['mains'], belt: [], backpack: ['dos'] };
   function weaponFor(folder) {
     const f = folder.toLowerCase();
     if (/shield|bouclier/.test(f)) return 'arme_bouclier';
@@ -28700,7 +28700,8 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
     return null;
   }
   window.ArenaHook = function (ctx, ent, isEnemy, anim, elapsed, x, y, alpha, dying, scale, layers) {
-    const a = actorFor(ent, isEnemy); if (!a.ready) return false;
+    const a = actorFor(ent, isEnemy); (window.__arena ||= {})[isEnemy ? 'e' : 'p'] = { ent, a, layers };
+    if (!a.ready) return false;
     if (!dying) applyLayers(a, layers);
     let our = MAP[anim]; if (our === undefined) our = /^Attack/.test(anim) ? 'jab' : /^Special/.test(anim) ? 'magie' : null;
     if (/^(Attack|Kick|Special|Taunt|Slide)/.test(anim)) { if (ent._mt0 !== ent.t0) { ent._mt0 = ent.t0; ent._mv = ourMove(a, ent._sp, anim, ent); } if (ent._mv) our = ent._mv; }
