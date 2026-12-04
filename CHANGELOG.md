@@ -1,5 +1,8 @@
 # Versions
 
+## Retour à la v0.40 (4 décembre 2026, 22h40)
+La greffe de nos persos sur l'affichage du jeu 2D (/jeu/, v0.42 à v0.50) est abandonnée : trop de bugs et de ralentissements. La page de test revient à la v0.40. Nouvel ordre de marche dans CHANTIERS.md, défini avec Sou.
+
 ## Mission spéciale : tester le jeu de base (4 décembre 2026)
 Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : https://poly-aaa.github.io/arene-morphologies/jeu-de-base/
 

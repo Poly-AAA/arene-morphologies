@@ -70,21 +70,6 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
 .chain { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 10px 22px; white-space: nowrap; font: 700 16px "Pixelify Sans", monospace;
   background: #ffcf3a; color: #1a1208; border: 3px solid #1a1208; border-radius: 10px; box-shadow: 0 4px 0 #1a1208; touch-action: manipulation; z-index: 5; }
 .chain:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 1px 0 #1a1208; }
-.cbt-top { position: absolute; left: 6px; right: 6px; top: 6px; display: flex; justify-content: space-between; gap: 6px; font: 700 12px "Pixelify Sans", monospace; color: #fff; pointer-events: none; }
-.cbt-top span { background: rgba(18,14,26,.82); border: 1px solid #3a3346; border-radius: 6px; padding: 3px 7px; }
-.cbt-top .me { color: #ffcf3a; } .cbt-top .pa { color: #5ab4ff; } .cbt-top .pm { color: #5ad66a; }
-.cbt-msg { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); background: rgba(18,14,26,.9); color: #fff; font: 700 13px "Pixelify Sans", monospace; padding: 4px 10px; border-radius: 6px; pointer-events: none; max-width: 88%; text-align: center; }
-.cbt-top[hidden], .cbt-msg[hidden], .cbt-bar[hidden], .cbt-end[hidden] { display: none !important; }
-.cbt-bar { margin: 6px 0 4px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.cbt-bar button { font: 700 11px "Pixelify Sans", monospace; padding: 5px 2px; border-radius: 7px; border: 2px solid #1a1208; background: #2a2440; color: #fff; line-height: 1.15; }
-.cbt-bar button small { display: block; font-size: 10px; color: #9ad8ff; font-weight: 500; }
-.cbt-bar button[aria-pressed="true"] { background: #ffcf3a; color: #1a1208; } .cbt-bar button[aria-pressed="true"] small { color: #3a2a08; }
-.cbt-bar button:disabled { opacity: .38; } .cbt-bar .end { background: #c9281f; }
-.cbt-end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10,8,16,.72); z-index: 6; }
-.cbt-title { font: 700 30px "Pixelify Sans", monospace; color: #ffcf3a; text-shadow: 2px 2px 0 #1a1208; }
-.cbt-end button { font: 700 16px "Pixelify Sans", monospace; padding: 10px 22px; border-radius: 9px; border: 3px solid #1a1208; background: #ffcf3a; } .cbt-end .ghost { background: #3a3346; color: #fff; font-size: 13px; }
-body.combat .chain { bottom: 10px; }
-body.combat #hud { display: none; }
 </style>
 
 <div class="wrap">
@@ -97,12 +82,8 @@ body.combat #hud { display: none; }
     <canvas id="cv" width="520" height="380" aria-label="Arène de test"></canvas>
     <div class="hud" id="hud"></div>
     <button id="chain" class="chain" hidden>Enchaîner !</button>
-    <div class="cbt-top" id="cbtTop" hidden></div>
-    <div class="cbt-msg" id="cbtMsg" hidden></div>
-    <div class="cbt-end" id="cbtEnd" hidden><div class="cbt-title" id="cbtTitle"></div><button id="cbtAgain">Rejouer</button><button id="cbtQuit" class="ghost">Quitter le combat</button></div>
     <div class="loading" id="loading">Chargement des sprites…</div>
   </div>
-  <div class="cbt-bar" id="cbtBar" hidden></div>
 
   <div class="panes" id="panes">
     <button type="button" data-pane="pane-actions" aria-pressed="true">Actions</button>
@@ -161,7 +142,6 @@ body.combat #hud { display: none; }
     <div class="row">
       <span class="label">Actions</span>
       <div class="actions" id="actions">
-        <button id="cbtStart" class="big combo" style="grid-column: 1 / -1; background: #c9281f; color: #fff">▶ Lancer un vrai combat (tour par tour contre l'ordinateur)</button>
         <button data-act="arme" class="big combo" style="grid-column: 1 / -1">⚔ Attaque de l'arme tenue (geste propre à chaque arme)</button>
         <button id="a-jab" data-act="jab" class="big">Jab</button>
         <button id="a-poing" data-act="poing" class="big">Direct</button>
@@ -564,7 +544,6 @@ cv.addEventListener('click', e => {
   const fx = zoom === 1 ? cx : P.x, fy = zoom === 1 ? cy : P.y - 40;
   const [ti, tj] = toTile(fx + (x - cx) / zoom, fy + (y - cy) / zoom);
   if (!inside(ti, tj)) return;
-  if (CB.on) { cbClick(ti, tj); return; }
   if (ti === E.i && tj === E.j && adjacent(P, E)) { act('jab'); return; }
   P.path = pathTo(P, ti, tj);
 });
@@ -878,8 +857,7 @@ function hit(target, from, dmg, pal, strong, quiet) {
   if (strong || dmg >= 10) streaks(x, y);                // traits dorés horizontaux à l'impact (coup qui compte)
   if (pal === ELEM.feu && !target.burn) burnStart(target, from);
   if (pal === ELEM.feu) ignite(target.i, target.j); else if (pal === ELEM.eau) { const t = tileAt(target.i, target.j); if (t) { t.water = 1; t.oil = 0; if (t.fire) steam(target.i, target.j, t); } } else if (pal === ELEC) electrify(target.i, target.j);   // le feu fait brûler : dégâts par à-coups et braises
-  if (target.hp <= 0 && !CB.on) setTimeout(() => { target.hp = 100; }, 1400);
-  if (CB.on) setTimeout(checkEnd, 50);     // banc de test : la barre se remplit à nouveau
+  if (target.hp <= 0) setTimeout(() => { target.hp = 100; }, 1400);     // banc de test : la barre se remplit à nouveau
   number(target, '-' + dmg, pal[1]); if (strong) shake = Math.max(shake, 5);
   face(target, from); play(target, pickOne(['touche', 'touche2']), () => rest(target));
 }
@@ -1095,112 +1073,6 @@ function drawTiles() {
     g.restore(); }
 }
 document.getElementById('tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyTile(b.dataset.tile); });
-
-// ---------- VRAI COMBAT (version jouable J1) : tour par tour contre l'ordinateur.
-// Ton tour : 7 PA et 4 PM. Touche une case verte pour marcher (1 PM par case). Touche une attaque : sa portée
-// s'affiche ; touche l'adversaire pour frapper, ou ailleurs pour annuler. Le tour de l'ordinateur suit.
-const CB = { on: false, turn: 'P', pa: 7, pm: 4, sel: null, round: 1, busy: false };
-const PA_MAX = 7, PM_MAX = 4, E_PA = 6, E_PM = 3;
-const dist1 = (a, b) => Math.abs(a.i - b.i) + Math.abs(a.j - b.j);      // portée façon Dofus (cases en croix)
-const cheb = (a, b) => Math.max(Math.abs(a.i - b.i), Math.abs(a.j - b.j));
-function gunHeld() { const w = weaponsOf(P).find(w => /^feu/.test(w.kind)); return w ? (w.kind === 'feu_p' ? 'pistolet_tir' : w.label.includes('assaut') ? 'assaut_tir' : 'fusil_tir') : null; }
-const CB_ACTS = [
-  { id: 'coup', name: 'Coup', pa: 3, min: 1, max: 1, melee: true, ok: () => weaponMove(P) || !blockedWhy(P, 'crochet') || !blockedWhy(P, 'jab'),
-    go: () => { if (weaponMove(P)) attack('arme'); else attack(!blockedWhy(P, 'crochet') ? 'crochet' : 'jab'); } },
-  { id: 'pied', name: 'Coup de pied', pa: 4, min: 1, max: 1, melee: true, go: () => attack('pied') },
-  { id: 'tir', name: 'Tir', pa: 4, min: 2, max: 5, ok: () => !!gunHeld(), go: () => attack(gunHeld()) },
-  { id: 'feu', name: 'Boule de feu', pa: 4, min: 2, max: 5, go: () => { element = 'feu'; castSpell('boule_feu'); } },
-  { id: 'eclair', name: 'Éclair', pa: 5, min: 3, max: 6, go: () => { element = 'air'; castSpell('eclair'); } },
-  { id: 'soin', name: 'Soin', pa: 3, self: true, go: () => { castSpell('soin'); setTimeout(() => { P.hp = Math.min(100, (P.hp ?? 100) + 15); P.hpT = performance.now(); }, 700); } },
-  { id: 'plasma', name: 'Combo Plasma', pa: 7, min: 2, max: 5, go: () => startCombo('plasma') },
-];
-const cbBar = document.getElementById('cbtBar'), cbTop = document.getElementById('cbtTop'), cbMsg = document.getElementById('cbtMsg'), cbEnd = document.getElementById('cbtEnd');
-let msgT = 0;
-function cbSay(t) { cbMsg.textContent = t; cbMsg.hidden = false; clearTimeout(msgT); msgT = setTimeout(() => cbMsg.hidden = true, 1600); }
-function inRange(act) { if (act.self) return true; const d = act.melee ? cheb(P, E) : dist1(P, E); return d >= act.min && d <= act.max; }
-function cbDraw() {
-  if (!CB.on) return;
-  const mine = CB.turn === 'P';
-  cbTop.innerHTML = `<span>Tour ${CB.round}</span><span class="me">${mine ? 'À toi' : "L'adversaire joue…"}</span><span class="pa">${CB.pa} PA</span><span class="pm">${CB.pm} PM</span>`;
-  cbBar.innerHTML = '';
-  for (const a of CB_ACTS) { if (a.ok && !a.ok()) continue;
-    const b = document.createElement('button'); b.innerHTML = `${a.name}<small>${a.pa} PA · ${a.self ? 'sur soi' : a.min === a.max ? 'portée ' + a.max : 'portée ' + a.min + '–' + a.max}</small>`;
-    b.disabled = !mine || CB.busy || CB.pa < a.pa; b.setAttribute('aria-pressed', CB.sel === a.id);
-    b.onclick = e => { e.stopPropagation(); if (a.self) { useAct(a); return; } CB.sel = CB.sel === a.id ? null : a.id; if (CB.sel && !inRange(a)) cbSay('Portée ' + (a.min === a.max ? a.max : a.min + '–' + a.max) + ' : approche-toi ou recule'); cbDraw(); };
-    cbBar.appendChild(b); }
-  const end = document.createElement('button'); end.className = 'end'; end.innerHTML = 'Fin du tour<small>passer</small>'; end.disabled = !mine || CB.busy;
-  end.onclick = e => { e.stopPropagation(); endTurn(); }; cbBar.appendChild(end);
-}
-function waitIdle(a, extra = 0) { return new Promise(r => { const t0 = performance.now(); const tick = () => (!busy(a) && !a.path.length && !combo && performance.now() - t0 > 150) ? setTimeout(r, extra) : setTimeout(tick, 80); tick(); }); }
-async function useAct(a) {
-  if (CB.turn !== 'P' || CB.busy || CB.pa < a.pa) return;
-  if (!inRange(a)) { cbSay('Hors de portée'); return; }
-  CB.busy = true; CB.sel = null; CB.pa -= a.pa; cbDraw();
-  if (!a.self) face(P, E);
-  a.go(); await waitIdle(P, 350); CB.busy = false; checkEnd(); cbDraw();
-}
-function cbClick(ti, tj) {                              // clic sur une case pendant ton tour
-  if (CB.turn !== 'P' || CB.busy) return true;
-  const sel = CB_ACTS.find(a => a.id === CB.sel);
-  if (sel) { if (ti === E.i && tj === E.j) useAct(sel); else { CB.sel = null; cbDraw(); } return true; }
-  if (ti === E.i && tj === E.j) return true;
-  const path = pathTo(P, ti, tj);
-  if (!path.length) return true;
-  if (path.length > CB.pm) { cbSay('Trop loin : ' + path.length + ' PM, il t\'en reste ' + CB.pm); return true; }
-  CB.pm -= path.length; P.path = path; cbDraw(); return true;
-}
-function reachable() { const out = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { if ((i === P.i && j === P.j) || (i === E.i && j === E.j)) continue; const p = pathTo(P, i, j); if (p.length && p.length <= CB.pm) out.push([i, j]); } return out; }
-function drawCombat() {
-  if (!CB.on) return;
-  g.save();
-  const sel = CB_ACTS.find(a => a.id === CB.sel);
-  if (CB.turn === 'P' && !CB.busy && !P.path.length) {
-    if (sel) for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const d = sel.melee ? Math.max(Math.abs(i - P.i), Math.abs(j - P.j)) : Math.abs(i - P.i) + Math.abs(j - P.j);
-      if (d < sel.min || d > sel.max) continue; const [x, y] = toScreen(i, j); g.globalAlpha = .32; g.fillStyle = (i === E.i && j === E.j) ? '#ff4a3a' : '#5ab4ff'; diamond(x, y, TW / 2 - 3, TH / 2 - 2); g.fill(); }
-    else for (const [i, j] of reachable()) { const [x, y] = toScreen(i, j); g.globalAlpha = .26; g.fillStyle = '#5ad66a'; diamond(x, y, TW / 2 - 4, TH / 2 - 2); g.fill(); }
-  }
-  g.restore();
-}
-function endTurn() { if (CB.turn !== 'P' || CB.busy) return; CB.sel = null; CB.turn = 'E'; cbDraw(); setTimeout(enemyTurn, 450); }
-async function enemyTurn() {
-  if (!CB.on) return;
-  let pa = E_PA, pm = E_PM;
-  while (pm > 0 && cheb(E, P) > 1 && CB.on) {             // il avance d'une case vers toi
-    let best = null, bd = 99;
-    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const ni = E.i + di, nj = E.j + dj;
-      if (!inside(ni, nj) || (ni === P.i && nj === P.j)) continue; const t = tileAt(ni, nj); const d = Math.max(Math.abs(ni - P.i), Math.abs(nj - P.j)) + (t && t.fire ? 3 : 0);
-      if (d < bd) { bd = d; best = [ni, nj]; } }
-    if (!best) break; E.path = [best]; play(E, E.gait === 'f' ? 'marche_f' : 'marche'); pm--; await waitIdle(E, 60);
-  }
-  while (pa >= 3 && cheb(E, P) <= 1 && !P.dead && !E.dead && CB.on) {
-    face(E, P); play(E, pickOne(['jab', 'griffe', 'poing']), () => rest(E)); pa -= 3;
-    await new Promise(r => setTimeout(r, 330));
-    if (!P.dead && !E.dead) { const [x, y] = chest(P); pfx('hitSpark', x, y, { angle: 0, flip: E.x > P.x }); hitstop = .06; hit(P, E, dmgOf(7, 11), ['#fff2c8', '#ffb04a', '#c84a2a'], false, true); }
-    await waitIdle(E, 250); if (checkEnd()) return;
-  }
-  if (!CB.on || checkEnd()) return;
-  CB.turn = 'P'; CB.pa = PA_MAX; CB.pm = PM_MAX; CB.round++; cbDraw(); cbSay('À toi !');
-}
-function checkEnd() {
-  if (!CB.on || !cbEnd.hidden) return true;
-  const lost = (P.hp ?? 100) <= 0, won = (E.hp ?? 100) <= 0; if (!lost && !won) return false;
-  const loser = won ? E : P; loser.path = []; play(loser, pickOne(['mort', 'mort2', 'mort3']), () => { loser.dead = true; });
-  setTimeout(() => { document.getElementById('cbtTitle').textContent = won ? 'VICTOIRE !' : 'DÉFAITE…'; cbEnd.hidden = false; }, 1200);
-  CB.turn = 'X'; cbDraw(); return true;
-}
-function place(a, i, j) { a.i = i; a.j = j; [a.x, a.y] = toScreen(i, j); a.path = []; }
-function startCombat() {
-  CB.on = true; document.body.classList.add('combat'); Object.assign(CB, { turn: 'P', pa: PA_MAX, pm: PM_MAX, sel: null, round: 1, busy: false });
-  for (const a of [P, E]) { a.hp = 100; a.dead = false; a.burn = null; rest(a); }
-  for (const row of TILE) for (const t of row) Object.assign(t, { oil: 0, water: 0, fire: 0, elec: 0, soot: 0 });
-  place(P, 1, 5); place(E, 5, 1); face(P, E); face(E, P); zoom = 1;
-  cbEnd.hidden = true; cbTop.hidden = false; cbBar.hidden = false; cbDraw(); cbSay('À toi ! Marche sur une case verte ou choisis une attaque');
-  document.querySelector('.stage').scrollIntoView({ block: 'start', behavior: 'smooth' });
-}
-function stopCombat() { CB.on = false; document.body.classList.remove('combat'); cbEnd.hidden = true; cbTop.hidden = true; cbBar.hidden = true; cbMsg.hidden = true; for (const a of [P, E]) { a.hp = 100; a.dead = false; rest(a); } }
-document.getElementById('cbtStart').addEventListener('click', e => { e.stopPropagation(); startCombat(); });
-document.getElementById('cbtAgain').addEventListener('click', startCombat);
-document.getElementById('cbtQuit').addEventListener('click', stopCombat);
 // ---------- combos d'éléments : l'action 1 pose un élément, les suivantes l'allument. À chaque maillon, un anneau se
 // resserre sur l'adversaire : toucher « Enchaîner » quand il passe sur le cercle. Réussi : maillon suivant, puis l'effet
 // spécial du combo. Raté : la chaîne casse, il ne reste que ce qui a été posé (plus faible).
@@ -1441,7 +1313,7 @@ function frame(now) {
   g.setTransform(zoom, 0, 0, zoom, cx - fx * zoom + sx, cy - fy * zoom + sy); g.imageSmoothingEnabled = false;
   const target = P.path.length ? P.path[P.path.length - 1] : null;
   for (let sm = 0; sm < N * 2 - 1; sm++) for (let i = 0; i < N; i++) { const j = sm - i; if (j >= 0 && j < N) drawTile(i, j, target && target[0] === i && target[1] === j, css); }
-  drawGround(); drawTiles(); drawCombat(); drawPfx('back');
+  drawGround(); drawTiles(); drawPfx('back');
   for (const a of [P, E].sort((u, v) => u.y - v.y)) {
     if (!a.hidden) { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(a.x, a.y, 18, 7, 0, 0, Math.PI * 2); g.fill(); }
     const o = a === P ? E : P, dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy), push = dd < 70 && dd > 0.1 ? (70 - dd) * .5 : 0;
