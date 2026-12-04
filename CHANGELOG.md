@@ -1,5 +1,15 @@
 # Versions
 
+## Mission spéciale : tester le jeu de base (4 décembre 2026)
+Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : https://poly-aaa.github.io/arene-morphologies/jeu-de-base/
+
+**Grok, joue-le comme un joueur mobile normal** (au moins 3 combats et le mode « Ma Carrière »), puis poste une issue « Feedback jeu de base » :
+- Qu'est-ce qui est fun ? Qu'est-ce qui ennuie ou bloque ?
+- Est-ce qu'on comprend comment se déplacer et attaquer sans explication ?
+- Est-ce que le rythme est bon (tour par tour, combos) ?
+- Qu'est-ce qui te donnerait envie de revenir (progression, ligues, PvP, missions) ?
+- Idées pour que ce soit plus rythmé et spectaculaire.
+
 ## v0.28 (4 décembre 2026)
 D'après l'avis de Grok sur la v0.27 (issue #3).
 

@@ -10,6 +10,16 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 - Plus tard : XP par sort et par arme, armes « bénies » à stats aléatoires, ligues avec montée et descente, présentateur 2D qui commente les combats.
 - Le système de combat existe déjà dans la version 2D du jeu. Il sera porté sur ces graphismes.
 
+## Univers et progression (décidé par Sou, 4 déc.)
+- **Paliers de puissance** : streetwear au début (des gens normaux), puis un peu de magie, puis magie + cyber, puis magie-cyber de haut niveau (très impressionnant).
+- **Combinaisons d'éléments** : on peut combiner plusieurs éléments dans une même attaque (ex. feu + électricité). L'animation montre les deux, et le combo crée un effet spécial et des stats propres.
+- **Cyber** : implants qui aident la magie, camouflage optique (invisibilité, façon Sram ou Ghost in the Shell), drones, tourelles, armes.
+- **Armes à feu** : on peut rater. Un tir peut partir à côté selon la précision du perso (stat de visée).
+- **Invocations** : à garder.
+- **Corruption** : quand on est corrompu, on bascule dans une magie plus sombre. Invocations de monstres d'horreur, gore, dans l'esprit de Dorohedoro (pas des diablotins mignons).
+- **But final** : PvP tactique mais rythmé et spectaculaire, tirage aléatoire du perso au départ, missions, lore cohérent avec le PvP.
+- **Lore déjà présent dans le jeu de base** : ligues Amateur, Nationale et Mondiale, présentateurs (Sia Lumen, Bram d'Ocre, Ora Vesper, Kal Étain, Vey Orbite, Lis des Trois Lunes), arènes et équipes.
+
 ## Ordre de marche
 1. **L'univers graphique (en cours)** : personnages, équipements, armes, animations, effets, personnalisation (couleurs, panoplies). Il faut beaucoup de tenues : médiéval (déjà là), sci-fi, et surtout beaucoup de streetwear. Les assets peuvent être fournis par Grok dans le dépôt privé d'assets.
 2. **Le système de combat** : brancher les règles du jeu de base sur ces graphismes.
