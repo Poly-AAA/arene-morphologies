@@ -8499,7 +8499,7 @@ var Roguelite = (() => {
   }
   blueFlameImg(2); blueFlameImg(3);
   /* 1 drawImage / frame (tier III = slash + contre-slash + braises cuits dans le strip) -> overdraw <= 2 */
-  function drawBlueFlameSlash(fx, from, to, age){
+  function drawBlueFlameSlash(fx, from, to, age){ return;   /* Arène : effet 2D retiré */
     const t = fx.blueFlame, m = window.BLUE_FLAME_SLASH["t" + t], im = blueFlameImg(t);
     if(!im) return false;
     const fi = Math.floor(age / (t >= 3 ? 0.56 : 0.42) * m.frames);
@@ -9108,7 +9108,7 @@ var Roguelite = (() => {
     }
   }
 
-  function drawMerakiSmearArc(cx, cy, ang, u, pal, tier, design, elem){
+  function drawMerakiSmearArc(cx, cy, ang, u, pal, tier, design, elem){ return;   /* Arène : effet 2D retiré */
     if(u <= 0 || u >= 1) return;
     const sc = 1 + (tier - 1) * 0.22;
     const ux = Math.cos(ang), uy = Math.sin(ang);
@@ -10760,7 +10760,7 @@ var Roguelite = (() => {
     const mount = isPlayerMounted() ? " · monture +"+mountPmBonus()+" PM" : "";
     const invis = G.player.invis>0 ? " · voile "+G.player.invis : "";
     setStatus("Ton tour"+mount+invis);
-    G.turnDeadline = performance.now() + 35000;
+    G.turnDeadline = 0;   /* Arène : pas de minuteur pour le joueur (l'IA garde le sien) */
     if(G.rl) G.rl.turns = (G.rl.turns|0) + 1;
     try{ if(window.FightChallenges) FightChallenges.note("turnStart"); }catch(_e){}
     if(window.__V370_FIGHT && typeof window.__v377AutoPlay === "function"){
@@ -28668,7 +28668,7 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
     }
     if (!pieces.some(p => ix.catalog[p].slot === 'cheveux')) { const h = (AS.DEFAULTS[a.body] || []).find(p => ix.catalog[p] && ix.catalog[p].slot === 'cheveux'); if (h) pieces.push(h); }
     a.pieces = pieces.length ? pieces : [...(AS.DEFAULTS[a.body] || [])]; a.colors = colors;
-    AS.preload(a).then(() => AS.warm(a));
+    AS.preload(a);
   }
   // Règles de l'Arène : l'arme reste en main ; une main qui tient une arme ne donne pas de coup de poing ;
   // chaque arme a son geste. Chaque sort du jeu 2D joue notre animation la plus proche (choisie par son nom).
@@ -28721,7 +28721,7 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
     if (our === 'course' && a.gait === 'f') our = 'course_f';
     if (!our) our = a.idleAnim;
     our = AS.resolve(a.body, our);
-    if (our !== a.anim) { a.anim = our; AS.warm(a); }
+    if (our !== a.anim) a.anim = our;   /* les images s'assemblent une par une (warm d'un coup = saccade au début des attaques) */
     const n = AS.frames(a), fps = AS.FPS[our] || 12;
     let f = Math.floor(elapsed * fps); f = AS.LOOP[our] ? f % n : Math.min(n - 1, f);
     a.t = f; a.dir = (12 - ((ent.dir | 0) & 7)) % 8;

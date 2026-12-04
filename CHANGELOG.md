@@ -12,6 +12,12 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.47 (4 décembre 2026)
+**/jeu/ (demandes de Sou) :**
+- **Plus de minuteur pour le joueur.** Ton tour dure le temps que tu veux ; l'IA garde le sien.
+- **Fini les saccades pendant les attaques.** Au début de chaque animation, toutes ses images étaient assemblées d'un coup, ce qui figeait le jeu. Elles s'assemblent maintenant une par une. Mesure : 5 actions d'affilée sans aucune image au-delà de 50 ms (avant : saccades nettes).
+- **Les effets de coups du jeu 2D sont retirés** (arcs et entailles bleues). Nos effets les remplaceront ; projectiles et explosions du jeu 2D restent en attendant.
+
 ## v0.46 (4 décembre 2026)
 **/jeu/ :**
 - **Écran de chargement** « ARÈNE · Chargement des combattants… » au lancement et au début de chaque nouveau combat, jusqu'à ce que nos persos soient prêts (12 secondes au maximum).
