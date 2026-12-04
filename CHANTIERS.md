@@ -9,7 +9,7 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 | 3 | Taille lourde et Chapa : Freya finit trop près du sol | petit | fait (v0.32) |
 | 4 | Clip « Enchaînement épée » | petit | à préciser par Sou : je ne vois pas de défaut net (il est juste rapide, 16 images pour 3 coups) |
 | 5 | Tir raté visible : % de toucher affiché, traçante et étincelle à côté | petit | fait (v0.33) |
-| 6 | Esquive et contre-attaque visibles sur le banc de test | moyen | à faire |
+| 6 | Esquive et contre-attaque visibles sur le banc de test | moyen | fait (v0.34) |
 | 7 | Panoplies : passer les 37 en revue (pièces qui se chevauchent, couleurs) | moyen | à faire |
 | 8 | Combos d'éléments : 3 premiers combos (feu + électricité, eau + électricité, feu + air) avec chaîne d'actions | moyen | à faire |
 | 9 | Armes et armes à feu sur les 6 autres corps (environ 1 h de rendu par corps) | gros | à faire |

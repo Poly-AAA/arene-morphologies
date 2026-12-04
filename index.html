@@ -96,6 +96,10 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
       <div class="chips" id="lvl"></div>
     </div>
     <div class="row">
+      <span class="label">Réactions de l'adversaire</span>
+      <div class="chips" id="react"></div>
+    </div>
+    <div class="row">
       <span class="label">Sorts (avec effets)</span>
       <div class="actions" id="spells">
         <button data-spell="projectile" class="big spell">Projectile</button>
@@ -816,6 +820,7 @@ function tileCenter(i, j) { return toScreen(i, j); }
 // ---------- effets pixelfx (bibliothèque MIT de Patch et Hugo Duprez) : chaque effet se dessine dans son propre
 // petit tampon de pixels, agrandi ×2 pour l'échelle des persos ; « back » derrière les persos, « front » devant.
 const PS = 2, PFXI = [];
+let react = 1;                                         // réactions de l'adversaire : 0 aucune, 1 esquive/contre 15 %, 2 démo
 const RAMP = { feu: ['#4a1712', '#8a1f17', '#c9281f', '#f2561d', '#ff8a2a', '#ffc23d', '#ffe26b', '#fff3a6', '#ffffff'],
   eau: ['#0a1430', '#10275a', '#173f8a', '#1f5fc0', '#2f86e6', '#5ab4ff', '#9ad8ff', '#d8f2ff', '#ffffff'],
   air: ['#0a2418', '#124030', '#1a6a48', '#22955e', '#3cc884', '#7ae8ac', '#b8ffd4', '#e8fff2', '#ffffff'],
@@ -1049,6 +1054,15 @@ function update(a, dt) {
       // niv. 1 : l'effet du coup, sur l'adversaire ; niv. 2 : en plus l'arc qui part du perso et la traînée ; niv. 3 : impact renforcé et recul
       const kflip = a.anim === 'pied_g' ? !flip : flip;   // le pied gauche balaie dans l'autre sens
       if (at === 'self' && level >= 2) pfx(name, P.x, P.y - (kick ? 14 : 6), { flip: kick ? kflip : flip, angle: kick ? 0 : rot * .6, palette: pal, life: cut, scale: curMove === 'court' ? 1.3 : kick ? 1.15 : PS });
+      if (near && react && Math.random() < (react === 2 ? .5 : .15)) {   // esquive : pas de dégâts, l'adversaire s'écarte
+        face(E, P); play(E, 'blocage', () => rest(E)); E.kb = { x: -Math.cos(an) * 6, y: -Math.sin(an) * 3, t: 0 };
+        number(E, 'Esquive', '#9ad8ff'); pfx('blinkOut', ex, ey, { scale: 1 }); return;
+      }
+      if (near && react && Math.random() < (react === 2 ? 1 : .15)) {     // contre-attaque : il encaisse puis riposte
+        setTimeout(() => { if (E.dead || P.dead) return; face(E, P); play(E, 'jab', () => rest(E)); number(E, 'Contre !', '#ffb04a');
+          setTimeout(() => { if (!P.dead) { const [qx, qy] = chest(P); pfx('hitSpark', qx, qy, { flip: !flip, angle: 0 }); hitstop = .05; hit(P, E, 3 + (Math.random() * 4 | 0), ['#fff2c8', '#ffb04a', '#c84a2a'], false, true); } }, 260);
+        }, 420);
+      }
       if (near) {
         if (level === 1) pfx(at === 'self' ? name : name, ex, ey + (at === 'self' ? 10 : 0), { flip, angle: rot * .6, palette: pal, life: cut });
         else pfx(power && level >= 3 ? (kick ? 'bluntHit' : 'critHit') : 'hitSpark', ex, ey, { flip, angle: rot, life: .6, scale: power && level >= 3 && !kick ? 1.2 : PS });
@@ -1119,6 +1133,8 @@ function frame(now) {
 (async () => {
   await Promise.all([loadBody(P.body), loadBody(E.body)]);
   const drawElem = () => chipRow(document.getElementById('elem'), Object.entries(ELEM_LABEL), k => element === k, k => { element = k; drawElem(); }, 'piece'); drawElem(); refreshActions();
+  const REACT_LABEL = { 0: 'Aucune', 1: 'Esquive et contre (15 % chacune)', 2: 'Toujours (démo)' };
+  const drawReact = () => chipRow(document.getElementById('react'), Object.entries(REACT_LABEL), k => react === +k, k => { react = +k; drawReact(); }, 'piece'); drawReact();
   const drawLvl = () => chipRow(document.getElementById('lvl'), Object.entries(LEVEL_LABEL), k => level === +k, k => { level = +k; drawLvl(); }, 'piece'); drawLvl();
   await render(); await Promise.all([preload(P), preload(E)]);
   document.getElementById('loading').hidden = true; requestAnimationFrame(frame);

@@ -12,6 +12,21 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.34 (4 décembre 2026)
+Sixième chantier (CHANTIERS.md).
+
+**Nouveau :**
+- **L'adversaire peut esquiver et contre-attaquer** les coups au contact. Nouvelle rangée « Réactions de l'adversaire » dans l'onglet Actions :
+  - Aucune ;
+  - Esquive et contre (15 % chacune), réglage par défaut ;
+  - Toujours (démo) : esquive une fois sur deux, sinon contre à chaque coup, pour bien voir.
+- **Esquive** : pas de dégâts, l'adversaire se protège et recule d'un pas, « Esquive » s'affiche.
+- **Contre-attaque** : il encaisse le coup, puis riposte d'un direct, « Contre ! » s'affiche et ton perso prend les dégâts.
+
+Les taux sont fixes pour l'instant. Avec le portage du combat, ils viendront des stats (agilité, esquive contre précision).
+
+**À tester en priorité :** les attaques au contact (poings, pieds, armes) avec « Toujours (démo) », puis avec 15 %.
+
 ## v0.33 (4 décembre 2026)
 Cinquième chantier (CHANTIERS.md).
 
