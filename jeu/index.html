@@ -7863,9 +7863,26 @@ var Roguelite = (() => {
     return null;
   }
   function updateCamera(){
-    /* Centre de référence fixe sur la grille 10x10 ; NE JAMAIS écraser cam.panX / cam.panY ni auto-bouger au tour ennemi */
-    cam.fx = (GRID - 1) / 2;
-    cam.fy = (GRID - 1) / 2;
+    /* Arène : la caméra suit les combattants (centre entre eux, lissé) tant que le joueur ne la bouge pas à la main */
+    const A = arenaCam();
+    cam.fx = A.fx; cam.fy = A.fy;
+  }
+  const ACAM = { fx: null, fy: null, sc: null, manualUntil: 0 };
+  function arenaCam(){
+    const list = [G.player, G.enemy, ...(G.roster || [])].filter(e => e && e.alive);
+    let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9, sc = 0, sr = 0;
+    for(const e of list){ const p = entityDrawPos(e); const x = (p.c - p.r) * TILE_W / 2, y = (p.c + p.r) * TILE_H / 2;
+      minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); sc += p.c; sr += p.r; }
+    if(!list.length) return { fx: (GRID - 1) / 2, fy: (GRID - 1) / 2, sc: cam.baseSc || 1 };
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    const tfx = (cx / (TILE_W / 2) + cy / (TILE_H / 2)) / 2, tfy = (cy / (TILE_H / 2) - cx / (TILE_W / 2)) / 2;
+    const w = cam._w || 390, h = cam._h || 800, usableH = h - 330;   /* place prise par le HUD en haut et en bas */
+    const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 2.2);
+    const tsc = Math.max((cam.baseSc || 0.7) * 1.15, want);
+    const k = ACAM.fx == null ? 1 : 0.08;
+    ACAM.fx = ACAM.fx == null ? tfx : ACAM.fx + (tfx - ACAM.fx) * k; ACAM.fy = ACAM.fy == null ? tfy : ACAM.fy + (tfy - ACAM.fy) * k;
+    ACAM.sc = ACAM.sc == null ? tsc : ACAM.sc + (tsc - ACAM.sc) * k;
+    return { fx: ACAM.fx, fy: ACAM.fy, sc: ACAM.sc };
   }
   function frameScale(w, h){
     return null;
@@ -7919,10 +7936,13 @@ var Roguelite = (() => {
       cam.baseSc = Math.max(0.42, sc);
     }
     /* Zéro zoom automatique sur le tour ennemi, mais conserve le zoom 2 doigts (cam.userSc) et le pan 1 doigt (cam.panX/Y) */
-    cam.sc = cam.userSc != null ? cam.userSc : (cam.baseSc || 1);
+    const manual = performance.now() < ACAM.manualUntil;
+    if(!manual){ cam.userSc = null; cam.panX = 0; cam.panY = 0; }
+    const autoA = arenaCam();
+    cam.sc = cam.userSc != null ? cam.userSc : autoA.sc;
     const panX = cam.panX || 0;
     const panY = cam.panY || 0;
-    const fitSig = w + "|" + h + "|" + cam.sc + "|" + panX + "|" + panY;
+    const fitSig = w + "|" + h + "|" + cam.sc + "|" + panX + "|" + panY + "|" + (ACAM.fx||0).toFixed(3) + "|" + (ACAM.fy||0).toFixed(3);
     if(cam._fitSig === fitSig) return;
     cam._fitSig = fitSig;
     clampPan();
@@ -12378,6 +12398,7 @@ var Roguelite = (() => {
       if(Math.hypot(e.clientX - prev.startX, e.clientY - prev.startY) > 6) prev.moved = true;
       prev.x=e.clientX; prev.y=e.clientY;
       /* 1 doigt : déplacer librement la carte (pan) */
+      if(prev.moved) ACAM.manualUntil = performance.now() + 4000;
       if(pointers.size===1 && !pinch){
         cam.panX = (cam.panX||0) + dx;
         cam.panY = (cam.panY||0) + dy;
@@ -12412,7 +12433,7 @@ var Roguelite = (() => {
       lastTapAt = now;
       onTap(e);
     });
-    canvas.addEventListener("wheel", (e)=>{ e.preventDefault(); const cur = cam.userSc || cam.sc || 1; zoomAtPoint(cur * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY); }, { passive:false });
+    canvas.addEventListener("wheel", (e)=>{ e.preventDefault(); ACAM.manualUntil = performance.now() + 4000; const cur = cam.userSc || cam.sc || 1; zoomAtPoint(cur * (e.deltaY < 0 ? 1.12 : 0.89), e.clientX, e.clientY); }, { passive:false });
     canvas.addEventListener("mousemove", (e)=>{
       const {x,y}=pointer(e); const t=toTile(x,y);
       G.hover = inBounds(t.c,t.r) ? t : null;

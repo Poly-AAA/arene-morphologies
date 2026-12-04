@@ -1,5 +1,11 @@
 # Versions
 
+## v0.52 (4 décembre 2026)
+**/jeu/ : caméra qui suit les combattants** (demande de Sou, d'après sa capture zoomée).
+- La caméra se place automatiquement au milieu des combattants et zoome le plus près possible en les gardant tous à l'écran. Elle suit en douceur quand ils bougent : plus le combat est serré, plus on est près.
+- Si tu glisses ou pinces à la main, la caméra automatique se met en pause 4 secondes, puis reprend.
+
+
 ## v0.51 (4 décembre 2026) — Étape 1 de l'ordre de marche : écran et grille
 **/jeu/ refait proprement** à partir du jeu 2D, dont on garde le cerveau (règles, IA, grille, PA/PM, stats, ADN), avec un affichage neuf :
 - **Tout le plateau tient dans l'écran** du téléphone en portrait, sans morceau coupé : on voit tous les persos.
