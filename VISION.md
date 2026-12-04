@@ -17,6 +17,15 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 - **Armes à feu** : on peut rater. Un tir peut partir à côté selon la précision du perso (stat de visée).
 - **Invocations** : à garder.
 - **Corruption** : quand on est corrompu, on bascule dans une magie plus sombre. Invocations de monstres d'horreur, gore, dans l'esprit de Dorohedoro (pas des diablotins mignons).
+- **Invocations (refonte)** : remplacer le démon actuel (pas animé) par de vraies créatures animées. Pistes : personnages d'horreur style PSX (packs sur itch.io, licence à vérifier) pour la corruption, et les animaux déjà en assets.
+- **Ambiance visuelle** : Moebius + Blade Runner + Ghost in the Shell.
+- **Hors combat** :
+  - PNJ avec qui créer des liens et qu'on peut recruter dans sa team ;
+  - missions, dont des missions au black ;
+  - marchés normaux et marchés noirs.
+- **La ville (à voir plus tard, on triche)** : une ville sur plusieurs étages noyée dans le fog, faite surtout d'images. Pour la vie, des GIF ou vidéos en boucle : voitures et motos volantes ou au sol, drones, robots façon Tachikoma, foule, PNJ qui parlent. Pas besoin de beaucoup se déplacer.
+- **Chaque perso a son histoire** : une histoire différente pour chaque personnage créé.
+- **Mort définitive** : si le perso meurt, il est mort. Comment on le fait : à décider ensemble.
 - **But final** : PvP tactique mais rythmé et spectaculaire, tirage aléatoire du perso au départ, missions, lore cohérent avec le PvP.
 - **Lore déjà présent dans le jeu de base** : ligues Amateur, Nationale et Mondiale, présentateurs (Sia Lumen, Bram d'Ocre, Ora Vesper, Kal Étain, Vey Orbite, Lis des Trois Lunes), arènes et équipes.
 
