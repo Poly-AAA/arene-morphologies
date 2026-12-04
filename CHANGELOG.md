@@ -12,6 +12,9 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.48 (4 décembre 2026)
+**/jeu/ : caméra au doigt.** Un doigt qui glisse déplace la caméra ; le zoom se fait à deux doigts (pincer). Le navigateur ne zoome plus la page tout seul (c'était lui qui zoomait au glisser). Testé en émulation tactile : un glisser à un doigt déplace bien la vue, sans zoom de page.
+
 ## v0.47 (4 décembre 2026)
 **/jeu/ (demandes de Sou) :**
 - **Plus de minuteur pour le joueur.** Ton tour dure le temps que tu veux ; l'IA garde le sien.

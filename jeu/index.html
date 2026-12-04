@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"/>
 <script>
 /* v3.4 — panoplies v34 (modelées) + v35 (recolor) : sheets EXTERNES chargées à la demande (dossier v34-gear/ à côté du HTML) */
 window.V34Gear = (function () {
@@ -28616,7 +28616,7 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
 
 </script>
 <!-- v3.7.8 -->
-<style>#merakiVfxPill { display: none !important; }</style>
+<style>#merakiVfxPill { display: none !important; } html, body { touch-action: pan-x pan-y; overscroll-behavior: none; } canvas#arena { touch-action: none !important; }</style>
 <script>window.ARENA_SPRITES_BASE = '../';</script>
 <script src="../sprites-engine.js"></script>
 <script>
