@@ -25,6 +25,10 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
   - marchés normaux et marchés noirs.
 - **La ville (à voir plus tard, on triche)** : une ville sur plusieurs étages noyée dans le fog, faite surtout d'images. Pour la vie, des GIF ou vidéos en boucle : voitures et motos volantes ou au sol, drones, robots façon Tachikoma, foule, PNJ qui parlent. Pas besoin de beaucoup se déplacer.
 - **Chaque perso a son histoire** : une histoire différente pour chaque personnage créé.
+- **Esquive et contre-attaque** : un taux d'esquive (le perso attaqué peut esquiver) et une contre-attaque automatique possible.
+- **Précision et maîtrise** : un tir ou un sort peut rater même sans esquive, si le perso manque de précision ou maîtrise mal son arme ou son sort (débutant).
+- **Niveaux d'armes et de sorts** : sans plafond. Chaque niveau donne des bonus. À chaque niveau, on choisit parmi plusieurs améliorations, façon roguelike light. (À faire après les animations.)
+- **Animations qui évoluent** : chaque amélioration change aussi l'animation, de façon cohérente avec la stat améliorée (ex. plus de portée → trajectoire plus longue ; plus de dégâts de feu → flammes plus grosses).
 - **Sang et démembrement** : du sang en combat. On peut perdre un membre en morceaux (bas de jambe, jambe entière, avant-bras, bras entier…). Finitions façon Mortal Kombat (ex. tête qui tombe).
 - **Prothèses cyber** : un membre perdu se remplace par un implant cybernétique, segment par segment. Source possible : des assets de robots découpés membre par membre.
 - **Mort définitive** : si le perso meurt, il est mort. Comment on le fait : à décider ensemble.
