@@ -12,6 +12,15 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.35 (4 décembre 2026)
+Septième chantier (CHANTIERS.md) : revue des 38 panoplies sur Freya, de face et de dos.
+
+**Résultat :** toutes les panoplies s'affichent en entier, sans pièce manquante sur Freya.
+- **Chrome** : le plastron restait magenta néon au milieu d'une tenue toute grise. Il est maintenant chromé lui aussi.
+- Void et Cyber street gardent leur plastron néon magenta : c'est voulu, à vous de dire si ça gêne.
+
+**À tester en priorité :** les panoplies sur d'autres corps que Freya. Sou, dis-nous lesquelles posaient problème et ce que tu voyais (pièce qui traverse, couleur, pièce absente).
+
 ## v0.34 (4 décembre 2026)
 Sixième chantier (CHANTIERS.md).
 
