@@ -4,7 +4,7 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 
 | # | Chantier | Taille | État |
 |---|---|---|---|
-| 1 | Bouclier mal placé dans la main | petit | à faire |
+| 1 | Bouclier mal placé dans la main | petit | fait (v0.30) |
 | 2 | Katana qui ressemble à un bâton | petit | à faire |
 | 3 | Taille lourde et Chapa : Freya finit trop près du sol | petit | à faire |
 | 4 | Clip « Enchaînement épée » | petit | à faire |
