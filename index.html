@@ -705,13 +705,24 @@ function recolored(im, r, cols, ref) {               // -> canevas recolorié du
 // à chaque affichage forçait le navigateur à les redécoder sans arrêt (animations au ralenti).
 const FCACHE = new Map(), FCACHE_MAX = 220;
 let OUTLINE = null;
+// Mouvements au sol (capoeira, breakdance) : les clips d'origine font monter ou descendre le corps entier,
+// le perso semblait marcher dans les airs ou s'enfoncer. Image par image, on pose le point le plus bas au sol.
+const GROUNDED = /^(bd_|ginga$|capoeira2$|au$|chapa2$)/, GOFF = new Map();
+function groundOff(ix, an, d, f) {
+  if (!GROUNDED.test(an)) return 0;
+  const k = ix.cell + '|' + an + '|' + d + '|' + f; if (GOFF.has(k)) return GOFF.get(k);
+  const skin = Object.keys(ix.layers).filter(l => l.startsWith('peau_'));
+  const low = (a, dd, ff) => { let m = -1; for (const l of skin) { const r = rectOf(ix, l, a, dd, ff); if (r) m = Math.max(m, r[5] + r[3]); } return m; };
+  const ref = ix._gref ??= low(ix.anims.idle_f ? 'idle_f' : 'idle', 0, 0), lo = low(an, d, f);
+  const v = lo < 0 || ref < 0 ? 0 : ref - lo; GOFF.set(k, v); return v;
+}
 function composite(a, fOverride) {
   const ix = IDX[a.body]; if (!ix) return null;
   const [cw, ch] = ix.cell;
   const mirror = a.dir >= 5, d = mirror ? 8 - a.dir : a.dir;      // directions 5-7 = miroir de 3-1
   const f = fOverride ?? Math.min(frames(a) - 1, Math.floor(a.t));
   const key = [a.body, a.pieces.join(','), a.shoesUnder ? 1 : 0, a.anim, d, f, mirror ? 1 : 0, a.skin || '', (a.hairCols || []).join(','), JSON.stringify(a.colors || {})].join('|');
-  const ax = (mirror ? cw - ix.anchor[0] : ix.anchor[0]) + 1, ay = ix.anchor[1] + 1;
+  const ax = (mirror ? cw - ix.anchor[0] : ix.anchor[0]) + 1, ay = ix.anchor[1] + 1 - groundOff(ix, a.anim, d, f);
   const hit = FCACHE.get(key);
   if (hit) { FCACHE.delete(key); FCACHE.set(key, hit); return { canvas: hit, ax, ay }; }
   if (comp.width !== cw + 2 || comp.height !== ch + 2) { comp.width = cw + 2; comp.height = ch + 2; }
