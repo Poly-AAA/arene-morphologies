@@ -12,6 +12,12 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.43 (4 décembre 2026)
+Correction demandée par Sou : plus de double chargement.
+
+- **/jeu/ ne contient plus aucun graphisme 2D de perso.** Les 412 planches 2D embarquées sont retirées, et plus aucune planche 2D n'est téléchargée. La page passe de 8,6 Mo à 1,9 Mo. Au lancement, il n'y a que 17 images à charger : celles de nos deux persos.
+- On garde tout le système du jeu 2D : HUD, boutons, croix directionnelle, grille, visée, stats, combos, carrière. Les persos sont dessinés uniquement avec nos sprites 3D.
+
 ## v0.42 (4 décembre 2026) — LE JEU 2D AVEC NOS PERSOS
 Correction de cap demandée par Sou : on ne refait pas le combat, on reprend le jeu 2D tel quel.
 
