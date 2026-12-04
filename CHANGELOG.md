@@ -12,6 +12,20 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.36 (4 décembre 2026)
+Huitième chantier (CHANTIERS.md) : les premiers combos d'éléments (idée de Sou et Grok).
+
+**Nouveau : section « Combos d'éléments »** (onglet Actions), avec 3 combos :
+- **Plasma** (feu + électricité) : boule de feu, décharge électrique, puis foudre de feu et d'électricité, explosion et anneau de flammes.
+- **Arc conducteur** (eau + électricité) : tir d'eau, décharge, puis geyser traversé par la foudre.
+- **Tempête de feu** (feu + air) : boule de feu, petite tornade, puis tornade de flammes.
+
+**Comment ça marche :** chaque combo est une chaîne de 3 actions. Après chaque action, un anneau se resserre sur l'adversaire et un gros bouton « Enchaîner ! » apparaît. Touche-le quand l'anneau passe sur le cercle blanc (il devient jaune). Le 2e anneau est plus rapide que le 1er. Si tu réussis les deux, l'effet spécial du combo part, avec de gros dégâts. Si tu rates ou attends trop, la chaîne casse et il ne reste que ce qui a déjà touché.
+
+Plus tard (portage du combat) : chaînes plus longues selon les PA, timing de plus en plus serré, d'autres paires d'éléments.
+
+**À tester en priorité :** les 3 combos. Est-ce que le timing est trop dur ou trop facile ? Est-ce qu'on voit bien les deux éléments dans l'effet final ?
+
 ## v0.35 (4 décembre 2026)
 Septième chantier (CHANTIERS.md) : revue des 38 panoplies sur Freya, de face et de dos.
 

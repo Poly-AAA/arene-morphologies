@@ -66,6 +66,10 @@ input[type=text] { font: .9rem var(--f-body); color: var(--fg); background: tran
 input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--line); border-radius: 4px; background: transparent; cursor: pointer; }
 .credits { color: var(--muted); font-size: .75rem; line-height: 1.5; }
 .credits a { color: var(--muted); }
+.stage { position: relative; }
+.chain { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 10px 22px; white-space: nowrap; font: 700 16px "Pixelify Sans", monospace;
+  background: #ffcf3a; color: #1a1208; border: 3px solid #1a1208; border-radius: 10px; box-shadow: 0 4px 0 #1a1208; touch-action: manipulation; z-index: 5; }
+.chain:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 1px 0 #1a1208; }
 </style>
 
 <div class="wrap">
@@ -77,6 +81,7 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
   <div class="stage">
     <canvas id="cv" width="520" height="380" aria-label="Arène de test"></canvas>
     <div class="hud" id="hud"></div>
+    <button id="chain" class="chain" hidden>Enchaîner !</button>
     <div class="loading" id="loading">Chargement des sprites…</div>
   </div>
 
@@ -98,6 +103,14 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
     <div class="row">
       <span class="label">Réactions de l'adversaire</span>
       <div class="chips" id="react"></div>
+    </div>
+    <div class="row">
+      <span class="label">Combos d'éléments (touche « Enchaîner » quand l'anneau touche le cercle)</span>
+      <div class="actions" id="combos">
+        <button data-combo="plasma" class="big spell">Plasma (feu + électricité)</button>
+        <button data-combo="arc" class="big spell">Arc conducteur (eau + électricité)</button>
+        <button data-combo="tempete" class="big spell">Tempête de feu (feu + air)</button>
+      </div>
     </div>
     <div class="row">
       <span class="label">Sorts (avec effets)</span>
@@ -957,6 +970,66 @@ function fireGun(anim) {
     shake = Math.max(shake, anim === 'fusil_tir' ? 4 : 2);
   }, k * 110);
 }
+
+// ---------- combos d'éléments : l'action 1 pose un élément, les suivantes l'allument. À chaque maillon, un anneau se
+// resserre sur l'adversaire : toucher « Enchaîner » quand il passe sur le cercle. Réussi : maillon suivant, puis l'effet
+// spécial du combo. Raté : la chaîne casse, il ne reste que ce qui a été posé (plus faible).
+RAMP.elec = ['#120a2a', '#2a1660', '#4a2aa0', '#6a4ae0', '#8a7aff', '#b8b0ff', '#fff27a', '#fffbd0', '#ffffff'];
+const ELEC = ['#fffbd0', '#b8b0ff', '#6a4ae0'];
+const COMBOS = {
+  plasma: { name: 'PLASMA !', steps: [
+    () => projectile('fireball', RAMP.feu, dmgOf(4, 6), 'manaBurst', RAMP.feu),
+    () => { pfx('zapHit', E.x, E.y - 30, { palette: RAMP.elec }); hit(E, P, dmgOf(4, 6), ELEC, false, true); },
+    () => { const it = pfx('lightningStrike', E.x, E.y, { palette: RAMP.feu }); pfx('lightningStrike', E.x + 6, E.y, { palette: RAMP.elec });
+      it.at = .7; it.onAt = () => { pfx('smallExplosion', E.x, E.y); pfx('fireRing', E.x, E.y, { palette: RAMP.feu }); shake = 8; hitstop = .14; hit(E, P, dmgOf(20, 26), ['#ffffff', '#ffb04a', '#6a4ae0'], true, true); }; }] },
+  arc: { name: 'ARC CONDUCTEUR !', steps: [
+    () => projectile('plasmaShot', RAMP.eau, dmgOf(4, 6), 'splash', RAMP.eau),
+    () => { pfx('zapHit', E.x, E.y - 30, { palette: RAMP.elec }); hit(E, P, dmgOf(4, 6), ELEC, false, true); },
+    () => { const it = pfx('geyser', E.x, E.y, { palette: RAMP.eau }); pfx('lightningStrike', E.x, E.y, { palette: RAMP.elec });
+      it.at = .5; it.onAt = () => { pfx('zapHit', E.x - 10, E.y - 20, { palette: RAMP.elec }); pfx('zapHit', E.x + 10, E.y - 40, { palette: RAMP.elec }); shake = 7; hitstop = .12; hit(E, P, dmgOf(18, 24), ['#ffffff', '#5ab4ff', '#6a4ae0'], true, true); }; }] },
+  tempete: { name: 'TEMPÊTE DE FEU !', steps: [
+    () => projectile('fireball', RAMP.feu, dmgOf(4, 6), 'manaBurst', RAMP.feu),
+    () => { const it = pfx('tornado', E.x, E.y, { life: .8 }); it.at = .3; it.onAt = () => hit(E, P, dmgOf(4, 6), ELEM.air, false, true); },
+    () => { const it = pfx('tornado', E.x, E.y, { palette: RAMP.feu, life: 2 }); pfx('fireRing', E.x, E.y, { palette: RAMP.feu });
+      it.at = .4; it.onAt = () => { shake = 7; hitstop = .12; hit(E, P, dmgOf(18, 24), ['#ffffff', '#ff8a2a', '#3cc884'], true, true); }; }] },
+};
+const chainBtn = document.getElementById('chain');
+let combo = null;                                      // { id, step, ring: { t0, dur }, timer }
+const RING_R = 64, TARGET_R = 16;
+function comboCast(anim, fn) { face(P, E); play(P, anim, () => rest(P)); setTimeout(fn, 380); }
+function startCombo(id) {
+  if (P.dead || E.dead || busy(P) || combo) return;
+  combo = { id, step: 0 }; number(P, '1', '#ffcf3a');
+  comboCast('boule_feu', () => { COMBOS[id].steps[0](); setTimeout(openRing, 650); });
+}
+function openRing() {
+  if (!combo || E.dead) { endCombo(); return; }
+  const dur = combo.step === 0 ? 0.95 : 0.75;          // le 2e anneau est plus rapide : la chaîne demande plus de maîtrise
+  combo.ring = { t0: performance.now(), dur }; chainBtn.hidden = false;
+  combo.timer = setTimeout(() => miss('trop tard'), dur * 1000 + 120);
+}
+function ringR() { const k = (performance.now() - combo.ring.t0) / 1000 / combo.ring.dur; return RING_R * (1 - k); }
+function miss(why) {
+  if (!combo) return; clearTimeout(combo.timer); chainBtn.hidden = true;
+  number(P, 'Chaîne cassée', '#c8c8c8'); combo = null;
+}
+function endCombo() { if (combo) clearTimeout(combo.timer); chainBtn.hidden = true; combo = null; }
+chainBtn.addEventListener('click', e => {
+  e.stopPropagation(); if (!combo || !combo.ring) return;
+  const r = ringR(), ok = Math.abs(r - TARGET_R) <= 7; clearTimeout(combo.timer); chainBtn.hidden = true; combo.ring = null;
+  if (!ok) { miss(); return; }
+  combo.step++; number(P, combo.step === 2 ? 'Parfait ! 3' : 'Parfait ! 2', '#ffcf3a');
+  const C = COMBOS[combo.id];
+  if (combo.step === 1) comboCast('magie', () => { C.steps[1](); setTimeout(openRing, 600); });
+  else comboCast('magie2', () => { C.steps[2](); number(E, C.name, '#ffcf3a'); endCombo(); });
+});
+document.getElementById('combos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) startCombo(b.dataset.combo); });
+function drawComboRing() {
+  if (!combo || !combo.ring || E.dead) return;
+  const [x, y] = chest(E), r = Math.max(0, ringR()), near = Math.abs(r - TARGET_R) <= 7;
+  g.save(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(x, y, TARGET_R, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = near ? 4 : 3; g.strokeStyle = near ? '#ffcf3a' : '#ff8a2a'; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke(); g.restore();
+}
 function castSpell(id) {
   if (P.dead || (/^(grenade|lance)$/.test(SPELLS[id].anim) && blockedWhy(P, SPELLS[id].anim))) return; const sp = SPELLS[id]; P.path = []; P.queue = [];
   if (!E.dead && id !== 'soin' && id !== 'bouclier' && id !== 'teleport') face(P, E);
@@ -1125,7 +1198,7 @@ function frame(now) {
     }
     if (c) g.drawImage(c.canvas, Math.round(a.x + sx2 + kx - c.ax), Math.round(a.y + sy2 + ky - c.ay));
   }
-  drawPfx('front'); drawFx();
+  drawPfx('front'); drawFx(); drawComboRing();
   document.getElementById('hud').textContent = `${BODY_LABEL[P.body]} · ${P.anim.replace('_f', ' (f)').replace('_g', ' G')} · dir ${P.dir}`;
   requestAnimationFrame(frame);
 }
