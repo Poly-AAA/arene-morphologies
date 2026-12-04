@@ -27,11 +27,12 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 - **Chaque perso a son histoire** : une histoire différente pour chaque personnage créé.
 - **Esquive et contre-attaque** : un taux d'esquive (le perso attaqué peut esquiver) et une contre-attaque automatique possible.
 - **Précision et maîtrise** : un tir ou un sort peut rater même sans esquive, si le perso manque de précision ou maîtrise mal son arme ou son sort (débutant).
-- **Niveaux d'armes et de sorts** : sans plafond. Chaque niveau donne des bonus. À chaque niveau, on choisit parmi plusieurs améliorations, façon roguelike light. (À faire après les animations.)
+- **Niveaux d'armes et de sorts** : sans plafond. Sou veut que les stats (précision, esquive) montent sans fin ; Claude propose des rendements décroissants (on s'approche d'une limite, ex. 95 %, sans l'atteindre) et la précision opposée à l'esquive, pour garder le PvP équilibré. À trancher à trois. Chaque niveau donne des bonus. À chaque niveau, on choisit parmi plusieurs améliorations, façon roguelike light. (À faire après les animations.)
 - **Animations qui évoluent** : chaque amélioration change aussi l'animation, de façon cohérente avec la stat améliorée (ex. plus de portée → trajectoire plus longue ; plus de dégâts de feu → flammes plus grosses).
 - **Sang et démembrement** : du sang en combat. On peut perdre un membre en morceaux (bas de jambe, jambe entière, avant-bras, bras entier…). Finitions façon Mortal Kombat (ex. tête qui tombe).
 - **Prothèses cyber** : un membre perdu se remplace par un implant cybernétique, segment par segment. Source possible : des assets de robots découpés membre par membre.
 - **Mort définitive** : si le perso meurt, il est mort. Comment on le fait : à décider ensemble.
+- **Priorité absolue : le PvP.** Tout le reste (carrière, ville, PNJ, missions, progression) doit servir un PvP équilibré et intéressant sur le long terme.
 - **But final** : PvP tactique mais rythmé et spectaculaire, tirage aléatoire du perso au départ, missions, lore cohérent avec le PvP.
 - **Lore déjà présent dans le jeu de base** : ligues Amateur, Nationale et Mondiale, présentateurs (Sia Lumen, Bram d'Ocre, Ora Vesper, Kal Étain, Vey Orbite, Lis des Trois Lunes), arènes et équipes.
 
