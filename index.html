@@ -822,6 +822,20 @@ const pick = l => l[Math.floor(Math.random() * l.length)];
 function number(a, txt, c) { const [x, y] = chest(a), now = performance.now(), stack = a.lastNum && now - a.lastNum.t < 600 ? a.lastNum.n + 1 : 0; a.lastNum = { t: now, n: stack };
   FX.push({ k: 'n', x: x + rnd(-4, 4) + (stack % 2 ? 10 : 0), y: y - 26 - stack * 14, t: 0, life: 1.1, txt, c }); }
 // coup qui touche l'adversaire : étincelles, chiffre, réaction, secousse si fort
+function streaks(x, y) {
+  for (let i = 0; i < 3; i++) FX.push({ k: 'streak', x, y: y + rnd(-16, 16), w: rnd(90, 170), off: rnd(-30, 30), t: 0, life: rnd(.08, .14) });
+}
+function burnStart(target, from) {
+  target.burn = { n: 4 };
+  const tick = () => {
+    if (!target.burn || target.dead) { target.burn = null; return; }
+    const d = 2 + (Math.random() * 2 | 0); target.hp = Math.max(0, (target.hp ?? 100) - d); target.hpT = performance.now();
+    const [x, y] = chest(target); number(target, '-' + d, '#ff8a2a'); burst(x, y + 10, ['#ffe26b', '#ff8a2a', '#c9281f'], 8, 40, .7, 50);
+    FX.push({ k: 'p', x: x + rnd(-6, 6), y: y - 6, vx: rnd(-8, 8), vy: -30, t: 0, life: 1, c: '#3a3346', sz: 3 });   // fumée
+    if (--target.burn.n <= 0) target.burn = null; else setTimeout(tick, 650);
+  };
+  setTimeout(tick, 500);
+}
 function hit(target, from, dmg, pal, strong, quiet) {
   if (target.dead) return;
   const [x, y] = chest(target);
@@ -829,7 +843,9 @@ function hit(target, from, dmg, pal, strong, quiet) {
     const a = ang(chest(from), [x, y]), flip = Math.cos(a) < 0, an = flip ? Math.atan2(Math.sin(a), -Math.cos(a)) : a;
     pfx(strong ? 'critHit' : (pal[0] === '#ffffff' ? 'hitSpark' : 'bluntHit'), x, y, { angle: flip ? -an : an, flip });
   }
-  target.hp = Math.max(0, (target.hp ?? 100) - dmg); target.hpT = performance.now();
+  target.hp = Math.max(0, (target.hp ?? 100) - dmg); target.hpT = performance.now(); target.flash = performance.now() + (strong ? 110 : 70);
+  if (strong || dmg >= 10) streaks(x, y);                // traits dorés horizontaux à l'impact (coup qui compte)
+  if (pal === ELEM.feu && !target.burn) burnStart(target, from);   // le feu fait brûler : dégâts par à-coups et braises
   if (target.hp <= 0) setTimeout(() => { target.hp = 100; }, 1400);     // banc de test : la barre se remplit à nouveau
   number(target, '-' + dmg, pal[1]); if (strong) shake = Math.max(shake, 5);
   face(target, from); play(target, pickOne(['touche', 'touche2']), () => rest(target));
@@ -956,6 +972,9 @@ function fireGun(anim) {
   if (!E.dead) number(P, ch + ' %', '#9ad8ff');
   for (let k = 0; k < n; k++) setTimeout(() => {
     if (E.dead) return;
+    { const [hx, hy] = handPos(P), back = Math.sign(P.x - E.x) || 1;     // recul du tireur + douille éjectée
+      P.kb = { x: back * (anim === 'fusil_tir' ? 6 : 3), y: 0, t: 0 };
+      FX.push({ k: 'p', x: hx, y: hy - 2, vx: back * rnd(20, 50), vy: rnd(-90, -60), t: 0, life: .8, c: '#e0b44a', sz: 2 }); }
     if (Math.random() * 100 >= ch) {                     // raté : traçante à côté, étincelle au sol, « Raté »
       const [hx, hy] = handPos(P), [tx, ty] = chest(E), an = Math.atan2(ty - hy, tx - hx) + (Math.random() < .5 ? -1 : 1) * rnd(.12, .25);
       const reach = anim === 'pistolet_tir' ? 14 : 30, mx = hx + Math.cos(an) * reach, my = hy + Math.sin(an) * reach * .7, L = Math.hypot(tx - hx, ty - hy) + 50;
@@ -1095,6 +1114,7 @@ function drawFx() {
     else if (f.k === 'rise') { g.globalAlpha = Math.min(1, al * 1.5); const y = f.y - k * 34; if (f.cross) { px(f.x, y, 2, f.c); px(f.x - 2, y, 2, f.c); px(f.x + 2, y, 2, f.c); px(f.x, y - 2, 2, f.c); px(f.x, y + 2, 2, f.c); } else px(f.x + Math.sin(f.t * 9 + f.x) * 2, y, 2, f.c); }
     else if (f.k === 'n') { g.globalAlpha = Math.min(1, al * 2); g.font = '700 13px "Pixelify Sans", monospace'; g.textAlign = 'center'; const y = f.y - k * 22 + (k < .15 ? (.15 - k) * 40 : 0);
       g.fillStyle = '#120e1a'; g.fillText(f.txt, f.x + 1, y + 1); g.fillStyle = f.c; g.fillText(f.txt, f.x, y); }
+    else if (f.k === 'streak') { g.globalAlpha = al; g.fillStyle = '#ffcf3a'; g.fillRect(Math.round(f.x - f.w / 2 + f.off), Math.round(f.y), Math.round(f.w), 2); g.fillStyle = '#fff3a6'; g.fillRect(Math.round(f.x - f.w / 4 + f.off), Math.round(f.y), Math.round(f.w / 2), 1); }
     else if (f.k === 'ring') { g.globalAlpha = al; g.strokeStyle = f.c; g.lineWidth = 2; g.beginPath(); const r = f.r * (0.4 + k); if (f.flat) g.ellipse(f.x, f.y, r * 1.6, r * .6, 0, 0, Math.PI * 2); else g.arc(f.x, f.y, r, 0, Math.PI * 2); g.stroke(); }
     else if (f.k === 'shot') {
       const x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * f.arc;
@@ -1217,6 +1237,8 @@ function frame(now) {
       GHOST.slice(1).forEach((gh, k) => { g.globalAlpha = [.38, .22, .1][k]; g.drawImage(gh.canvas, Math.round(gh.x), Math.round(gh.y)); }); g.globalAlpha = 1;
     }
     if (c) g.drawImage(c.canvas, Math.round(a.x + sx2 + kx - c.ax), Math.round(a.y + sy2 + ky - c.ay));
+    if (c && a.flash && performance.now() < a.flash) {     // flash blanc à l'impact : silhouette blanche par-dessus
+      g.save(); g.filter = 'brightness(0) invert(1)'; g.globalAlpha = .85; g.drawImage(c.canvas, Math.round(a.x + sx2 + kx - c.ax), Math.round(a.y + sy2 + ky - c.ay)); g.restore(); }
   }
   drawPfx('front'); drawFx(); drawComboRing(); drawHp();
   document.getElementById('hud').textContent = `${BODY_LABEL[P.body]} · ${P.anim.replace('_f', ' (f)').replace('_g', ' G')} · dir ${P.dir}`;

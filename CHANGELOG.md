@@ -12,6 +12,17 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.38 (4 décembre 2026)
+Chantier « ressenti des coups », première partie (références vidéo de Sou, bannerfront).
+
+**Nouveau :**
+- **Flash blanc** : la cible devient blanche une fraction de seconde quand un coup la touche (plus longtemps sur un gros coup).
+- **Traits dorés** horizontaux à l'impact des coups qui comptent (gros coups ou 10 dégâts et plus).
+- **Brûlure** : un sort de feu qui touche fait brûler la cible. Quatre petits dégâts orange par à-coups, avec braises et fumée, et la barre de PV qui descend.
+- **Armes à feu** : le tireur recule à chaque balle, et une douille dorée est éjectée.
+
+**À tester en priorité :** les coups au contact (niveaux 2 et 3), les sorts avec l'élément Feu, les armes à feu. Est-ce que ça « tape » plus ? Trop de flash ?
+
 ## v0.37 (4 décembre 2026)
 D'après l'avis de Grok sur la v0.34 (issue #5).
 
