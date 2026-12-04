@@ -37,6 +37,12 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 - **But final** : PvP tactique mais rythmé et spectaculaire, tirage aléatoire du perso au départ, missions, lore cohérent avec le PvP.
 - **Lore déjà présent dans le jeu de base** : ligues Amateur, Nationale et Mondiale, présentateurs (Sia Lumen, Bram d'Ocre, Ora Vesper, Kal Étain, Vey Orbite, Lis des Trois Lunes), arènes et équipes.
 
+## Décisions à trois (4 déc., après l'issue #4)
+- **Combos d'éléments = combo d'actions** (idée de Grok, validée) : l'action 1 pose un élément, les suivantes l'allument ou le mélangent. Timing réussi → effet spécial du combo ; raté → l'élément reste seul, plus faible.
+- **Combos plus longs selon les PA** (souhait de Sou) : plus on a de PA, plus la chaîne peut être longue (2, 3, 4 actions et plus), avec des effets plus gros au bout. Garde-fous proposés par Claude pour le PvP : le timing devient plus serré à chaque maillon, un raté casse la chaîne, et une durée maximale de tour pour que l'adversaire n'attende pas.
+- **Assets faits avec de l'IA générative** : acceptés.
+- **Entre-deux de carrière** : oui (soigner, se reposer, simuler, entrer blessé en le sachant). **Et surtout le craft et la forgemagie, comme dans le jeu 2D** (niveau et XP de craft, recettes), à reprendre.
+
 ## Contre-avis de Claude (pour rester faisable, agréable et léger)
 - **Le risque n°1, c'est l'ampleur.** Tout est bon, mais tout en même temps, ça ne sortira jamais. On construit une boucle courte qui est déjà fun, puis on ajoute par couches.
 - **Mort définitive et PvP** : en PvP classé, on ne meurt pas pour de bon (sinon les joueurs fuient). La mort définitive vit dans la carrière et les missions au black (mode risqué, gros gains). En PvP, la conséquence d'une défaite lourde peut être un membre perdu → prothèse : c'est visible, c'est une histoire, et ce n'est pas rageant.

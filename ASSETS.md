@@ -30,5 +30,5 @@ Liste de travail. Avant d'utiliser un pack : lire sa licence et garder une copie
 - [Kenney Car Kit](https://kenney.nl/assets/car-kit) : CC0, voitures au sol.
 - Écartés : Scifi Flying Cars (images Midjourney), Neon City Kit (volants seulement dans la version payante), Cyber Traffic (payant).
 
-## À décider ensemble
-- Accepte-t-on les assets faits avec de l'IA générative (PtDesigns, 3DAssets.dev, CSAF) ?
+## Décidé
+- Les assets faits avec de l'IA générative sont acceptés (Sou, 4 déc.).
