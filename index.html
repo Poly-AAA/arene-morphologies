@@ -132,6 +132,7 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
     <div class="row">
       <span class="label">Actions</span>
       <div class="actions" id="actions">
+        <button data-act="arme" class="big combo" style="grid-column: 1 / -1">⚔ Attaque de l'arme tenue (geste propre à chaque arme)</button>
         <button id="a-jab" data-act="jab" class="big">Jab</button>
         <button id="a-poing" data-act="poing" class="big">Direct</button>
         <button id="a-poing_g" data-act="poing_g" class="big">Crochet G</button>
@@ -165,7 +166,6 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
         <button id="a-teleport" data-act="teleport" class="big">Téléport</button>
         <button id="a-griffe" data-act="griffe" class="big">Griffe</button>
         <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Armes à feu (pistolet, fusil, fusil d'assaut)</span>
-        <button data-act="arme" class="big combo" style="grid-column: 1 / -1">Attaque de l'arme tenue (geste propre à chaque arme)</button>
         <button data-act="pistolet_tir" class="big">Tir au pistolet</button>
         <button data-act="pistolet_recharge" class="big">Recharger le pistolet</button>
         <button data-act="fusil_tir" class="big">Tir au fusil</button>
@@ -345,7 +345,7 @@ const DEFAULTS = {
 const FPS = { pistolet_vise: 8, pistolet_tir: 10, pistolet_recharge: 9, fusil_vise: 8, fusil_tir: 10, fusil_recharge: 9, assaut_vise: 8, assaut_tir: 10, assaut_recharge: 9, idle: 8, idle_f: 8, idle_mil: 8, grenade: 11, touche2: 9, mort2: 8, mort3: 8, marche: 12, course: 14, marche_f: 12, course_f: 14, epee: 10, jab: 11, poing: 10, poing_g: 10, pied: 10, pied_g: 10, roulade: 11, touche: 9, mort: 8, epee1h: 11, epee2h: 11, hallebarde: 11, bouclier: 11, magie: 11, magie2: 11, magie_zone: 11, invoc: 11, lance: 13, lancer: 12, idle_combat: 7, idle_magie: 7, idle_epee: 7, idle_zombie: 7, idle_f2: 8, crochet: 13, combo_epee: 8, epee_lourde: 8, charge_epee: 10, charge_bouclier: 11, griffe: 10, ciseau: 8, pied_face: 12, pied_saute: 12, frappe: 10, projection: 10, tranche: 9, boule_feu: 10, teleport: 10, parade: 9, sabre: 9, armada: 7, chapa: 5, chapa2: 5, capoeira2: 5, au: 5, backflip: 7, grand_saut: 6, boxe: 7, boxe2: 5, blocage: 5, garde_boxe: 5, ginga: 5, bd_pret: 7, bd_uprock: 6, bd_brooklyn: 5, bd_uprock2: 5, bd_descente: 8, bd_footwork1: 5, bd_footwork2: 6, bd_footwork3: 5, bd_vers_freeze: 5, bd_freeze1: 5, bd_freeze2: 5, bd_crossleg: 6, bd_flair: 5, bd_1990: 5, bd_swipes: 5, bd_final: 5 };
 const LOOP = { idle: 1, idle_f: 1, idle_mil: 1, marche: 1, course: 1, marche_f: 1, course_f: 1, idle_combat: 1, idle_magie: 1, idle_epee: 1, idle_zombie: 1, idle_f2: 1, garde_boxe: 1, ginga: 1, bd_pret: 1 };
 const HIT_AT = { ...{}, pistolet_recharge: .4, fusil_recharge: .4, assaut_recharge: .4, pistolet_tir: .25, fusil_tir: .25, assaut_tir: .15, armada: 0.5, chapa: 0.5, chapa2: 0.5, capoeira2: 0.5, boxe: 0.35, boxe2: 0.35, crochet: .5, combo_epee: .3, epee_lourde: .4, charge_epee: .6, charge_bouclier: .6, griffe: .5, ciseau: .55, pied_face: .5, pied_saute: .6, frappe: .55, projection: .6, tranche: .5, boule_feu: .6, sabre: .5, epee1h: .5, epee2h: .55, hallebarde: .5, bouclier: .45, lancer: .6, lance: .6, magie: .55, magie2: .55, magie_zone: .55, epee: .5, jab: .45, poing: .45, poing_g: .45, pied: .5, pied_g: .5,
-  ...{ tranche: .72, epee2h: .62, epee1h: .45, hallebarde: .48, pied: .56, pied_g: .56, crochet: .6, ciseau: .6, frappe: .46, armada: .42, jab: .28, poing: .32, boxe: .32, charge_epee: .55 } };
+  ...{ tranche: .62, epee2h: .54, epee1h: .45, hallebarde: .48, pied: .56, pied_g: .56, crochet: .6, ciseau: .6, frappe: .46, armada: .42, jab: .28, poing: .32, boxe: .32, charge_epee: .55 } };
 const defaultIdle = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'idle_f' : (b === 'rebel' || b === 'rebel_bloc' ? 'idle_mil' : 'idle');
 const defaultGait = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'f' : 'm';
 let animSpeed = 1, running = false, zoom = 1.6, editing = 'P';
@@ -459,6 +459,7 @@ function blockedWhy(a, name) {                         // raison du blocage, ou 
   if (L.startsWith('A:')) { const k = L.slice(2); if (ws.some(w => w.kind === k)) return null;
     return ws.length ? 'Pas avec ' + ws.map(w => w.label).join(' et ') : 'Il faut une arme'; }
   if (L === 'P') return null;
+  if (name === 'lancer' && ws.some(w => w.sub === 'hache')) return null;   // la hache de lancer se lance
   const busy = ws.map(w => w.hands).join('');
   if (busy.includes('R') && busy.includes('L')) return 'Les deux mains sont prises';
   if ([...L].some(h => busy.includes(h))) return 'Cette main tient une arme';
@@ -493,6 +494,8 @@ const GHOST = [];
 function attack(name) {
   if (name === 'arme') { const m = weaponMove(P); if (!m) { rest(P); return; } curMove = weaponsOf(P).find(w => w.hands !== 'L').sub || null; name = m; }
   else curMove = null;
+  const held = weaponsOf(P).find(w => w.hands !== 'L');
+  if (held && (held.sub === 'court' || held.sub === 'hache') && (/^(epee|epee1h|sabre|combo_epee)$/.test(name) || (name === 'lancer' && held.sub === 'hache'))) { curMove = held.sub; name = weaponMove(P); }
   if (!curMove && blockedWhy(P, name)) { const nx = P.queue.shift(); if (nx) attack(nx); else rest(P); return; }
   if (!E.dead) face(P, E);                              // toute attaque se tourne vers l'adversaire, à portée ou non
   play(P, name, () => { const nx = P.queue.shift(); nx ? attack(nx) : rest(P); });
@@ -776,7 +779,7 @@ function composite(a, fOverride) {
     if (ec && ec.h) { cg.drawImage(hueShifted(im, r, ec.h), 1 + r[4], 1 + r[5]); continue; }
     if (l === 'cyborg_katana') {                          // lame de 1 px : épaissie (acier sombre) + fil brillant, sinon on dirait un bâton
       cg.save(); cg.filter = 'brightness(0.55) saturate(0.6)';
-      for (const [ox, oy] of [[1, 0], [0, 1], [1, 1]]) cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4] + ox, 1 + r[5] + oy, r[2], r[3]);
+      for (const [ox, oy] of [[1, 0], [0, 1], [1, 1], [-1, 0], [0, -1], [2, 1], [1, 2]]) cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4] + ox, 1 + r[5] + oy, r[2], r[3]);
       cg.filter = 'brightness(1.5)'; cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4], 1 + r[5], r[2], r[3]); cg.restore(); continue;
     }
     cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4], 1 + r[5], r[2], r[3]);
@@ -826,6 +829,8 @@ function hit(target, from, dmg, pal, strong, quiet) {
     const a = ang(chest(from), [x, y]), flip = Math.cos(a) < 0, an = flip ? Math.atan2(Math.sin(a), -Math.cos(a)) : a;
     pfx(strong ? 'critHit' : (pal[0] === '#ffffff' ? 'hitSpark' : 'bluntHit'), x, y, { angle: flip ? -an : an, flip });
   }
+  target.hp = Math.max(0, (target.hp ?? 100) - dmg); target.hpT = performance.now();
+  if (target.hp <= 0) setTimeout(() => { target.hp = 100; }, 1400);     // banc de test : la barre se remplit à nouveau
   number(target, '-' + dmg, pal[1]); if (strong) shake = Math.max(shake, 5);
   face(target, from); play(target, pickOne(['touche', 'touche2']), () => rest(target));
 }
@@ -833,7 +838,7 @@ function tileCenter(i, j) { return toScreen(i, j); }
 // ---------- effets pixelfx (bibliothèque MIT de Patch et Hugo Duprez) : chaque effet se dessine dans son propre
 // petit tampon de pixels, agrandi ×2 pour l'échelle des persos ; « back » derrière les persos, « front » devant.
 const PS = 2, PFXI = [];
-let react = 1;                                         // réactions de l'adversaire : 0 aucune, 1 esquive/contre 15 %, 2 démo
+let react = 1; const DEMO = { n: 0 };                                         // réactions de l'adversaire : 0 aucune, 1 esquive/contre 15 %, 2 démo
 const RAMP = { feu: ['#4a1712', '#8a1f17', '#c9281f', '#f2561d', '#ff8a2a', '#ffc23d', '#ffe26b', '#fff3a6', '#ffffff'],
   eau: ['#0a1430', '#10275a', '#173f8a', '#1f5fc0', '#2f86e6', '#5ab4ff', '#9ad8ff', '#d8f2ff', '#ffffff'],
   air: ['#0a2418', '#124030', '#1a6a48', '#22955e', '#3cc884', '#7ae8ac', '#b8ffd4', '#e8fff2', '#ffffff'],
@@ -1024,6 +1029,16 @@ chainBtn.addEventListener('click', e => {
   else comboCast('magie2', () => { C.steps[2](); number(E, C.name, '#ffcf3a'); endCombo(); });
 });
 document.getElementById('combos').addEventListener('click', e => { const b = e.target.closest('button'); if (b) startCombo(b.dataset.combo); });
+function drawHp() {                                    // barres de PV au-dessus des têtes (vertes, puis jaunes, puis rouges)
+  for (const a of [P, E]) {
+    const hp = a.hp ?? 100, [x, y0] = chest(a), y = y0 - 46, w = 34, k = hp / 100;
+    g.save(); g.fillStyle = '#120e1a'; g.fillRect(x - w / 2 - 1, y - 1, w + 2, 6);
+    g.fillStyle = '#3a3346'; g.fillRect(x - w / 2, y, w, 4);
+    g.fillStyle = k > .5 ? '#5ad66a' : k > .25 ? '#ffcf3a' : '#ff4a3a'; g.fillRect(x - w / 2, y, Math.round(w * k), 4);
+    if (a.hpT && performance.now() - a.hpT < 1200) { g.font = '700 9px "Pixelify Sans", monospace'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText(hp + ' / 100', x, y - 3); }
+    g.restore();
+  }
+}
 function drawComboRing() {
   if (!combo || !combo.ring || E.dead) return;
   const [x, y] = chest(E), r = Math.max(0, ringR()), near = Math.abs(r - TARGET_R) <= 7;
@@ -1127,11 +1142,13 @@ function update(a, dt) {
       // niv. 1 : l'effet du coup, sur l'adversaire ; niv. 2 : en plus l'arc qui part du perso et la traînée ; niv. 3 : impact renforcé et recul
       const kflip = a.anim === 'pied_g' ? !flip : flip;   // le pied gauche balaie dans l'autre sens
       if (at === 'self' && level >= 2) pfx(name, P.x, P.y - (kick ? 14 : 6), { flip: kick ? kflip : flip, angle: kick ? 0 : rot * .6, palette: pal, life: cut, scale: curMove === 'court' ? 1.3 : kick ? 1.15 : PS });
-      if (near && react && Math.random() < (react === 2 ? .5 : .15)) {   // esquive : pas de dégâts, l'adversaire s'écarte
+      const resolve = () => {
+      const charge = /^charge_/.test(a.anim), demoDodge = react === 2 && (DEMO.n++ % 2 === 0);
+      if (near && react && !charge && (react === 2 ? demoDodge : Math.random() < .15)) {   // esquive : pas de dégâts, l'adversaire s'écarte
         face(E, P); play(E, 'blocage', () => rest(E)); E.kb = { x: -Math.cos(an) * 6, y: -Math.sin(an) * 3, t: 0 };
         number(E, 'Esquive', '#9ad8ff'); pfx('blinkOut', ex, ey, { scale: 1 }); return;
       }
-      if (near && react && Math.random() < (react === 2 ? 1 : .15)) {     // contre-attaque : il encaisse puis riposte
+      if (near && react && !charge && (react === 2 ? !demoDodge : Math.random() < .15)) {     // contre-attaque : il encaisse puis riposte
         setTimeout(() => { if (E.dead || P.dead) return; face(E, P); play(E, 'jab', () => rest(E)); number(E, 'Contre !', '#ffb04a');
           setTimeout(() => { if (!P.dead) { const [qx, qy] = chest(P); pfx('hitSpark', qx, qy, { flip: !flip, angle: 0 }); hitstop = .05; hit(P, E, 3 + (Math.random() * 4 | 0), ['#fff2c8', '#ffb04a', '#c84a2a'], false, true); } }, 260);
         }, 420);
@@ -1143,6 +1160,9 @@ function update(a, dt) {
         hitstop = (power > 1 ? .12 : power ? .08 : .04) * (level >= 3 ? 1.4 : 1); if (power > 1 || level >= 3 && power) shake = Math.max(shake, level >= 3 ? 7 : 4);
         hit(E, P, Math.round(([4, 8, 12][power] + (Math.random() * 5 | 0)) * [1, 1, 1.2, 1.45][level]), ['#fff2c8', '#ffb04a', '#c84a2a'], power > 1, true);
       }
+      };
+      // grosse taille : l'arc met un instant à passer, le chiffre (ou l'Esquive) attend qu'il arrive
+      if (name === 'heavyCleave' && level >= 2) setTimeout(() => { if (!E.dead) resolve(); }, 130); else resolve();
     }
   }
   if (a.roll) {
@@ -1198,7 +1218,7 @@ function frame(now) {
     }
     if (c) g.drawImage(c.canvas, Math.round(a.x + sx2 + kx - c.ax), Math.round(a.y + sy2 + ky - c.ay));
   }
-  drawPfx('front'); drawFx(); drawComboRing();
+  drawPfx('front'); drawFx(); drawComboRing(); drawHp();
   document.getElementById('hud').textContent = `${BODY_LABEL[P.body]} · ${P.anim.replace('_f', ' (f)').replace('_g', ' G')} · dir ${P.dir}`;
   requestAnimationFrame(frame);
 }

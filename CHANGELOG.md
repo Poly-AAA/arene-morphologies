@@ -12,6 +12,23 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.37 (4 décembre 2026)
+D'après l'avis de Grok sur la v0.34 (issue #5).
+
+**Corrigé :**
+- **Dague, Couteau, Hache de lancer** : les boutons Épée, Épée 1 main et Sabre jouent maintenant le geste de la petite arme tenue (estoc court pour Dague et Couteau, hache lancée pour la Hache). « Lancer d'arme » n'est plus gris avec la Hache. Le bouton « ⚔ Attaque de l'arme tenue » est remonté tout en haut des Actions (il était caché en bas, dans les armes à feu).
+- **« Toujours (démo) »** : alternance stricte, Esquive, puis Contre, puis Esquive, etc. Plus de coup normal au milieu.
+- **Épée 2 mains, Taille lourde (et Marteau)** : le chiffre, l'Esquive ou le Contre attendent que le gros arc passe, au lieu d'arriver avant. L'impact est aussi un peu plus tôt dans le geste, pour ne plus finir arc à l'écran et perso déjà au repos.
+- **Charges (épée, bouclier)** : ne déclenchent plus de contre-attaque. On lit une charge, pas Freya qui encaisse.
+- **Katana** : lame encore épaissie (3 pixels avec le fil brillant).
+
+**Nouveau :**
+- **Barres de PV** au-dessus des deux persos (vert, jaune, rouge), avec « PV / 100 » quand on vient de prendre un coup. Sur le banc de test, la barre se remplit à nouveau à 0.
+
+**Noté pour plus tard :** petites armes trop petites à la hanche (à agrandir au prochain rendu des armes), Pied D et Pied G encore trop proches visuellement.
+
+**À tester en priorité :** Dague, Couteau et Hache avec les boutons d'épée et « Attaque de l'arme tenue » ; « Toujours (démo) » ; Épée 2 mains et Taille lourde ; les barres de PV.
+
 ## v0.36 (4 décembre 2026)
 Huitième chantier (CHANTIERS.md) : les premiers combos d'éléments (idée de Sou et Grok).
 
