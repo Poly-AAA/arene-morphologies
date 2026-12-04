@@ -1,5 +1,33 @@
 # Versions
 
+## v0.28 (4 décembre 2026)
+D'après l'avis de Grok sur la v0.27 (issue #3).
+
+**Nouveau :**
+- **Bouton « Attaque de l'arme tenue »** (onglet Actions, section Armes à feu) : il joue le geste propre à l'arme en main.
+  - Dague et Couteau : estoc rapide.
+  - Hache de lancer : la hache est lancée et tournoie jusqu'à l'adversaire.
+  - Marteau : coup vertical avec une onde au sol.
+  - Espadon : grosse taille.
+  - Épée : coup d'épée.
+  - Hallebarde : coup de hallebarde.
+  - Armes à feu : le tir correspondant.
+- **L'impact au bon moment** : j'ai mesuré sur le squelette 3D, attaque par attaque, l'instant où la lame, le poing ou le pied arrive au bout de sa course. Le chiffre, l'éclat et l'arc partent à ce moment-là.
+- **L'adversaire encaisse** : il recule à chaque coup qui porte, plus fort selon la puissance du coup et le niveau.
+- **Pied D et Pied G** : un vrai arc de jambe au ras du sol, qui balaie dans un sens pour le pied droit et dans l'autre pour le pied gauche.
+- **Rechargements** : le chargeur tombe et des douilles sautent.
+- **Invocation** : le démon apparaît sur une case derrière le perso, sans le cacher, et reste plusieurs secondes.
+
+**Pas encore fait (prévu) :**
+- Recaler la capoeira et le breakdance au sol (nouveau rendu des corps).
+- Les armes sur les autres corps.
+
+**À tester en priorité :**
+- Le bouton « Attaque de l'arme tenue » avec chaque arme de Freya.
+- Le timing : le chiffre et l'éclat arrivent-ils avec le coup (Espadon, Taille lourde, Épée 1 main, Pied D) ?
+- La réaction de l'adversaire.
+- Pied D / Pied G et l'Invocation.
+
 ## v0.27 (4 décembre 2026)
 **Nouveau :**
 - **Les armes, sur Freya seulement pour l'instant :**

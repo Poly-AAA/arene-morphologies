@@ -148,6 +148,7 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
         <button id="a-teleport" data-act="teleport" class="big">Téléport</button>
         <button id="a-griffe" data-act="griffe" class="big">Griffe</button>
         <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Armes à feu (pistolet, fusil, fusil d'assaut)</span>
+        <button data-act="arme" class="big combo" style="grid-column: 1 / -1">Attaque de l'arme tenue (geste propre à chaque arme)</button>
         <button data-act="pistolet_tir" class="big">Tir au pistolet</button>
         <button data-act="pistolet_recharge" class="big">Recharger le pistolet</button>
         <button data-act="fusil_tir" class="big">Tir au fusil</button>
@@ -326,7 +327,8 @@ const DEFAULTS = {
 };
 const FPS = { pistolet_vise: 8, pistolet_tir: 10, pistolet_recharge: 9, fusil_vise: 8, fusil_tir: 10, fusil_recharge: 9, assaut_vise: 8, assaut_tir: 10, assaut_recharge: 9, idle: 8, idle_f: 8, idle_mil: 8, grenade: 11, touche2: 9, mort2: 8, mort3: 8, marche: 12, course: 14, marche_f: 12, course_f: 14, epee: 10, jab: 11, poing: 10, poing_g: 10, pied: 10, pied_g: 10, roulade: 11, touche: 9, mort: 8, epee1h: 11, epee2h: 11, hallebarde: 11, bouclier: 11, magie: 11, magie2: 11, magie_zone: 11, invoc: 11, lance: 13, lancer: 12, idle_combat: 7, idle_magie: 7, idle_epee: 7, idle_zombie: 7, idle_f2: 8, crochet: 13, combo_epee: 8, epee_lourde: 8, charge_epee: 10, charge_bouclier: 11, griffe: 10, ciseau: 8, pied_face: 12, pied_saute: 12, frappe: 10, projection: 10, tranche: 9, boule_feu: 10, teleport: 10, parade: 9, sabre: 9, armada: 7, chapa: 5, chapa2: 5, capoeira2: 5, au: 5, backflip: 7, grand_saut: 6, boxe: 7, boxe2: 5, blocage: 5, garde_boxe: 5, ginga: 5, bd_pret: 7, bd_uprock: 6, bd_brooklyn: 5, bd_uprock2: 5, bd_descente: 8, bd_footwork1: 5, bd_footwork2: 6, bd_footwork3: 5, bd_vers_freeze: 5, bd_freeze1: 5, bd_freeze2: 5, bd_crossleg: 6, bd_flair: 5, bd_1990: 5, bd_swipes: 5, bd_final: 5 };
 const LOOP = { idle: 1, idle_f: 1, idle_mil: 1, marche: 1, course: 1, marche_f: 1, course_f: 1, idle_combat: 1, idle_magie: 1, idle_epee: 1, idle_zombie: 1, idle_f2: 1, garde_boxe: 1, ginga: 1, bd_pret: 1 };
-const HIT_AT = { pistolet_tir: .25, fusil_tir: .25, assaut_tir: .15, armada: 0.5, chapa: 0.5, chapa2: 0.5, capoeira2: 0.5, boxe: 0.35, boxe2: 0.35, crochet: .5, combo_epee: .3, epee_lourde: .4, charge_epee: .6, charge_bouclier: .6, griffe: .5, ciseau: .55, pied_face: .5, pied_saute: .6, frappe: .55, projection: .6, tranche: .5, boule_feu: .6, sabre: .5, epee1h: .5, epee2h: .55, hallebarde: .5, bouclier: .45, lancer: .6, lance: .6, magie: .55, magie2: .55, magie_zone: .55, epee: .5, jab: .45, poing: .45, poing_g: .45, pied: .5, pied_g: .5 };
+const HIT_AT = { ...{}, pistolet_recharge: .4, fusil_recharge: .4, assaut_recharge: .4, pistolet_tir: .25, fusil_tir: .25, assaut_tir: .15, armada: 0.5, chapa: 0.5, chapa2: 0.5, capoeira2: 0.5, boxe: 0.35, boxe2: 0.35, crochet: .5, combo_epee: .3, epee_lourde: .4, charge_epee: .6, charge_bouclier: .6, griffe: .5, ciseau: .55, pied_face: .5, pied_saute: .6, frappe: .55, projection: .6, tranche: .5, boule_feu: .6, sabre: .5, epee1h: .5, epee2h: .55, hallebarde: .5, bouclier: .45, lancer: .6, lance: .6, magie: .55, magie2: .55, magie_zone: .55, epee: .5, jab: .45, poing: .45, poing_g: .45, pied: .5, pied_g: .5,
+  ...{ tranche: .72, epee2h: .62, epee1h: .45, hallebarde: .48, pied: .56, pied_g: .56, crochet: .6, ciseau: .6, frappe: .46, armada: .42, jab: .28, poing: .32, boxe: .32, charge_epee: .55 } };
 const defaultIdle = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'idle_f' : (b === 'rebel' || b === 'rebel_bloc' ? 'idle_mil' : 'idle');
 const defaultGait = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'f' : 'm';
 let animSpeed = 1, running = false, zoom = 1.6, editing = 'P';
@@ -422,8 +424,8 @@ function pathTo(a, ti, tj) {
 // ---------- règles d'armes : l'arme reste en main (pas d'animation pour la ranger), ce sont les attaques qui s'adaptent.
 // Une arme à une main bloque les coups de cette main ; à deux mains, plus aucun coup de poing ; sans arme, pas d'attaque d'arme.
 const WEAPONS = { cyborg_katana: { hands: 'R', kind: 'lame', label: 'Katana' },
-  arme_epee: { hands: 'R', kind: 'lame', label: "l'épée" }, arme_dague: { hands: 'R', kind: 'lame', label: 'la dague' }, arme_couteau: { hands: 'R', kind: 'lame', label: 'le couteau' },
-  arme_hache: { hands: 'R', kind: 'lame', label: 'la hache' }, arme_espadon: { hands: 'RL', kind: 'lame', label: "l'espadon" }, arme_marteau: { hands: 'RL', kind: 'lame', label: 'le marteau' },
+  arme_epee: { hands: 'R', kind: 'lame', label: "l'épée" }, arme_dague: { hands: 'R', kind: 'lame', sub: 'court', label: 'la dague' }, arme_couteau: { hands: 'R', kind: 'lame', sub: 'court', label: 'le couteau' },
+  arme_hache: { hands: 'R', kind: 'lame', sub: 'hache', label: 'la hache' }, arme_espadon: { hands: 'RL', kind: 'lame', sub: 'lourd', label: "l'espadon" }, arme_marteau: { hands: 'RL', kind: 'lame', sub: 'marteau', label: 'le marteau' },
   arme_hallebarde: { hands: 'RL', kind: 'hast', label: 'la hallebarde' }, arme_pistolet: { hands: 'R', kind: 'feu_p', label: 'le pistolet' },
   arme_fusil: { hands: 'RL', kind: 'feu_f', label: 'le fusil' }, arme_assaut: { hands: 'RL', kind: 'feu_f', label: "le fusil d'assaut" },
   arme_bouclier: { hands: 'L', kind: 'bouclier', label: 'le bouclier' } };
@@ -448,7 +450,7 @@ function blockedWhy(a, name) {                         // raison du blocage, ou 
 function refreshActions() {
   document.querySelectorAll('#actions button[data-act], #actions button[data-combo], #spells button[data-spell]').forEach(b => {
     const names = b.dataset.combo ? b.dataset.combo.split(',') : b.dataset.spell ? (/^(grenade|lance)$/.test(SPELLS[b.dataset.spell].anim) ? [SPELLS[b.dataset.spell].anim] : []) : [b.dataset.act];
-    const why = names.map(n => blockedWhy(P, n)).find(Boolean) || null;
+    const why = names[0] === 'arme' ? (weaponMove(P) ? null : 'Aucune arme en main') : names.map(n => blockedWhy(P, n)).find(Boolean) || null;
     b.disabled = !!why; b.title = why || '';
   });
 }
@@ -461,12 +463,20 @@ const MELEE_FX = { jab: ['hitSpark'], poing: ['hitSpark'], poing_g: ['hitSpark']
   hallebarde: ['thrust', 1, 'self'], bouclier: ['bluntHit', 1], charge_bouclier: ['critHit', 2], epee_face: ['swordSlash', 1, 'self'] };
 const KICK_PAL = ['#2a2440', '#4a4068', '#7a70a0', '#b8b0d8', '#e8e4f8', '#ffffff'];
 let hitstop = 0, level = 2;
+// « Attaque de l'arme » : le geste propre à l'arme tenue
+function weaponMove(a) {
+  const w = weaponsOf(a).find(w => w.hands !== 'L'); if (!w) return null;
+  return { court: 'poing', hache: 'lancer', marteau: 'epee2h', lourd: 'tranche' }[w.sub] || { lame: 'epee1h', hast: 'hallebarde', feu_p: 'pistolet_tir', feu_f: w.label.includes('assaut') ? 'assaut_tir' : 'fusil_tir' }[w.kind] || null;
+}
+let curMove = null;   // geste d'arme en cours (pour l'effet d'impact propre à l'arme)
 // niveau 1 : coup simple ; niveau 2 : traînée (images fantômes du geste + arc de l'arme ou du pied) ; niveau 3 : impact renforcé
 const LEVEL_LABEL = { 1: 'Niv. 1 — simple', 2: 'Niv. 2 — traînée', 3: 'Niv. 3 — traînée + impact' };
 const GHOST = [];
 // ---------- actions et combos
 function attack(name) {
-  if (blockedWhy(P, name)) { const nx = P.queue.shift(); if (nx) attack(nx); else rest(P); return; }
+  if (name === 'arme') { const m = weaponMove(P); if (!m) { rest(P); return; } curMove = weaponsOf(P).find(w => w.hands !== 'L').sub || null; name = m; }
+  else curMove = null;
+  if (!curMove && blockedWhy(P, name)) { const nx = P.queue.shift(); if (nx) attack(nx); else rest(P); return; }
   if (!E.dead) face(P, E);                              // toute attaque se tourne vers l'adversaire, à portée ou non
   play(P, name, () => { const nx = P.queue.shift(); nx ? attack(nx) : rest(P); });
 }
@@ -867,7 +877,8 @@ const SPELLS = {
     setTimeout(() => { if (!E.dead && !(ti === P.i && tj === P.j)) E.path = pathTo(E, ti, tj); }, 800); } },   // démo : l'adversaire marche dessus
   soin: { anim: 'magie2', at: .5, go: () => { pfx('healAoe', P.x, P.y); setTimeout(() => number(P, '+' + dmgOf(12, 19), ELEM.soin[1]), 600); } },
   bouclier: { anim: 'parade', at: .3, go: () => pfx('divineShield', P.x, P.y, { palette: element === 'feu' ? undefined : RAMP[element], radius: 21, life: 2.6, follow: () => [P.x, P.y] }) },
-  invoc: { anim: 'invoc', at: .5, go: () => { const [ni, nj] = behind(E, P, -1), ok = inside(ni, nj) && !(ni === E.i && nj === E.j); const [x, y] = toScreen(ok ? ni : P.i, ok ? nj : P.j); pfx('summonRise', x, y, { hold: 4.2, life: 9 }); } },
+  invoc: { anim: 'invoc', at: .5, go: () => { const c = [[1,0],[0,1],[-1,0],[0,-1],[1,-1],[-1,1]].map(([di, dj]) => [P.i + di, P.j + dj]).filter(([i, j]) => inside(i, j) && !(i === E.i && j === E.j)).sort((u, v) => toScreen(u[0], u[1])[1] - toScreen(v[0], v[1])[1])[0] || [P.i, P.j];   // derrière le perso, pour ne pas le cacher
+    const [x, y] = toScreen(c[0], c[1]); pfx('summonRise', x, y, { hold: 2.9, life: 10 }); } },
   teleport: { anim: 'teleport', at: .3, go: () => {
     pfx('blinkOut', P.x, P.y, { palette: RAMP[element] });
     const free = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]].map(([di, dj]) => [E.i + di, E.j + dj]).filter(([i, j]) => inside(i, j) && !(i === P.i && j === P.j))
@@ -887,6 +898,16 @@ function shoot(kind) {
       else { pfx('critHit', x1, y1, { angle: 0, flip: x1 < x0 }); hit(E, P, dmgOf(9, 13), pal, true, true); } } });
 }
 // tir : flash à la bouche du canon, traçante jusqu'à la cible, impact ; la rafale tire trois balles
+function throwAxe() {
+  const [x0, y0] = handPos(P), [x1, y1] = chest(E);
+  FX.push({ k: 'shot', kind: 'axe', x0, y0, x1, y1, t: 0, life: Math.max(.25, Math.hypot(x1 - x0, y1 - y0) / 300), pal: ['#e8e4dc', '#8a8f99', '#6a4222'], arc: 18,
+    done: () => { pfx('hitSpark', x1, y1, { flip: x1 < x0, angle: 0 }); hitstop = .08; E.kb = { x: Math.sign(x1 - x0) * 9, y: 2, t: 0 }; hit(E, P, 9 + (Math.random() * 5 | 0), ['#fff2c8', '#ffb04a', '#c84a2a'], true, true); } });
+}
+function reloadFx(anim) {
+  const [hx, hy] = handPos(P);
+  FX.push({ k: 'p', x: hx, y: hy + 4, vx: rnd(-20, 20), vy: 10, t: 0, life: .9, c: '#2a2a30', sz: 4 });   // chargeur qui tombe
+  for (let i = 0; i < (anim === 'pistolet_recharge' ? 2 : 4); i++) FX.push({ k: 'p', x: hx, y: hy, vx: rnd(-40, 40), vy: rnd(-60, -20), t: 0, life: .7, c: '#e0b44a', sz: 2 });
+}
 function fireGun(anim) {
   const n = anim === 'assaut_tir' ? 3 : 1;
   for (let k = 0; k < n; k++) setTimeout(() => {
@@ -954,7 +975,8 @@ function drawFx() {
     else if (f.k === 'shot') {
       const x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * f.arc;
       g.globalAlpha = 1;
-      if (f.kind === 'bullet') { g.strokeStyle = f.pal[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(x - (f.x1 - f.x0) * .25, y - (f.y1 - f.y0) * .25); g.lineTo(x, y); g.stroke(); px(x, y, 3, f.pal[0]); }
+      if (f.kind === 'axe') { const r = f.t * 22; for (let n = -4; n <= 4; n += 2) px(x + Math.cos(r) * n, y + Math.sin(r) * n, 2, n > 1 ? f.pal[1] : f.pal[2]); px(x + Math.cos(r) * 5, y + Math.sin(r) * 5, 3, f.pal[0]); }
+      else if (f.kind === 'bullet') { g.strokeStyle = f.pal[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(x - (f.x1 - f.x0) * .25, y - (f.y1 - f.y0) * .25); g.lineTo(x, y); g.stroke(); px(x, y, 3, f.pal[0]); }
       else if (f.kind === 'spear') { const ang = Math.atan2(f.y1 - f.y0, f.x1 - f.x0); for (let n = -6; n <= 6; n += 2) px(x + Math.cos(ang) * n, y + Math.sin(ang) * n, 2, n > 3 ? f.pal[1] : f.pal[2]); px(x + Math.cos(ang) * 8, y + Math.sin(ang) * 8, 3, f.pal[0]); }
       else if (f.kind === 'grenade') { px(x, y, 4, f.pal[2]); px(x - 1, y - 1, 2, '#6a6a70'); }
       else { const big = f.kind === 'fire' ? 7 : 5; px(x, y, big + 2, f.pal[2]); px(x, y, big, f.pal[1]); px(x, y, big - 3, f.pal[0]);
@@ -982,18 +1004,24 @@ function update(a, dt) {
     a.hitDone = true;
     if (P.spell && P.spell.sp.anim === a.anim) { /* sort : l'effet gère l'impact */ }
     else if (/_tir$/.test(a.anim) && !E.dead) fireGun(a.anim);
+    else if (/_recharge$/.test(a.anim)) reloadFx(a.anim);
     else if (!E.dead) {
-      const [name, power = 0, at] = MELEE_FX[a.anim] || ['hitSpark', 0];
+      let [name, power = 0, at] = MELEE_FX[a.anim] || ['hitSpark', 0];
+      if (curMove === 'court') { name = 'thrust'; power = 1; at = 'self'; }
+      if (curMove === 'marteau') { name = 'groundSlam'; power = 2; at = 'target'; }
+      if (curMove === 'hache') { throwAxe(); return; }
+      if (a.anim === 'pied' || a.anim === 'pied_g') { name = 'spinSlash'; at = 'self'; }
       const near = adjacent(P, E), [ex, ey] = chest(E), [px0, py0] = chest(P);
       const an = Math.atan2(ey - py0, ex - px0), flip = Math.cos(an) < 0, rot = flip ? -Math.atan2(Math.sin(an), -Math.cos(an)) : an;
       const kick = LIMB[a.anim] === 'P', blade = !kick && /Slash|Cleave|thrust/.test(name);
       const pal = kick ? KICK_PAL : undefined, cut = { heavyCleave: .9, groundSlam: 1.1 }[name];
       // niv. 1 : l'effet du coup, sur l'adversaire ; niv. 2 : en plus l'arc qui part du perso et la traînée ; niv. 3 : impact renforcé et recul
-      if (at === 'self' && level >= 2) pfx(name, P.x, P.y - 6, { flip, angle: rot * .6, palette: pal, life: cut });
+      const kflip = a.anim === 'pied_g' ? !flip : flip;   // le pied gauche balaie dans l'autre sens
+      if (at === 'self' && level >= 2) pfx(name, P.x, P.y - (kick ? 14 : 6), { flip: kick ? kflip : flip, angle: kick ? 0 : rot * .6, palette: pal, life: cut, scale: curMove === 'court' ? 1.3 : kick ? 1.15 : PS });
       if (near) {
         if (level === 1) pfx(at === 'self' ? name : name, ex, ey + (at === 'self' ? 10 : 0), { flip, angle: rot * .6, palette: pal, life: cut });
         else pfx(power && level >= 3 ? (kick ? 'bluntHit' : 'critHit') : 'hitSpark', ex, ey, { flip, angle: rot, life: .6, scale: power && level >= 3 && !kick ? 1.2 : PS });
-        if (level >= 3 && power) E.kb = { x: Math.cos(an) * 10, y: Math.sin(an) * 5, t: 0 };
+        if (power || level >= 3) { const kb = [5, 9, 14][Math.min(2, power + (level >= 3 ? 1 : 0))]; E.kb = { x: Math.cos(an) * kb, y: Math.sin(an) * kb * .5, t: 0 }; }
         hitstop = (power > 1 ? .12 : power ? .08 : .04) * (level >= 3 ? 1.4 : 1); if (power > 1 || level >= 3 && power) shake = Math.max(shake, level >= 3 ? 7 : 4);
         hit(E, P, Math.round(([4, 8, 12][power] + (Math.random() * 5 | 0)) * [1, 1, 1.2, 1.45][level]), ['#fff2c8', '#ffb04a', '#c84a2a'], power > 1, true);
       }
