@@ -757,6 +757,11 @@ function composite(a, fOverride) {
     const ec = a.colors && a.colors[l];
     if (ec && ec.c) { cg.drawImage(recolored(im, r, [ec.c], layerRef(a.body, l)), 1 + r[4], 1 + r[5]); continue; }
     if (ec && ec.h) { cg.drawImage(hueShifted(im, r, ec.h), 1 + r[4], 1 + r[5]); continue; }
+    if (l === 'cyborg_katana') {                          // lame de 1 px : épaissie (acier sombre) + fil brillant, sinon on dirait un bâton
+      cg.save(); cg.filter = 'brightness(0.55) saturate(0.6)';
+      for (const [ox, oy] of [[1, 0], [0, 1], [1, 1]]) cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4] + ox, 1 + r[5] + oy, r[2], r[3]);
+      cg.filter = 'brightness(1.5)'; cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4], 1 + r[5], r[2], r[3]); cg.restore(); continue;
+    }
     cg.drawImage(im, r[0], r[1], r[2], r[3], 1 + r[4], 1 + r[5], r[2], r[3]);
   }
   cg.restore();

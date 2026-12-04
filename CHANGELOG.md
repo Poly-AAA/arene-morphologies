@@ -12,6 +12,14 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.31 (4 décembre 2026)
+Deuxième chantier (CHANTIERS.md).
+
+**Corrigé :**
+- **Le katana ne ressemble plus à un bâton** : sa lame faisait 1 pixel de large, gris uni. Elle est maintenant épaissie avec un acier sombre et un fil brillant, sur tous les corps.
+
+**À tester en priorité :** le Katana au repos, en Coup d'épée, Taille lourde et Charge à l'épée.
+
 ## v0.30 (4 décembre 2026)
 Premier chantier de la liste (CHANTIERS.md).
 
