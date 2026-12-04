@@ -18,6 +18,7 @@ Liste de travail. Avant d'utiliser un pack : lire sa licence et garder une copie
 | [New York City Builder Kit (free sample)](https://atimearound.itch.io/new-york-city-builder-kit-free-sample) | Ville, avec une surcouche Moebius, Blade Runner, Ghost in the Shell, Chinatown façon Dorohedoro | à vérifier |
 | [Free Sci-Fi 3D Models](https://stuffin3dcom.itch.io/free-sci-fi-3d-models) | Props sci-fi | à vérifier |
 | [PSX Modular Zombies](https://guilherme587.itch.io/psx-modular-zombies-retro-horror-character-pack) | Invocations d'horreur modulaires (corruption) | à vérifier |
+| [Girls Outfit 5, Marvelous vol 24 (CGTrader)](https://www.cgtrader.com/free-3d-models/character/clothing/girls-outfit-5-marvelous-vol-24) | Tenue streetwear femme (vêtements Marvelous Designer) | gratuit CGTrader, licence à vérifier |
 | [Low Poly World Hospital](https://mixall.itch.io/low-poly-world-hospital) | Cliniques, blessures, prothèses | à vérifier |
 
 ## Proposés par Grok (issue #4)
