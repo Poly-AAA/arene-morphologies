@@ -6084,6 +6084,25 @@ var Roguelite = (() => {
   const DEFAULT_ECLAIRS = {"id":"eclairs_evo","name":"Éclairs","cost":3,"range":3,"minRange":1,"line":false,"los":true,"dmg":[14,20],"anim":"Special1","type":"damage","aoe":0,"element":"air","role":"ranged","desc":"Décharge d'éclairs (évolution Coup brut) à moyenne portée","steps":[{"anim":"Special1","delay":0,"move":"Idle","fps":19,"slash":"None","effect":"Effect3","hitTarget":true,"hitDelay":260,"reaction":"shock"}]};
   const DEFAULT_ROULADE = {"id": "roulade", "name": "Roulade", "cost": 2, "range": 2, "minRange": 0, "line": false, "los": false, "dmg": [0, 0], "anim": "Rolling", "type": "buff", "aoe": 0, "animSeq": [], "effect": "roulade", "push": 0, "desc": "Roulade : hors corps à corps → se rapproche ; au corps à corps → recule", "steps": [{"anim": "Rolling", "delay": 0, "move": "Idle", "fps": 17, "slash": "None", "effect": "None", "hitTarget": false}], "evoConfig": {"1:Brise-Os": {"enabled": false, "anim": "Rolling", "slash": "None", "effect": "None", "fps": 16, "delay": 0}, "1:Boxeur": {"enabled": true, "anim": "Rolling", "slash": "None", "effect": "None", "fps": 16, "delay": 0}, "1:Rapide": {"enabled": true, "anim": "Rolling", "slash": "None", "effect": "None", "fps": 16, "delay": 0}, "2:Uppercut": {"enabled": false, "anim": "Rolling", "slash": "None", "effect": "None", "fps": 16, "delay": 0}, "2:Percutant": {"enabled": false, "anim": "Rolling", "slash": "None", "effect": "None", "fps": 16, "delay": 0}, "2:Double Impact": {"enabled": false, "anim": "Rolling", "slash": "None", "effect": "None", "fps": 16, "delay": 0}}};
   [DEFAULT_GLISSADE, DEFAULT_PEAU_DE_PIERRE, DEFAULT_BRISE_OS, DEFAULT_UPPERCUT, DEFAULT_DOUBLE_IMPACT, DEFAULT_ECLAIRS].forEach(s=>{ if(!SPELLS.some(x=>x.id===s.id)) SPELLS.push(s); });
+  /* Arène : nos sorts à la place des sorts 2D (même système : coûts, portées, dégâts, ADN, évolutions) */
+  (function(){
+    const OURS = {
+      punch: { name: "Coup", shortName: "Coup" }, coup_de_pied: { name: "Coup de pied", shortName: "Pied" },
+      glissade: { name: "Téléport", shortName: "Téléport", element: "air" }, peau_de_pierre: { name: "Bouclier", shortName: "Bouclier" },
+      brise_os_evo: { name: "Poussée", shortName: "Poussée", element: "terre", effect: "push", push: 1 },
+      uppercut_evo: { name: "Boule de feu", shortName: "Boule feu", element: "feu", range: 4, minRange: 1 },
+      double_impact_evo: { name: "Zone", shortName: "Zone", element: "terre" }, eclairs_evo: { name: "Éclair", shortName: "Éclair", element: "air" },
+      roulade: { name: "Roulade", shortName: "Roulade" },
+      arc: { name: "Projectile", element: "neutre" }, surchauffe: { name: "Boule de feu", element: "feu" }, parasite: { name: "Piège" },
+      gravite: { name: "Poussée", element: "terre" }, nanites: { name: "Soin" }, drone: { name: "Invocation" }, tir_magnetique: { name: "Lance" },
+      impact_cinetique: { name: "Frappe" }, bombe_thermique: { name: "Grenade", element: "feu" }, lance_flammes: { name: "Souffle de feu", element: "feu" },
+      impulsion_emp: { name: "Décharge", element: "air" }, tempete_tesla: { name: "Combo Plasma", element: "feu" }, armure_nanites: { name: "Bouclier" },
+      reconstruction: { name: "Soin" }, teleport: { name: "Téléport" }, dash: { name: "Charge" }, mine: { name: "Piège" }, turret: { name: "Tourelle" },
+      bouclier: { name: "Bouclier" }, invisibilite: { name: "Camouflage" }, double: { name: "Clone" }, explo_detonation: { name: "Grenade" },
+    };
+    const all = [DEFAULT_COUP_BRUT, DEFAULT_COUP_DE_PIED, DEFAULT_ROULADE, ...SPELLS];
+    for(const sp of all){ const o = sp && OURS[sp.id]; if(o) Object.assign(sp, o); }
+  })();
   let spellEvo = {};
   let customSpells = [];
   try{
@@ -8575,7 +8594,7 @@ var Roguelite = (() => {
   window.spawnFireBuff = spawnFireBuff; window.spawnFireChain = spawnFireChain; window.spawnFireDash = spawnFireDash;
   const FIRE_LIFE = { buff: 0.85, chain: 0.95, dash: 0.9 };
   /* <= 3 drawImage par effet (vague + chaîne + lame) ; chaîne = carrés 2px ; braises = carrés 1-2px */
-  function drawFireFx(now){
+  function drawFireFx(now){ return;   /* Arène : effet 2D retiré */
     const L = G.fireFx;
     if(!L || !L.length) return;
     const F = window.FIRE_FX;
@@ -8893,7 +8912,7 @@ var Roguelite = (() => {
     live.forEach(exploDetonate);
   }
   /* ---- rendu : 1 drawImage par partie ; sol (avant combattants) / air (après) ---- */
-  function drawExplosionFx(now, pass){
+  function drawExplosionFx(now, pass){ return;   /* Arène : effet 2D retiré */
     if(pass === "ground" && G.exploMines && G.exploMines.length){
       const f = exploFight();
       for(const m of G.exploMines){
@@ -9725,6 +9744,7 @@ var Roguelite = (() => {
       if(G.enemy.shield>0){ absorbed=Math.min(G.enemy.shield,dmg); G.enemy.shield-=absorbed; dmg-=absorbed; }
       dmg = rlErode(G.enemy, dmg);
       G.enemy.pv = Math.max(0, Math.min(G.enemy.pvMax, G.enemy.pv - dmg));
+      try{ window.ArenaFx && window.ArenaFx(sp, G.player, G.enemy, dmg); }catch(_e){}
       if(absorbed) rlFloat(G.enemy, String(absorbed), null, "shield", hitIndex);
       if(dmg) rlFloat(G.enemy, "-"+dmg, null, "damage", hitIndex);
       total += dmg;
@@ -10521,6 +10541,7 @@ var Roguelite = (() => {
     if(dmg){
       dmg = rlErode(p, dmg);
       p.pv = Math.max(0, Math.min(p.pvMax, p.pv-dmg));
+      try{ window.ArenaFx && window.ArenaFx(sp, e, p, dmg); }catch(_e){}
       try{ if(window.FightChallenges) FightChallenges.note("damage", { ent: p, amount: dmg, player: p===G.player, killed: p.pv<=0 }); }catch(_e){}
     }
     const popHit = ()=>{
@@ -11214,6 +11235,7 @@ var Roguelite = (() => {
     return "rgb("+rgb[0]+","+rgb[1]+","+rgb[2]+")";
   }
   function drawWorldFx(pass){
+    return;   /* Arène : effets de sorts 2D retirés, nos effets pixel les remplacent */
     if(typeof CastFeel === "undefined") return;
     const now = performance.now();
     const list = G.fx || [];
@@ -28729,8 +28751,63 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
     const k = 0.62 * (scale || 1.22) / 1.22;
     ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = alpha;
     ctx.drawImage(c.canvas, Math.round(x - c.ax * k), Math.round(y - c.ay * k), Math.round(c.canvas.width * k), Math.round(c.canvas.height * k));
+    ent._xf = ctx.getTransform();
+    ent._arenaCanvas = { c: c.canvas, x: Math.round(x - c.ax * k), y: Math.round(y - c.ay * k), w: Math.round(c.canvas.width * k), h: Math.round(c.canvas.height * k) };
     ctx.restore(); return 1;
   };
+})();
+</script>
+
+<script src="../pixelfx.js"></script>
+<script>
+/* Nos effets (bibliothèque pixelfx, MIT Patch & Hugo Duprez) dessinés par-dessus l'arène du jeu, à chaque coup qui touche. */
+(function () {
+  const arena = document.getElementById('arena'); if (!arena || !window.PFX) return;
+  const ov = document.createElement('canvas'); ov.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;image-rendering:pixelated';
+  arena.parentElement.appendChild(ov); const g = ov.getContext('2d');
+  const RAMP = { feu: ['#4a1712', '#8a1f17', '#c9281f', '#f2561d', '#ff8a2a', '#ffc23d', '#ffe26b', '#fff3a6', '#ffffff'],
+    eau: ['#0a1430', '#10275a', '#173f8a', '#1f5fc0', '#2f86e6', '#5ab4ff', '#9ad8ff', '#d8f2ff', '#ffffff'],
+    air: ['#120a2a', '#2a1660', '#4a2aa0', '#6a4ae0', '#8a7aff', '#b8b0ff', '#fff27a', '#fffbd0', '#ffffff'],
+    terre: ['#1a0e08', '#2e1a10', '#4a2c18', '#6a4222', '#8e5c30', '#b47e44', '#d8a868', '#f0d29a', '#fff4d8'] };
+  const L = [], FL = []; let PS = 1.4;
+  function pfx(name, x, y, o = {}) {
+    const mod = PFX.FX[name]; if (!mod) return null; const m = mod.meta, rot = o.angle != null;
+    const side = rot ? Math.ceil(Math.max(...m.size) * 1.6) : 0, w = rot ? side : m.size[0], h = rot ? side : m.size[1];
+    const ox = rot ? side / 2 : m.origin[0], oy = rot ? side / 2 : m.origin[1];
+    const opts = { x: ox, y: oy, seed: Math.random() * 1e6 | 0 }; if (o.angle != null) opts.angle = o.angle; if (o.flip) opts.flip = true; if (o.palette) opts.palette = o.palette;
+    o.xf = XF; const c = document.createElement('canvas'); c.width = w; c.height = h;
+    L.push({ xf: o.xf, fx: PFX.createFx(mod, opts), frame: PFX.createFrame(w, h), c, cx: c.getContext('2d'), img: new ImageData(w, h), w, h, ox, oy, x, y, t: 0, life: o.life, sc: o.scale || PS });
+  }
+  const center = e => { const b = e && e._hb; return b ? [(b[0] + b[2]) / 2, b[1] + (b[3] - b[1]) * .45, b[3] - 4] : null; };
+  let XF = null;
+  window.ArenaFx = function (sp, from, to, dmg) {
+    const c = center(to), f = center(from); if (!c) return; XF = to._xf || null;
+    const n = ((sp && (sp.name || '')) + ' ' + ((sp && sp.element) || '')).toLowerCase(), el = (sp && sp.element) || '';
+    const flip = f && f[0] > c[0], pal = RAMP[el];
+    if (dmg) FL.push({ xf: XF, e: to, t: performance.now() });            // flash blanc de la cible
+    if (/feu|grenade/.test(n)) { pfx(/grenade/.test(n) ? 'smallExplosion' : 'manaBurst', c[0], c[1], { palette: RAMP.feu }); if (/combo|plasma/.test(n)) pfx('lightningStrike', c[0], c[2], { palette: RAMP.air }); }
+    else if (/éclair|décharge|air/.test(n)) pfx(/éclair/.test(n) ? 'lightningStrike' : 'zapHit', c[0], /éclair/.test(n) ? c[2] : c[1], { palette: RAMP.air });
+    else if (/zone|terre|poussée/.test(n)) pfx(/zone/.test(n) ? 'groundSlam' : 'dirtExplosion', c[0], c[2], { palette: RAMP.terre });
+    else if (/eau/.test(n)) pfx('splash', c[0], c[2]);
+    else if (/pied/.test(n)) pfx('spinSlash', c[0], c[1], { flip });
+    else pfx(dmg >= 15 ? 'critHit' : 'hitSpark', c[0], c[1], { flip, angle: 0 });
+    if (dmg >= 12) for (let i = 0; i < 3; i++) FL.push({ xf: XF, streak: true, x: c[0], y: c[1] + (Math.random() * 30 - 15), w: 80 + Math.random() * 80, t: performance.now() });
+  };
+  let last = performance.now();
+  (function loop(now) {
+    const dt = Math.min(.05, (now - last) / 1000); last = now;
+    if (ov.width !== arena.width || ov.height !== arena.height) { ov.width = arena.width; ov.height = arena.height; }
+    const k = arena.width / arena.clientWidth || 1;
+    g.clearRect(0, 0, ov.width, ov.height); g.imageSmoothingEnabled = false;
+    for (let i = L.length - 1; i >= 0; i--) { const it = L[i]; it.t += dt; it.fx.update(dt); if ((it.life && it.t >= it.life) || it.fx.done()) { L.splice(i, 1); continue; }
+      PFX.clearFrame(it.frame); it.fx.draw(it.frame, 'back'); it.fx.draw(it.frame, 'front'); PFX.composite(it.frame, it.img.data, null); it.cx.putImageData(it.img, 0, 0);
+      if (it.xf) g.setTransform(it.xf); g.drawImage(it.c, Math.round(it.x - it.ox * it.sc), Math.round(it.y - it.oy * it.sc), it.w * it.sc, it.h * it.sc); g.setTransform(1, 0, 0, 1, 0, 0); }
+    for (let i = FL.length - 1; i >= 0; i--) { const f = FL[i], a = (now - f.t) / 1000;
+      if (f.xf) g.setTransform(f.xf);
+      if (f.streak) { if (a > .13) { FL.splice(i, 1); g.setTransform(1, 0, 0, 1, 0, 0); continue; } g.globalAlpha = 1 - a / .13; g.fillStyle = '#ffcf3a'; g.fillRect(Math.round(f.x - f.w / 2), Math.round(f.y), Math.round(f.w), 2); g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0); continue; }
+      if (a > .09) { FL.splice(i, 1); continue; } const b = f.e._hb; if (b && f.e._arenaCanvas) { g.save(); g.filter = 'brightness(0) invert(1)'; g.globalAlpha = .85; const r = f.e._arenaCanvas; g.drawImage(r.c, r.x, r.y, r.w, r.h); g.restore(); } g.setTransform(1, 0, 0, 1, 0, 0); }
+    requestAnimationFrame(loop);
+  })(last);
 })();
 </script>
 </body>

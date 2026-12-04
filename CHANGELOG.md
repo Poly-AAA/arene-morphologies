@@ -12,6 +12,15 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.49 (4 décembre 2026)
+**/jeu/ : nos sorts et nos effets à la place de ceux du jeu 2D.**
+- **Nos sorts** dans la barre et dans le catalogue tiré par l'ADN : Coup, Coup de pied, Roulade, Téléport, Bouclier, Poussée, Boule de feu, Zone, Éclair, Projectile, Piège, Soin, Invocation, Lance, Grenade, Charge, Tourelle, Camouflage, Combo Plasma… Les coûts, portées et dégâts du jeu 2D restent (ils sont équilibrés), ainsi que l'ADN, les évolutions et la progression.
+- **Les effets de sorts du jeu 2D sont retirés** (projectiles, explosions, feu, arcs).
+- **Nos effets pixel** à chaque coup qui touche : explosion de feu, foudre, onde de terre, éclaboussure, croissant pour les coups de pied, étincelles, avec le flash blanc de la cible et les traits dorés sur les gros coups.
+- Testé : aucune erreur au lancement ni en passant des tours.
+
+**Pas encore :** la trajectoire des projectiles (seul l'impact s'affiche), les éléments au sol et les combos à timing.
+
 ## v0.48 (4 décembre 2026)
 **/jeu/ : caméra au doigt.** Un doigt qui glisse déplace la caméra ; le zoom se fait à deux doigts (pincer). Le navigateur ne zoome plus la page tout seul (c'était lui qui zoomait au glisser). Testé en émulation tactile : un glisser à un doigt déplace bien la vue, sans zoom de page.
 
