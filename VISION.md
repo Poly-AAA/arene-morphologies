@@ -36,7 +36,26 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 - **But final** : PvP tactique mais rythmé et spectaculaire, tirage aléatoire du perso au départ, missions, lore cohérent avec le PvP.
 - **Lore déjà présent dans le jeu de base** : ligues Amateur, Nationale et Mondiale, présentateurs (Sia Lumen, Bram d'Ocre, Ora Vesper, Kal Étain, Vey Orbite, Lis des Trois Lunes), arènes et équipes.
 
-## Ordre de marche
+## Contre-avis de Claude (pour rester faisable, agréable et léger)
+- **Le risque n°1, c'est l'ampleur.** Tout est bon, mais tout en même temps, ça ne sortira jamais. On construit une boucle courte qui est déjà fun, puis on ajoute par couches.
+- **Mort définitive et PvP** : en PvP classé, on ne meurt pas pour de bon (sinon les joueurs fuient). La mort définitive vit dans la carrière et les missions au black (mode risqué, gros gains). En PvP, la conséquence d'une défaite lourde peut être un membre perdu → prothèse : c'est visible, c'est une histoire, et ce n'est pas rageant.
+- **Rater une attaque** : frustrant si c'est caché. On affiche le % de toucher avant d'attaquer, avec un minimum (ex. 10 %) et un maximum (ex. 95 %).
+- **Stats sans fin** : rendements décroissants + précision contre esquive, et matchmaking par niveau en ligue.
+- **Combos d'éléments** : 5 éléments = 10 paires possibles. On commence par 3 combos très beaux, pas 10 moyens.
+- **Démembrement** : 8 segments maximum (bras haut/bas, jambe haut/bas, ×2) + la tête pour les finitions. Pas plus.
+- **Histoire par perso** : générée à partir de briques (origine, motivation, rival, secret), pas écrite à la main.
+- **La ville** : d'abord un seul grand écran illustré avec du fog et des points cliquables (marché, marché noir, bar à missions, PNJ). Les GIF de vie viennent ensuite.
+- **PvP en ligne** : comme c'est du tour par tour, un PvP asynchrone (chacun joue son tour quand il veut) est le plus simple techniquement et marche bien sur mobile. Le temps réel viendra après si besoin.
+
+## Ordre de marche proposé par Claude (à valider à trois)
+1. **Finir la base graphique minimale** : corriger les flottements, armes sur tous les corps, premières tenues streetwear (pack Tajsensei). Pas tout le catalogue.
+2. **La boucle de combat contre l'IA** : règles du jeu de base sur ces graphismes, toucher/raté (précision contre esquive), esquive, contre-attaque, 3 combos d'éléments.
+3. **Le PvP en ligne asynchrone, tôt** : c'est le but final, donc on le valide dès que la boucle est fun, avec 4 ou 5 persos tirés au hasard.
+4. **La progression** : niveaux d'armes et de sorts, choix façon roguelike light, animations qui évoluent avec la stat.
+5. **La couche sombre** : corruption, invocations d'horreur PSX, sang, démembrement, prothèses.
+6. **Le monde** : ville en fog, PNJ et recrutement, marchés, missions au black, histoire par perso, mort définitive en carrière.
+
+## Ordre de marche (ancien)
 1. **L'univers graphique (en cours)** : personnages, équipements, armes, animations, effets, personnalisation (couleurs, panoplies). Il faut beaucoup de tenues : médiéval (déjà là), sci-fi, et surtout beaucoup de streetwear. Les assets peuvent être fournis par Grok dans le dépôt privé d'assets.
 2. **Le système de combat** : brancher les règles du jeu de base sur ces graphismes.
 3. **Les maps** : remplacer le quadrillage par de vrais plateaux isométriques (assets sci-fi isométriques déjà repérés).
