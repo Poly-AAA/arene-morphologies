@@ -147,6 +147,13 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
         <button id="a-boule_feu" data-act="boule_feu" class="big">Boule de feu</button>
         <button id="a-teleport" data-act="teleport" class="big">Téléport</button>
         <button id="a-griffe" data-act="griffe" class="big">Griffe</button>
+        <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Armes à feu (pistolet, fusil, fusil d'assaut)</span>
+        <button data-act="pistolet_tir" class="big">Tir au pistolet</button>
+        <button data-act="pistolet_recharge" class="big">Recharger le pistolet</button>
+        <button data-act="fusil_tir" class="big">Tir au fusil</button>
+        <button data-act="fusil_recharge" class="big">Recharger le fusil</button>
+        <button data-act="assaut_tir" class="big">Rafale</button>
+        <button data-act="assaut_recharge" class="big">Recharger le fusil d'assaut</button>
         <span class="label" style="grid-column: 1 / -1; padding-top: 6px">Capoeira, boxe, acrobaties</span>
         <button id="a-armada" data-act="armada" class="big">Armada</button>
         <button id="a-chapa" data-act="chapa" class="big">Chapa giratória</button>
@@ -271,13 +278,45 @@ const SETS = [
   ['Néon', { cyber_combi: { h: 160 }, cyber_plastron: { h: 160 }, cyber_jambieres: { h: 160 }, cyber_gants: { h: 160 }, cyber_bottes: { h: 160 } }],
   ['Street rouge', { sw_bomber: { c: '#a8432f' }, sw_pantalon: { c: '#1d1c22' }, sw_baskets: { c: '#e8e4dc' } }],
   ['Commando', { sw_tshirt: { c: '#4b5a34' }, reb_pantalon: { c: '#4b5a34' }, reb_bottes: { c: '#1d1c22' }, casque_soldat: { c: '#4b5a34' } }],
+  ['Prêtresse', { med_haut: { c: '#6a3f9a' }, md_robe: { c: '#1d1c22' }, med_bottes: { c: '#1d1c22' }, mon_cape: { c: '#6a3f9a' } }],
+  ['Exo', { cyber_combi: { c: '#1d1c22' }, exo_robot: { c: '#8a8f99' }, cyber_gants: { c: '#8a8f99' }, cyber_bottes: { c: '#1d1c22' } }],
+  ['Bête', { mon_casque: { c: '#5a3a24' }, mon_epaulieres: { c: '#8a8f99' }, mon_cape: { c: '#a8432f' }, mon_pantalon: { c: '#3b2418' }, mon_bottes: { c: '#3b2418' } }],
+  ['Golem', { bloc_veste: { c: '#8a8f99' }, bloc_pantalon: { c: '#5a5e66' }, bloc_bottes: { c: '#4a4d55' }, bloc_gants: { c: '#8a8f99' }, bloc_tete: { c: '#8a8f99' } }],
+  ['Rayures', { free_pull: {}, free_bas: {}, free_bonnet: { c: '#a8432f' } }],
+  ['Ronin', { med_haut: { c: '#1d1c22' }, med_pantalon: { c: '#1d1c22' }, med_bottes: { c: '#1d1c22' }, mon_cape: { c: '#a8432f' }, cyborg_katana: {} }],
+  ['Sport', { sw_tshirt: { c: '#2f5fa8' }, sw_pantalon: { c: '#1d1c22' }, sw_baskets: { c: '#e8e4dc' } }],
+  ["Bastion d'Airain", { casque_soldat: { c: '#A3B6D6' }, med_haut: { c: '#A3B6D6' }, mon_epaulieres: { c: '#A3B6D6' }, med_pantalon: { c: '#4C5A88' }, med_bottes: { c: '#4C5A88' }, bloc_gants: { c: '#A3B6D6' }, mon_cape: { c: '#C22A45' } }],
+  ['Sylve Errante', { med_haut: { c: '#A86A3C' }, med_pantalon: { c: '#5E3628' }, reb_gants: { c: '#A86A3C' }, reb_bottes: { c: '#5E3628' }, mon_cape: { c: '#36BFAE' } }],
+  ['Astre Veilleur', { med_haut: { c: '#5040B8' }, md_robe: { c: '#5040B8' }, med_pantalon: { c: '#E2D4BC' }, reb_gants: { c: '#5040B8' }, med_bottes: { c: '#E2D4BC' } }],
+  ['Vagabond Kintsugi', { med_haut: { c: '#222870' }, med_pantalon: { c: '#8E2E3E' }, med_bottes: { c: '#441216' }, mon_cape: { c: '#D42E44' } }],
+  ['Aube Pourpre', { med_haut: { c: '#8A3E95' }, med_pantalon: { c: '#8A3E95' }, reb_gants: { c: '#34B3A0' } }],
+  ['Fuchsia Nocturne', { med_haut: { c: '#38344C' }, med_pantalon: { c: '#38344C' }, reb_gants: { c: '#38344C' }, med_bottes: { c: '#E62C9E' } }],
+  ['Lagon Givré', { med_haut: { c: '#24C2D2' }, med_pantalon: { c: '#24C2D2' }, reb_gants: { c: '#24C2D2' }, med_bottes: { c: '#24C2D2' } }],
+  ["Sacre d'Onyx", { casque_soldat: { c: '#302C3E' }, med_haut: { c: '#302C3E' }, mon_epaulieres: { c: '#302C3E' }, med_pantalon: { c: '#302C3E' }, bloc_gants: { c: '#302C3E' }, med_bottes: { c: '#302C3E' } }],
+  ['Aube Azurée', { med_haut: { c: '#7C90E8' }, med_pantalon: { c: '#E4E8F4' }, bloc_gants: { c: '#9096AA' }, med_bottes: { c: '#E4E8F4' } }],
+  ['Encre & Papier', { med_haut: { c: '#262430' }, med_pantalon: { c: '#EEE2C2' }, reb_gants: { c: '#262430' }, med_bottes: { c: '#262430' } }],
+  ['Sauge Sacrieur', { med_haut: { c: '#8EAE6E' }, md_robe: { c: '#3E5E36' }, med_pantalon: { c: '#8EAE6E' }, reb_gants: { c: '#E4DEC6' }, med_bottes: { c: '#8EAE6E' } }],
+  // Streetwear
+  ['Beige', { sw_bomber: { c: '#c8a878' }, sw_pantalon: { c: '#e8e4dc' }, sw_baskets: { c: '#1d1c22' } }],
+  ['Campus', { sw_bomber: { c: '#2f5fa8' }, sw_pantalon: { c: '#e8e4dc' }, sw_baskets: { c: '#e8e4dc' } }],
+  ['Techwear', { sw_bomber: { c: '#1d1c22' }, sw_pantalon: { c: '#1d1c22' }, sw_baskets: { c: '#8a8f99' }, free_bonnet: { c: '#1d1c22' } }],
+  ['Gorp', { sw_bomber: { c: '#4b5a34' }, sw_pantalon: { c: '#4b5a34' }, sw_baskets: { c: '#c8a878' } }],
+  ['Y2K', { sw_bomber: { c: '#e870b0' }, sw_pantalon: { c: '#1d1c22' }, sw_baskets: { c: '#e8e4dc' } }],
+  ['Chiné', { sw_tshirt: { c: '#8a8f99' }, sw_pantalon: { c: '#5a5e66' }, sw_baskets: { c: '#e8e4dc' }, free_bonnet: { c: '#1d1c22' } }],
+  // Sci-fi
+  ['Void', { cyber_combi: { c: '#1d1c22' }, cyber_plastron: {}, cyber_gants: { c: '#1d1c22' }, cyber_bottes: {} }],
+  ['Chrome', { cyber_combi: { c: '#8a8f99' }, cyber_plastron: {}, cyber_gants: { c: '#8a8f99' }, cyber_bottes: { c: '#8a8f99' } }],
+  ['Hazard', { cyber_combi: { c: '#d4651a' }, exo_robot: {}, cyber_gants: { c: '#1d1c22' }, cyber_bottes: { c: '#1d1c22' } }],
+  ['Médic', { cyber_combi: { c: '#e8e4dc' }, cyber_plastron: { c: '#35d0e0' }, cyber_gants: { c: '#e8e4dc' }, cyber_bottes: { c: '#8a8f99' } }],
+  ['Cyber street', { sw_bomber: { c: '#1d1c22' }, cyber_plastron: {}, sw_pantalon: { c: '#1d1c22' }, cyber_gants: { c: '#1d1c22' }, cyber_bottes: {} }],
+  ['Forge', { cyber_combi: { c: '#1d1c22' }, exo_robot: {}, cyber_gants: { c: '#8a8f99' }, cyber_bottes: { c: '#1d1c22' } }],
 ];
 const loadMySets = () => { try { return JSON.parse(localStorage.getItem('arena-sets') || '[]'); } catch (e) { return []; } };
 const saveMySets = v => { try { localStorage.setItem('arena-sets', JSON.stringify(v)); } catch (e) {} };
-const SLOT_LABEL = { arme: 'Arme', cheveux: 'Cheveux', tete: 'Tête', epaules: 'Épaules', torse: 'Haut', torse2: 'Plastron', dessous: 'Dessous', robe: 'Robe', mains: 'Gants', dos: 'Dos', jambes: 'Bas', pieds: 'Pieds' };
-const SLOT_ORDER = ['arme', 'cheveux', 'tete', 'epaules', 'torse', 'torse2', 'robe', 'dessous', 'mains', 'dos', 'jambes', 'pieds'];
+const SLOT_LABEL = { arme: 'Arme (main droite)', arme_g: 'Main gauche', cheveux: 'Cheveux', tete: 'Tête', epaules: 'Épaules', torse: 'Haut', torse2: 'Plastron', dessous: 'Dessous', robe: 'Robe', mains: 'Gants', dos: 'Dos', jambes: 'Bas', pieds: 'Pieds' };
+const SLOT_ORDER = ['arme', 'arme_g', 'cheveux', 'tete', 'epaules', 'torse', 'torse2', 'robe', 'dessous', 'mains', 'dos', 'jambes', 'pieds'];
 // ordre de dessin (du dessous vers le dessus) ; la cape passe devant ou derrière selon la direction
-const DRAW = ['dessous', 'jambes', 'pieds', 'torse', 'mains', 'torse2', 'robe', 'epaules', 'cheveux', 'tete', 'arme'];
+const DRAW = ['dessous', 'jambes', 'pieds', 'torse', 'mains', 'torse2', 'robe', 'epaules', 'cheveux', 'tete', 'arme_g', 'arme'];
 const isSkin = l => l === 'base' || l.startsWith('peau_');
 const hidesHair = id => /casque/.test(id);                 // un casque cache les cheveux ; le bonnet se pose dessus
 const DEFAULTS = {
@@ -285,9 +324,9 @@ const DEFAULTS = {
   monster: ['mon_casque', 'mon_epaulieres', 'mon_cape'], cyber: ['cyber_combi', 'cyber_plastron', 'cyber_jambieres', 'cyber_gants', 'cyber_bottes', 'cyber_cheveux'],
   cyborg: ['cyborg_katana'], mecha: [], q_homme: ['cheveux_h2', 'reb_veste', 'reb_pantalon', 'reb_bottes'], q_femme: ['cheveux_f1', 'sw_tshirt', 'sw_pantalon', 'sw_baskets'], bete_spider: [], bete_frog: [], bete_snake: [], bete_wasp: [], bete_rat: [],
 };
-const FPS = { idle: 8, idle_f: 8, idle_mil: 8, grenade: 11, touche2: 9, mort2: 8, mort3: 8, marche: 12, course: 14, marche_f: 12, course_f: 14, epee: 10, jab: 11, poing: 10, poing_g: 10, pied: 10, pied_g: 10, roulade: 11, touche: 9, mort: 8, epee1h: 11, epee2h: 11, hallebarde: 11, bouclier: 11, magie: 11, magie2: 11, magie_zone: 11, invoc: 11, lance: 13, lancer: 12, idle_combat: 7, idle_magie: 7, idle_epee: 7, idle_zombie: 7, idle_f2: 8, crochet: 13, combo_epee: 8, epee_lourde: 8, charge_epee: 10, charge_bouclier: 11, griffe: 10, ciseau: 8, pied_face: 12, pied_saute: 12, frappe: 10, projection: 10, tranche: 9, boule_feu: 10, teleport: 10, parade: 9, sabre: 9, armada: 7, chapa: 5, chapa2: 5, capoeira2: 5, au: 5, backflip: 7, grand_saut: 6, boxe: 7, boxe2: 5, blocage: 5, garde_boxe: 5, ginga: 5, bd_pret: 7, bd_uprock: 6, bd_brooklyn: 5, bd_uprock2: 5, bd_descente: 8, bd_footwork1: 5, bd_footwork2: 6, bd_footwork3: 5, bd_vers_freeze: 5, bd_freeze1: 5, bd_freeze2: 5, bd_crossleg: 6, bd_flair: 5, bd_1990: 5, bd_swipes: 5, bd_final: 5 };
+const FPS = { pistolet_vise: 8, pistolet_tir: 10, pistolet_recharge: 9, fusil_vise: 8, fusil_tir: 10, fusil_recharge: 9, assaut_vise: 8, assaut_tir: 10, assaut_recharge: 9, idle: 8, idle_f: 8, idle_mil: 8, grenade: 11, touche2: 9, mort2: 8, mort3: 8, marche: 12, course: 14, marche_f: 12, course_f: 14, epee: 10, jab: 11, poing: 10, poing_g: 10, pied: 10, pied_g: 10, roulade: 11, touche: 9, mort: 8, epee1h: 11, epee2h: 11, hallebarde: 11, bouclier: 11, magie: 11, magie2: 11, magie_zone: 11, invoc: 11, lance: 13, lancer: 12, idle_combat: 7, idle_magie: 7, idle_epee: 7, idle_zombie: 7, idle_f2: 8, crochet: 13, combo_epee: 8, epee_lourde: 8, charge_epee: 10, charge_bouclier: 11, griffe: 10, ciseau: 8, pied_face: 12, pied_saute: 12, frappe: 10, projection: 10, tranche: 9, boule_feu: 10, teleport: 10, parade: 9, sabre: 9, armada: 7, chapa: 5, chapa2: 5, capoeira2: 5, au: 5, backflip: 7, grand_saut: 6, boxe: 7, boxe2: 5, blocage: 5, garde_boxe: 5, ginga: 5, bd_pret: 7, bd_uprock: 6, bd_brooklyn: 5, bd_uprock2: 5, bd_descente: 8, bd_footwork1: 5, bd_footwork2: 6, bd_footwork3: 5, bd_vers_freeze: 5, bd_freeze1: 5, bd_freeze2: 5, bd_crossleg: 6, bd_flair: 5, bd_1990: 5, bd_swipes: 5, bd_final: 5 };
 const LOOP = { idle: 1, idle_f: 1, idle_mil: 1, marche: 1, course: 1, marche_f: 1, course_f: 1, idle_combat: 1, idle_magie: 1, idle_epee: 1, idle_zombie: 1, idle_f2: 1, garde_boxe: 1, ginga: 1, bd_pret: 1 };
-const HIT_AT = { armada: 0.5, chapa: 0.5, chapa2: 0.5, capoeira2: 0.5, boxe: 0.35, boxe2: 0.35, crochet: .5, combo_epee: .3, epee_lourde: .4, charge_epee: .6, charge_bouclier: .6, griffe: .5, ciseau: .55, pied_face: .5, pied_saute: .6, frappe: .55, projection: .6, tranche: .5, boule_feu: .6, sabre: .5, epee1h: .5, epee2h: .55, hallebarde: .5, bouclier: .45, lancer: .6, lance: .6, magie: .55, magie2: .55, magie_zone: .55, epee: .5, jab: .45, poing: .45, poing_g: .45, pied: .5, pied_g: .5 };
+const HIT_AT = { pistolet_tir: .25, fusil_tir: .25, assaut_tir: .15, armada: 0.5, chapa: 0.5, chapa2: 0.5, capoeira2: 0.5, boxe: 0.35, boxe2: 0.35, crochet: .5, combo_epee: .3, epee_lourde: .4, charge_epee: .6, charge_bouclier: .6, griffe: .5, ciseau: .55, pied_face: .5, pied_saute: .6, frappe: .55, projection: .6, tranche: .5, boule_feu: .6, sabre: .5, epee1h: .5, epee2h: .55, hallebarde: .5, bouclier: .45, lancer: .6, lance: .6, magie: .55, magie2: .55, magie_zone: .55, epee: .5, jab: .45, poing: .45, poing_g: .45, pied: .5, pied_g: .5 };
 const defaultIdle = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'idle_f' : (b === 'rebel' || b === 'rebel_bloc' ? 'idle_mil' : 'idle');
 const defaultGait = b => (b === 'freya' || b === 'free' || b === 'cyber' || b === 'q_femme') ? 'f' : 'm';
 let animSpeed = 1, running = false, zoom = 1.6, editing = 'P';
@@ -316,7 +355,7 @@ async function loadBody(b) {
 }
 function rectOf(ix, l, an, d, f) {                    // [x, y, w, h, dx, dy(, planche)] ou null
   const pa = ix.patch && ix.patch[an];                 // animations refaites après coup : rangées dans des planches à part
-  if (pa) { const D = pa[l]; return (D && D[d] && D[d][f]) || null; }
+  if (pa && pa[l]) { const D = pa[l]; return (D[d] && D[d][f]) || null; }
   const L = ix.layers[l]; if (!L || L[an] == null) return null;
   if (!ix.R) { const A = L[an][d]; return (A && A[f]) || null; }
   const i = L[an] + d * ix.anims[an].frames + f, n = ix.nrect, R = ix.R;
@@ -336,7 +375,7 @@ function layerImg(b, l) {
 async function preload(a) {
   const ix = await loadBody(a.body);
   const ims = [...Object.keys(ix.layers).filter(isSkin), ...a.pieces].filter(l => ix.layers[l]).map(l => layerImg(a.body, l));
-  for (const s of ix.patchFiles || []) ims.push(sheetImg(a.body, s));
+  for (const s of ix.patchFiles || []) if (s.startsWith('pk')) ims.push(sheetImg(a.body, s));   // les autres planches (armes, tirs) se chargent à la demande
   await Promise.all([...new Set(ims)].map(im => im.complete ? 0 : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); })));
 }
 
@@ -382,20 +421,28 @@ function pathTo(a, ti, tj) {
 
 // ---------- règles d'armes : l'arme reste en main (pas d'animation pour la ranger), ce sont les attaques qui s'adaptent.
 // Une arme à une main bloque les coups de cette main ; à deux mains, plus aucun coup de poing ; sans arme, pas d'attaque d'arme.
-const WEAPONS = { cyborg_katana: { hands: 'R', kind: 'lame', label: 'Katana' } };
+const WEAPONS = { cyborg_katana: { hands: 'R', kind: 'lame', label: 'Katana' },
+  arme_epee: { hands: 'R', kind: 'lame', label: "l'épée" }, arme_dague: { hands: 'R', kind: 'lame', label: 'la dague' }, arme_couteau: { hands: 'R', kind: 'lame', label: 'le couteau' },
+  arme_hache: { hands: 'R', kind: 'lame', label: 'la hache' }, arme_espadon: { hands: 'RL', kind: 'lame', label: "l'espadon" }, arme_marteau: { hands: 'RL', kind: 'lame', label: 'le marteau' },
+  arme_hallebarde: { hands: 'RL', kind: 'hast', label: 'la hallebarde' }, arme_pistolet: { hands: 'R', kind: 'feu_p', label: 'le pistolet' },
+  arme_fusil: { hands: 'RL', kind: 'feu_f', label: 'le fusil' }, arme_assaut: { hands: 'RL', kind: 'feu_f', label: "le fusil d'assaut" },
+  arme_bouclier: { hands: 'L', kind: 'bouclier', label: 'le bouclier' } };
 // membre qui frappe (mesuré sur le squelette 3D) : R/L = main droite/gauche, RL = les deux, P = pieds, A = arme
 const LIMB = { jab: 'L', poing: 'R', poing_g: 'L', crochet: 'R', boxe: 'L', boxe2: 'RL', griffe: 'R', projection: 'RL', grenade: 'L', lancer: 'R',
   pied: 'P', pied_g: 'P', ciseau: 'P', frappe: 'P', armada: 'P', chapa: 'P', chapa2: 'P', capoeira2: 'P',
   epee: 'A:lame', epee1h: 'A:lame', epee2h: 'A:lame', combo_epee: 'A:lame', epee_lourde: 'A:lame', tranche: 'A:lame', sabre: 'A:lame', charge_epee: 'A:lame',
-  hallebarde: 'A:hast', lance: 'A:hast', bouclier: 'A:bouclier', charge_bouclier: 'A:bouclier', parade: 'A:bouclier' };
-const weaponOf = a => { const ix = IDX[a.body]; for (const p of a.pieces) if (WEAPONS[p]) return WEAPONS[p]; return null; };
+  hallebarde: 'A:hast', lance: 'A:hast', bouclier: 'A:bouclier', charge_bouclier: 'A:bouclier', parade: 'A:bouclier',
+  pistolet_tir: 'A:feu_p', pistolet_recharge: 'A:feu_p', fusil_tir: 'A:feu_f', fusil_recharge: 'A:feu_f', assaut_tir: 'A:feu_f', assaut_recharge: 'A:feu_f' };
+const weaponsOf = a => a.pieces.filter(p => WEAPONS[p]).map(p => WEAPONS[p]);
 function blockedWhy(a, name) {                         // raison du blocage, ou null si l'attaque est possible
   const L = LIMB[name]; if (!L) return null;
-  const w = weaponOf(a);
-  if (L.startsWith('A:')) { const k = L.slice(2); if (!w) return 'Il faut une arme'; if (w.kind !== k) return 'Pas avec ' + w.label; return null; }
-  if (!w || L === 'P') return null;
-  if (w.hands === 'RL' && L !== 'P') return 'Les deux mains tiennent l\'arme';
-  if (L.includes(w.hands) || (L === 'RL')) return 'Cette main tient l\'arme';
+  const ws = weaponsOf(a);
+  if (L.startsWith('A:')) { const k = L.slice(2); if (ws.some(w => w.kind === k)) return null;
+    return ws.length ? 'Pas avec ' + ws.map(w => w.label).join(' et ') : 'Il faut une arme'; }
+  if (L === 'P') return null;
+  const busy = ws.map(w => w.hands).join('');
+  if (busy.includes('R') && busy.includes('L')) return 'Les deux mains sont prises';
+  if ([...L].some(h => busy.includes(h))) return 'Cette main tient une arme';
   return null;
 }
 function refreshActions() {
@@ -753,7 +800,7 @@ function pfx(name, x, y, o = {}) {                     // lance un effet ; o : a
   const mod = PFX.FX[name], m = mod.meta, rot = o.angle != null;
   const side = rot ? Math.ceil(Math.max(...m.size) * 1.6) : 0, w = rot ? side : m.size[0], h = rot ? side : m.size[1];
   const ox = rot ? side / 2 : m.origin[0], oy = rot ? side / 2 : m.origin[1];
-  const opts = { x: ox, y: oy, seed: Math.random() * 1e6 | 0 }; if (o.angle != null) opts.angle = o.angle; if (o.flip) opts.flip = true; if (o.palette) opts.palette = o.palette;
+  const opts = { x: ox, y: oy, seed: Math.random() * 1e6 | 0 }; if (o.height) opts.height = o.height; if (o.angle != null) opts.angle = o.angle; if (o.flip) opts.flip = true; if (o.palette) opts.palette = o.palette;
   const c = document.createElement('canvas'); c.width = w; c.height = h;
   if (o.radius) opts.radius = o.radius;
   const it = { sc: o.scale || PS, hold: o.hold, fx: PFX.createFx(mod, opts), frame: PFX.createFrame(w, h), c, cx: c.getContext('2d'), img: new ImageData(w, h), w, h, ox, oy, x, y, t: 0, life: o.life, move: o.move, onArrive: o.onArrive, at: o.at, onAt: o.onAt, follow: o.follow };
@@ -839,6 +886,20 @@ function shoot(kind) {
     done: () => { if (kind === 'grenade') { pfx('smallExplosion', x1, E.y); shake = 6; hit(E, P, dmgOf(14, 20), pal, true, true); }
       else { pfx('critHit', x1, y1, { angle: 0, flip: x1 < x0 }); hit(E, P, dmgOf(9, 13), pal, true, true); } } });
 }
+// tir : flash à la bouche du canon, traçante jusqu'à la cible, impact ; la rafale tire trois balles
+function fireGun(anim) {
+  const n = anim === 'assaut_tir' ? 3 : 1;
+  for (let k = 0; k < n; k++) setTimeout(() => {
+    if (E.dead) return;
+    const [hx, hy] = handPos(P), [tx, ty] = chest(E), an = Math.atan2(ty - hy, tx - hx);
+    const reach = anim === 'pistolet_tir' ? 14 : 30, mx = hx + Math.cos(an) * reach, my = hy + Math.sin(an) * reach * .7;
+    const flip = Math.cos(an) < 0;
+    pfx(anim === 'assaut_tir' ? 'muzzleSmg' : 'muzzlePistol', mx, P.y, { flip, height: Math.max(4, (P.y - my) / PS), life: anim === 'assaut_tir' ? .35 : .9 });
+    FX.push({ k: 'shot', kind: 'bullet', x0: mx, y0: my, x1: tx + rnd(-4, 4), y1: ty + rnd(-6, 6), t: 0, life: .07, pal: ['#ffffff', '#ffe26b', '#ff8a2a'], arc: 0,
+      done: () => { pfx('hitSpark', tx, ty, { flip, angle: 0 }); hitstop = .04; hit(E, P, anim === 'fusil_tir' ? 14 + (Math.random() * 6 | 0) : 5 + (Math.random() * 4 | 0), ['#fff2c8', '#ffb04a', '#c84a2a'], anim === 'fusil_tir', true); } });
+    shake = Math.max(shake, anim === 'fusil_tir' ? 4 : 2);
+  }, k * 110);
+}
 function castSpell(id) {
   if (P.dead || (/^(grenade|lance)$/.test(SPELLS[id].anim) && blockedWhy(P, SPELLS[id].anim))) return; const sp = SPELLS[id]; P.path = []; P.queue = [];
   if (!E.dead && id !== 'soin' && id !== 'bouclier' && id !== 'teleport') face(P, E);
@@ -893,7 +954,8 @@ function drawFx() {
     else if (f.k === 'shot') {
       const x = f.x0 + (f.x1 - f.x0) * k, y = f.y0 + (f.y1 - f.y0) * k - Math.sin(k * Math.PI) * f.arc;
       g.globalAlpha = 1;
-      if (f.kind === 'spear') { const ang = Math.atan2(f.y1 - f.y0, f.x1 - f.x0); for (let n = -6; n <= 6; n += 2) px(x + Math.cos(ang) * n, y + Math.sin(ang) * n, 2, n > 3 ? f.pal[1] : f.pal[2]); px(x + Math.cos(ang) * 8, y + Math.sin(ang) * 8, 3, f.pal[0]); }
+      if (f.kind === 'bullet') { g.strokeStyle = f.pal[1]; g.lineWidth = 2; g.beginPath(); g.moveTo(x - (f.x1 - f.x0) * .25, y - (f.y1 - f.y0) * .25); g.lineTo(x, y); g.stroke(); px(x, y, 3, f.pal[0]); }
+      else if (f.kind === 'spear') { const ang = Math.atan2(f.y1 - f.y0, f.x1 - f.x0); for (let n = -6; n <= 6; n += 2) px(x + Math.cos(ang) * n, y + Math.sin(ang) * n, 2, n > 3 ? f.pal[1] : f.pal[2]); px(x + Math.cos(ang) * 8, y + Math.sin(ang) * 8, 3, f.pal[0]); }
       else if (f.kind === 'grenade') { px(x, y, 4, f.pal[2]); px(x - 1, y - 1, 2, '#6a6a70'); }
       else { const big = f.kind === 'fire' ? 7 : 5; px(x, y, big + 2, f.pal[2]); px(x, y, big, f.pal[1]); px(x, y, big - 3, f.pal[0]);
         for (let n = 0; n < 3; n++) FX.push({ k: 'p', x: x + rnd(-2, 2), y: y + rnd(-2, 2), vx: rnd(-15, 15), vy: rnd(-25, 5), t: 0, life: rnd(.15, .35), c: pick(f.pal), sz: 2 }); }
@@ -919,6 +981,7 @@ function update(a, dt) {
   if (a === P && HIT_AT[a.anim] && !a.hitDone && a.t >= n * HIT_AT[a.anim]) {
     a.hitDone = true;
     if (P.spell && P.spell.sp.anim === a.anim) { /* sort : l'effet gère l'impact */ }
+    else if (/_tir$/.test(a.anim) && !E.dead) fireGun(a.anim);
     else if (!E.dead) {
       const [name, power = 0, at] = MELEE_FX[a.anim] || ['hitSpark', 0];
       const near = adjacent(P, E), [ex, ey] = chest(E), [px0, py0] = chest(P);

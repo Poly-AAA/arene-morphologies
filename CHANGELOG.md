@@ -1,5 +1,23 @@
 # Versions
 
+## v0.27 (4 décembre 2026)
+**Nouveau :**
+- **Les armes, sur Freya seulement pour l'instant :**
+  - à une main : épée, dague, couteau, hache ;
+  - à deux mains : espadon, marteau de guerre, hallebarde ;
+  - à feu : pistolet, fusil, fusil d'assaut ;
+  - **Bouclier**, porté à la main gauche, qu'on combine avec une arme à une main.
+  Tout se choisit dans « Persos et tenues », rubriques « Arme (main droite) » et « Main gauche ».
+- **Les tirs** (onglet Actions, section « Armes à feu ») : tir au pistolet, tir au fusil, rafale, et les trois rechargements. Flash à la bouche du canon, douilles, traçante jusqu'à la cible, impact.
+- **La règle des armes s'applique à toutes** : chaque arme débloque ses attaques. Les épées pour les lames, la hallebarde pour la hallebarde et la lance, le bouclier pour la charge, le coup et la parade, les armes à feu pour les tirs. Les mains qui tiennent une arme ne peuvent pas donner de coup de poing.
+- **30 nouvelles panoplies**, 38 en tout. Prêtresse, Exo, Bête, Golem, Rayures, Ronin, Sport, Bastion d'Airain, Sylve Errante, Astre Veilleur, Vagabond Kintsugi, Aube Pourpre, Fuchsia Nocturne, Lagon Givré, Sacre d'Onyx, Aube Azurée, Encre & Papier, Sauge Sacrieur, plus 6 streetwear (Beige, Campus, Techwear, Gorp, Y2K, Chiné) et 6 sci-fi (Void, Chrome, Hazard, Médic, Cyber street, Forge).
+
+**À tester en priorité (sur Freya) :**
+- Chaque arme : est-ce qu'elle est bien tenue, dans toutes les directions, et pendant les attaques ?
+- Les tirs : le flash, la traçante et l'impact se lisent-ils ? La rafale a-t-elle du punch ?
+- Épée et bouclier ensemble, puis la charge au bouclier.
+- Les nouvelles panoplies, sur plusieurs corps.
+
 ## v0.26 (3 décembre 2026)
 D'après l'avis de Grok sur la v0.25 (issue #2).
 
