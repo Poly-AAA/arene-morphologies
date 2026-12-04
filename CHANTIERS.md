@@ -18,7 +18,7 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 | 9b | **Ressenti des coups** (réf. bannerfront) : flash blanc, recul du tireur, douilles, brûlure, traits dorés | petit | fait (v0.38) |
 | 9b2 | Grand arc blanc plein (smear) sur les coups d'arme, Pied D et Pied G bien différents | moyen | fait (v0.39) |
 | 9b3 | Petites armes (dague, couteau, hache) plus grandes : nouveau rendu des armes | moyen | à faire après le chantier 9 |
-| 9c | **Éléments sur les cases** (réf. kikithedev + idée de Sou) : huile, eau, feu qui se propage, fumée, électricité, avec leurs réactions | gros | à faire |
+| 9c | **Éléments sur les cases** (réf. kikithedev + idée de Sou) : huile, eau, feu qui se propage, fumée, électricité, avec leurs réactions | gros | fait, 1re version (v0.40) ; plus tard : vent, vapeur qui bloque la vue, glace |
 | 10 | Invocation : remplacer le démon fixe par une créature animée (The Wrapped, CC0) | gros | bloqué : il faut le fichier (dépôt privé d'assets ou pièce jointe de Sou) |
 | 11 | Tenues streetwear (pack Tajsensei) | gros | bloqué : même raison |
 | 12 | Démembrement : test sur Freya (peau découpée en segments, prothèse cyber) | gros | à faire |

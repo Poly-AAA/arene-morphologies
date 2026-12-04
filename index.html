@@ -105,6 +105,16 @@ input[type=color] { width: 44px; height: 36px; padding: 2px; border: 1px solid v
       <div class="chips" id="react"></div>
     </div>
     <div class="row">
+      <span class="label">Éléments au sol (sur la case de l'adversaire et autour)</span>
+      <div class="actions" id="tiles">
+        <button data-tile="oil" class="big spell">Huile</button>
+        <button data-tile="water" class="big spell">Flaque d'eau</button>
+        <button data-tile="fire" class="big spell">Mettre le feu</button>
+        <button data-tile="elec" class="big spell">Électrifier</button>
+        <button data-tile="clear" class="big spell">Nettoyer le sol</button>
+      </div>
+    </div>
+    <div class="row">
       <span class="label">Combos d'éléments (touche « Enchaîner » quand l'anneau touche le cercle)</span>
       <div class="actions" id="combos">
         <button data-combo="plasma" class="big spell">Plasma (feu + électricité)</button>
@@ -845,7 +855,8 @@ function hit(target, from, dmg, pal, strong, quiet) {
   }
   target.hp = Math.max(0, (target.hp ?? 100) - dmg); target.hpT = performance.now(); target.flash = performance.now() + (strong ? 110 : 70);
   if (strong || dmg >= 10) streaks(x, y);                // traits dorés horizontaux à l'impact (coup qui compte)
-  if (pal === ELEM.feu && !target.burn) burnStart(target, from);   // le feu fait brûler : dégâts par à-coups et braises
+  if (pal === ELEM.feu && !target.burn) burnStart(target, from);
+  if (pal === ELEM.feu) ignite(target.i, target.j); else if (pal === ELEM.eau) { const t = tileAt(target.i, target.j); if (t) { t.water = 1; t.oil = 0; if (t.fire) steam(target.i, target.j, t); } } else if (pal === ELEC) electrify(target.i, target.j);   // le feu fait brûler : dégâts par à-coups et braises
   if (target.hp <= 0) setTimeout(() => { target.hp = 100; }, 1400);     // banc de test : la barre se remplit à nouveau
   number(target, '-' + dmg, pal[1]); if (strong) shake = Math.max(shake, 5);
   face(target, from); play(target, pickOne(['touche', 'touche2']), () => rest(target));
@@ -995,6 +1006,73 @@ function fireGun(anim) {
   }, k * 110);
 }
 
+
+// ---------- éléments au sol : chaque case peut porter de l'huile, de l'eau, du feu, de l'électricité, de la fumée.
+// Réactions : le feu se propage vite sur l'huile (et l'huile brûle plus fort), lentement sur le sol nu ; l'eau éteint le
+// feu (vapeur) ; l'électricité court dans toute la flaque connectée ; un perso debout sur une case en feu ou électrifiée
+// prend des dégâts. Le feu laisse de la suie et des braises.
+const TILE = Array.from({ length: N }, () => Array.from({ length: N }, () => ({ oil: 0, water: 0, fire: 0, elec: 0, soot: 0 })));
+const T4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const tileAt = (i, j) => inside(i, j) ? TILE[i][j] : null;
+function tileHurt(a, kind) {
+  if (a.dead || (a.tHurt && performance.now() - a.tHurt < 700)) return; a.tHurt = performance.now();
+  if (kind === 'fire') { if (!a.burn) burnStart(a, a === P ? E : P); }
+  else { const d = 4 + (Math.random() * 3 | 0); a.hp = Math.max(0, (a.hp ?? 100) - d); a.hpT = performance.now(); a.flash = performance.now() + 90;
+    number(a, '-' + d, '#fff27a'); const [x, y] = chest(a); pfx('zapHit', x, y, { palette: RAMP.elec }); }
+}
+function ignite(i, j) { const t = tileAt(i, j); if (!t || t.water) { if (t && t.water) steam(i, j, t); return; } t.fire = Math.max(t.fire, t.oil ? 5 : 1.6); }
+function steam(i, j, t) { t.fire = 0; t.water = Math.max(0, t.water - .4); const [x, y] = toScreen(i, j); for (let k = 0; k < 6; k++) FX.push({ k: 'p', x: x + rnd(-14, 14), y: y - 4, vx: rnd(-6, 6), vy: rnd(-40, -25), t: 0, life: 1.2, c: '#e8eef4', sz: 3 }); }
+function electrify(i, j) {                             // l'électricité suit toute la flaque connectée
+  const seen = new Set(), st = [[i, j]];
+  while (st.length) { const [a, b] = st.pop(), k = a + ',' + b, t = tileAt(a, b); if (!t || seen.has(k)) continue; seen.add(k); if (!t.water && !(a === i && b === j)) continue; t.elec = 1.6;
+    if (t.water) for (const [di, dj] of T4) st.push([a + di, b + dj]); }
+}
+function applyTile(kind) {
+  const ci = E.i, cj = E.j, cells = [[ci, cj], ...T4.map(([a, b]) => [ci + a, cj + b])];
+  for (const [i, j] of cells) { const t = tileAt(i, j); if (!t) continue;
+    if (kind === 'oil') { t.oil = 1; t.water = 0; }
+    else if (kind === 'water') { t.water = 1; t.oil = 0; if (t.fire) steam(i, j, t); }
+      }
+  if (kind === 'clear') for (const row of TILE) for (const t of row) Object.assign(t, { oil: 0, water: 0, fire: 0, elec: 0, soot: 0 });
+  if (kind === 'fire') ignite(ci, cj);
+  if (kind === 'elec') electrify(ci, cj);
+}
+let tileAcc = 0;
+function updateTiles(dt) {
+  tileAcc += dt; if (tileAcc < .25) return; const step = tileAcc; tileAcc = 0;
+  const spread = [];
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const t = TILE[i][j];
+    if (t.elec) t.elec = Math.max(0, t.elec - step);
+    if (t.fire) {
+      t.fire -= step * (t.oil ? .6 : 1); if (t.oil) t.oil = Math.max(0, t.oil - step * .18);
+      for (const [di, dj] of T4) { const n = tileAt(i + di, j + dj); if (!n || n.fire || n.water) continue;
+        if (n.oil ? Math.random() < .55 : (!t.oil && Math.random() < .012)) spread.push([i + di, j + dj]); }
+      const [x, y] = toScreen(i, j);
+      FX.push({ k: 'p', x: x + rnd(-16, 16), y: y + rnd(-6, 4), vx: rnd(-5, 5), vy: rnd(-55, -30), t: 0, life: rnd(.4, .8), c: pick(['#ffe26b', '#ff8a2a', '#f2561d']), sz: pick([2, 3]) });
+      if (Math.random() < .5) FX.push({ k: 'p', x: x + rnd(-10, 10), y: y - 14, vx: rnd(-6, 6), vy: rnd(-30, -18), t: 0, life: 1.4, c: '#2e2a36', sz: 3 });   // suie qui monte
+      if (t.fire <= 0) { t.fire = 0; t.soot = 1; for (let k = 0; k < 4; k++) FX.push({ k: 'p', x: x + rnd(-14, 14), y: y + rnd(-4, 4), vx: 0, vy: -4, t: 0, life: 1.6, c: '#ff8a2a', sz: 2 }); }
+    }
+  }
+  for (const [i, j] of spread) ignite(i, j);
+  for (const a of [P, E]) { const t = tileAt(a.i, a.j); if (!t) continue; if (t.fire) tileHurt(a, 'fire'); else if (t.elec && t.water) tileHurt(a, 'elec'); }
+}
+function drawTiles() {
+  const now = performance.now() / 1000;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const t = TILE[i][j]; if (!t.oil && !t.water && !t.fire && !t.soot && !t.elec) continue;
+    const [x, y] = toScreen(i, j); g.save();
+    if (t.soot) { g.globalAlpha = .45; g.fillStyle = '#16121c'; diamond(x, y, TW * .38, TH * .38); g.fill(); g.globalAlpha = 1; }
+    if (t.oil) { g.globalAlpha = .85; g.fillStyle = '#1c1426'; diamond(x, y, TW * .42 * t.oil + 4, TH * .42 * t.oil + 2); g.fill();
+      g.globalAlpha = .55; g.fillStyle = '#7a4aa8'; g.fillRect(Math.round(x - 10 + Math.sin(now + i) * 4), Math.round(y - 3), 8, 1); g.fillRect(Math.round(x + 4), Math.round(y + 2), 5, 1); }
+    if (t.water) { g.globalAlpha = .6; g.fillStyle = '#2f86e6'; diamond(x, y, TW * .44, TH * .44); g.fill();
+      g.globalAlpha = .8; g.fillStyle = '#9ad8ff'; g.fillRect(Math.round(x - 12 + Math.sin(now * 2 + j) * 5), Math.round(y - 2), 10, 1); g.fillRect(Math.round(x + 2 + Math.cos(now * 1.7 + i) * 4), Math.round(y + 4), 7, 1); }
+    if (t.fire) { const f = Math.min(1, t.fire / 2); g.globalAlpha = .35 + .2 * Math.sin(now * 20 + i * 3); g.fillStyle = t.oil ? '#ff5a1a' : '#ff8a2a'; diamond(x, y, TW * .45 * f + 6, TH * .45 * f + 3); g.fill();
+      g.globalAlpha = 1; for (let k = 0; k < (t.oil ? 7 : 4); k++) { const fx = x + ((k * 37 + i * 11) % 30) - 15, h = 8 + ((now * 9 + k * 1.7) % 1) * (t.oil ? 18 : 11);
+        g.fillStyle = '#c9281f'; g.fillRect(Math.round(fx - 2), Math.round(y - h + 4), 4, Math.round(h * .6)); g.fillStyle = '#ffc23d'; g.fillRect(Math.round(fx - 1), Math.round(y - h * .7 + 4), 2, Math.round(h * .4)); } }
+    if (t.elec && (now * 14 | 0) % 2) { g.globalAlpha = .9; g.strokeStyle = '#fff27a'; g.lineWidth = 1; g.beginPath();
+      let px0 = x - TW * .3, py0 = y; g.moveTo(px0, py0); for (let k = 1; k <= 5; k++) { px0 = x - TW * .3 + k * TW * .12; py0 = y + rnd(-6, 6); g.lineTo(px0, py0); } g.stroke(); }
+    g.restore(); }
+}
+document.getElementById('tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyTile(b.dataset.tile); });
 // ---------- combos d'éléments : l'action 1 pose un élément, les suivantes l'allument. À chaque maillon, un anneau se
 // resserre sur l'adversaire : toucher « Enchaîner » quand il passe sur le cercle. Réussi : maillon suivant, puis l'effet
 // spécial du combo. Raté : la chaîne casse, il ne reste que ce qui a été posé (plus faible).
@@ -1226,7 +1304,7 @@ function drawTile(i, j, hi, css) {
 function frame(now) {
   const dt = Math.min(.25, (now - last) / 1000); last = now;
   const adt = hitstop > 0 ? 0 : dt; hitstop = Math.max(0, hitstop - dt);
-  update(P, adt); update(E, adt); updateFx(dt); updatePfx(adt ? dt : dt * .15);
+  update(P, adt); update(E, adt); updateFx(dt); updateTiles(dt); updatePfx(adt ? dt : dt * .15);
   const s = getComputedStyle(document.documentElement);
   const css = { a: s.getPropertyValue('--tile-a'), b: s.getPropertyValue('--tile-b'), edge: s.getPropertyValue('--tile-edge'), hi: s.getPropertyValue('--tile-hi') };
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height);
@@ -1235,7 +1313,7 @@ function frame(now) {
   g.setTransform(zoom, 0, 0, zoom, cx - fx * zoom + sx, cy - fy * zoom + sy); g.imageSmoothingEnabled = false;
   const target = P.path.length ? P.path[P.path.length - 1] : null;
   for (let sm = 0; sm < N * 2 - 1; sm++) for (let i = 0; i < N; i++) { const j = sm - i; if (j >= 0 && j < N) drawTile(i, j, target && target[0] === i && target[1] === j, css); }
-  drawGround(); drawPfx('back');
+  drawGround(); drawTiles(); drawPfx('back');
   for (const a of [P, E].sort((u, v) => u.y - v.y)) {
     if (!a.hidden) { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(a.x, a.y, 18, 7, 0, 0, Math.PI * 2); g.fill(); }
     const o = a === P ? E : P, dx = a.x - o.x, dy = a.y - o.y, dd = Math.hypot(dx, dy), push = dd < 70 && dd > 0.1 ? (70 - dd) * .5 : 0;

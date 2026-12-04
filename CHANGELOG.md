@@ -12,6 +12,24 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.40 (4 décembre 2026)
+Chantier « éléments sur les cases », première version (références kikithedev + idée de Sou).
+
+**Nouveau : rangée « Éléments au sol »** (onglet Actions). Chaque bouton agit sur la case de l'adversaire et les 4 cases autour :
+- **Huile** : flaque noire aux reflets violets.
+- **Flaque d'eau** : eau qui miroite.
+- **Mettre le feu** : la case s'embrase. Sur l'huile, le feu brûle plus fort et plus longtemps, et se propage vite de flaque en flaque. Sur le sol nu, il s'éteint vite et se propage rarement. Braises, fumée de suie, puis trace de suie au sol.
+- **Électrifier** : l'électricité court dans toute la flaque d'eau connectée.
+- **Nettoyer le sol** : tout remettre à zéro.
+
+**Réactions :**
+- L'eau éteint le feu (vapeur blanche).
+- Un perso debout sur une case en feu se met à brûler.
+- Un perso dans une flaque électrifiée prend une décharge.
+- Les sorts réagissent aussi : un sort de feu allume la case de la cible, un sort d'eau y laisse une flaque, la décharge électrique des combos électrise la flaque.
+
+**À tester en priorité :** Huile puis Mettre le feu ; Flaque d'eau puis Électrifier ; Flaque d'eau sur un feu ; puis le combo Arc conducteur sur une flaque.
+
 ## v0.39 (4 décembre 2026)
 Ressenti des coups, deuxième partie (référence bannerfront).
 
