@@ -12,6 +12,17 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.42 (4 décembre 2026) — LE JEU 2D AVEC NOS PERSOS
+Correction de cap demandée par Sou : on ne refait pas le combat, on reprend le jeu 2D tel quel.
+
+**Nouveau : https://poly-aaa.github.io/arene-morphologies/jeu/**
+- C'est **Combat Fantasy v3.7.8 complet**, avec la grille, les boutons, la visée, les stats, les sorts, les combos, la carrière et les ligues. Toute sa logique est d'origine.
+- **Seuls les combattants changent** : ils sont dessinés avec nos persos 3D rendus en pixels. Le héros est Freya ; les adversaires sont tirés parmi Monstre, Quaternius homme, Cyber, Free et Cyborg (le même nom d'adversaire donne toujours le même corps).
+- **Les animations du jeu 2D sont traduites** vers les nôtres : marche, course, coups (direct, crochet, épée, épée à deux mains, frappe, hallebarde, charges), coup de pied, sorts, roulade, coup reçu, mort. Les 8 directions sont respectées.
+- Le jeu de base d'origine reste disponible dans /jeu-de-base/ pour comparer.
+
+**À tester en priorité :** jouer des combats et Ma Carrière dans /jeu/. Les persos sont-ils à la bonne taille, bien tournés, avec la bonne animation pour chaque action ?
+
 ## v0.41 (4 décembre 2026) — PREMIÈRE VERSION JOUABLE
 Étape J1 de l'ordre de marche : un vrai combat.
 
