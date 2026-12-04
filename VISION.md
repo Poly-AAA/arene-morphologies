@@ -78,3 +78,8 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 - **Ensuite** : Claude lit l'avis, corrige, publie la version suivante et répond sous l'issue.
 - **Autonomie de Claude** : bugs, défauts visuels, effets, timing et tout ce qui va dans le sens des décisions ci-dessus. Les vrais choix de design (nouvelle règle, suppression de contenu, gros chantier) sont notés pour Sou.
 - **Vérification de nouveaux avis** : toutes les 30 minutes quand Claude ne travaille pas.
+
+## Outils repérés (pas utilisés pour l'instant)
+- **Rapier** (moteur physique, web en WASM) : option pour le démembrement (membres qui volent et rebondissent) si une petite physique maison ne suffit pas. Environ 1,5 Mo.
+- **pmndrs/postprocessing** (effets écran pour three.js : bloom, grain, aberration) : utile si la ville ou les arènes passent en vraie 3D three.js. Pour les persos en sprites, on peut faire un halo lumineux (bloom) léger directement en 2D sur les effets de sorts.
+- **Godogen** (Claude Code + Godot) : à revoir à l'étape ville (images de décor) ou si on passe sur Godot pour le PvP.
