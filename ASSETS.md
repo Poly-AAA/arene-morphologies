@@ -17,6 +17,7 @@ Liste de travail. Avant d'utiliser un pack : lire sa licence et garder une copie
 | [CircuitForms Mech 00](https://jimmys7777.itch.io/circuitforms-mech-00-clean) | Robots et implants (membres découpables) | à vérifier |
 | [New York City Builder Kit (free sample)](https://atimearound.itch.io/new-york-city-builder-kit-free-sample) | Ville, avec une surcouche Moebius, Blade Runner, Ghost in the Shell, Chinatown façon Dorohedoro | à vérifier |
 | [Free Sci-Fi 3D Models](https://stuffin3dcom.itch.io/free-sci-fi-3d-models) | Props sci-fi | à vérifier |
+| [PSX Modular Zombies](https://guilherme587.itch.io/psx-modular-zombies-retro-horror-character-pack) | Invocations d'horreur modulaires (corruption) | à vérifier |
 | [Low Poly World Hospital](https://mixall.itch.io/low-poly-world-hospital) | Cliniques, blessures, prothèses | à vérifier |
 
 ## Proposés par Grok (issue #4)
