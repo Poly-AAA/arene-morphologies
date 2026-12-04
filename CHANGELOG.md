@@ -12,6 +12,17 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.39 (4 décembre 2026)
+Ressenti des coups, deuxième partie (référence bannerfront).
+
+**Nouveau :**
+- **Grand arc plein** aux niveaux 2 et 3 : un croissant blanc et plein balaie vers l'adversaire au moment du coup. Il est plus épais et bordé d'or pour les grosses armes (Espadon, Taille lourde, Marteau).
+- **Pied D et Pied G enfin différents** : chaque pied a son arc bas, balayé dans un sens pour le droit, en blanc, et dans l'autre pour le gauche, en bleuté. L'ancien anneau complet autour des deux persos est retiré des coups de pied.
+
+**Pas encore :** petites armes plus grandes à la hanche (il faut refaire le rendu des armes, prévu après celui des autres corps).
+
+**À tester en priorité :** Épée, Espadon (Taille lourde), Marteau, Pied D, Pied G, au niveau 2 puis 3.
+
 ## v0.38 (4 décembre 2026)
 Chantier « ressenti des coups », première partie (références vidéo de Sou, bannerfront).
 

@@ -16,7 +16,8 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 | 8 | Combos d'éléments : 3 premiers combos (feu + électricité, eau + électricité, feu + air) avec chaîne d'actions | moyen | fait (v0.36) |
 | 9 | Armes et armes à feu sur les 6 autres corps (environ 1 h de rendu par corps) | gros | à faire |
 | 9b | **Ressenti des coups** (réf. bannerfront) : flash blanc, recul du tireur, douilles, brûlure, traits dorés | petit | fait (v0.38) |
-| 9b2 | Grand arc blanc plein (smear) sur les coups d'arme, Pied D et Pied G bien différents, petites armes plus grandes | moyen | à faire |
+| 9b2 | Grand arc blanc plein (smear) sur les coups d'arme, Pied D et Pied G bien différents | moyen | fait (v0.39) |
+| 9b3 | Petites armes (dague, couteau, hache) plus grandes : nouveau rendu des armes | moyen | à faire après le chantier 9 |
 | 9c | **Éléments sur les cases** (réf. kikithedev + idée de Sou) : huile, eau, feu qui se propage, fumée, électricité, avec leurs réactions | gros | à faire |
 | 10 | Invocation : remplacer le démon fixe par une créature animée (The Wrapped, CC0) | gros | bloqué : il faut le fichier (dépôt privé d'assets ou pièce jointe de Sou) |
 | 11 | Tenues streetwear (pack Tajsensei) | gros | bloqué : même raison |

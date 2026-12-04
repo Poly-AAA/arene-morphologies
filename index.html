@@ -1114,6 +1114,12 @@ function drawFx() {
     else if (f.k === 'rise') { g.globalAlpha = Math.min(1, al * 1.5); const y = f.y - k * 34; if (f.cross) { px(f.x, y, 2, f.c); px(f.x - 2, y, 2, f.c); px(f.x + 2, y, 2, f.c); px(f.x, y - 2, 2, f.c); px(f.x, y + 2, 2, f.c); } else px(f.x + Math.sin(f.t * 9 + f.x) * 2, y, 2, f.c); }
     else if (f.k === 'n') { g.globalAlpha = Math.min(1, al * 2); g.font = '700 13px "Pixelify Sans", monospace'; g.textAlign = 'center'; const y = f.y - k * 22 + (k < .15 ? (.15 - k) * 40 : 0);
       g.fillStyle = '#120e1a'; g.fillText(f.txt, f.x + 1, y + 1); g.fillStyle = f.c; g.fillText(f.txt, f.x, y); }
+    else if (f.k === 'smear') {                         // arc plein : secteur d'anneau qui se dévoile puis s'amincit
+      const rev = Math.min(1, k * 2.2), thin = 1 - Math.max(0, k - .45) / .55, a0 = f.ang - f.sweep * f.span / 2, a1 = a0 + f.sweep * f.span * rev;
+      const ri = f.r - f.th * thin, lo = Math.min(a0, a1), hi = Math.max(a0, a1);
+      g.save(); g.translate(f.x, f.y); g.scale(1, .6); g.globalAlpha = Math.min(1, (1 - k) * 1.6);
+      g.beginPath(); g.arc(0, 0, f.r, lo, hi); g.arc(0, 0, Math.max(2, ri), hi, lo, true); g.closePath(); g.fillStyle = f.c; g.fill();
+      g.lineWidth = 2; g.strokeStyle = f.edge; g.beginPath(); g.arc(0, 0, f.r, lo, hi); g.stroke(); g.restore(); }
     else if (f.k === 'streak') { g.globalAlpha = al; g.fillStyle = '#ffcf3a'; g.fillRect(Math.round(f.x - f.w / 2 + f.off), Math.round(f.y), Math.round(f.w), 2); g.fillStyle = '#fff3a6'; g.fillRect(Math.round(f.x - f.w / 4 + f.off), Math.round(f.y), Math.round(f.w / 2), 1); }
     else if (f.k === 'ring') { g.globalAlpha = al; g.strokeStyle = f.c; g.lineWidth = 2; g.beginPath(); const r = f.r * (0.4 + k); if (f.flat) g.ellipse(f.x, f.y, r * 1.6, r * .6, 0, 0, Math.PI * 2); else g.arc(f.x, f.y, r, 0, Math.PI * 2); g.stroke(); }
     else if (f.k === 'shot') {
@@ -1161,7 +1167,14 @@ function update(a, dt) {
       const pal = kick ? KICK_PAL : undefined, cut = { heavyCleave: .9, groundSlam: 1.1 }[name];
       // niv. 1 : l'effet du coup, sur l'adversaire ; niv. 2 : en plus l'arc qui part du perso et la traînée ; niv. 3 : impact renforcé et recul
       const kflip = a.anim === 'pied_g' ? !flip : flip;   // le pied gauche balaie dans l'autre sens
-      if (at === 'self' && level >= 2) pfx(name, P.x, P.y - (kick ? 14 : 6), { flip: kick ? kflip : flip, angle: kick ? 0 : rot * .6, palette: pal, life: cut, scale: curMove === 'court' ? 1.3 : kick ? 1.15 : PS });
+      // niv. 2+ : grand arc plein (smear) façon bannerfront. Arme : blanc, balayé vers l'adversaire. Pied D : arc bas
+      // qui monte dans un sens ; Pied G : même geste en miroir, teinte bleutée, pour qu'on les distingue d'un coup d'œil.
+      if (level >= 2 && (blade || kick || name === 'heavyCleave')) {
+        const heavy = name === 'heavyCleave' || name === 'groundSlam', left = a.anim === 'pied_g';
+        FX.push({ k: 'smear', x: P.x, y: P.y - (kick ? 22 : 34), ang: an, r: heavy ? 46 : kick ? 34 : 38, th: heavy ? 16 : 10,
+          span: heavy ? 2.6 : 1.9, sweep: (left ? -1 : 1) * (Math.cos(an) < 0 ? -1 : 1), c: left ? '#cfe2ff' : '#ffffff', edge: heavy ? '#ffcf3a' : left ? '#7aa8ff' : '#d8d0ff', t: 0, life: heavy ? .2 : .14 });
+      }
+      if (at === 'self' && level >= 2 && !kick) pfx(name, P.x, P.y - 6, { flip, angle: rot * .6, palette: pal, life: cut, scale: curMove === 'court' ? 1.3 : PS });
       const resolve = () => {
       const charge = /^charge_/.test(a.anim), demoDodge = react === 2 && (DEMO.n++ % 2 === 0);
       if (near && react && !charge && (react === 2 ? demoDodge : Math.random() < .15)) {   // esquive : pas de dégâts, l'adversaire s'écarte
