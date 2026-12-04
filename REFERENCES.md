@@ -16,3 +16,9 @@
 ## Univers et décors
 - **Marcel Deneuve** : mégastructures sci-fi blanches et grises, vaisseaux, anneaux, lettrages géants, une version bleue en aplats façon BD (Moebius).
 - **Ville pastel** : pixel art / low-poly en aplats, orange, turquoise, violet, nuages, tours, câbles, chiffres géants peints, train volant.
+
+## Ambiance (deuxième envoi)
+- **comrade_hoff** : 3D rétro sombre et tramée (dithering), noir profond, violet et bleu électrique, reflets dorés. Un marchand masqué derrière un comptoir, cadre de pierre gravée, boîte de dialogue en bas avec des choix : « Oui / Non / Utiliser de la fausse monnaie [5 %] ». → **Idée de mécanique pour les marchés noirs : des choix risqués affichés avec leur % de réussite.** Aussi un anneau-portail rouge, une sphère verte et une silhouette minuscule : échelle monumentale, ambiance rituelle.
+- **Red Planet 2100, Exxon (strace.dev, « PS1 »)** : 3D low-poly fin des années 90, désert rouge et ocre, cyber-nomades enturbannés, armes chunky violettes avec écran LED, chien cybernétique aux yeux rouges, tours à bulbes et néons violets. Esprit Mars / Dune.
+- **Bryce 3D 1994 (djbaskin)** : l'esthétique des premières images de synthèse, sphères chromées et rouges, paysages surréalistes, ciels violets, pochettes de CD des années 90. « N'utilise pas l'IA, utilise ce logiciel de 1994. »
+→ Ensemble : **un rétro-futur fin des années 90**, PS1 et premières 3D, tramé, saturé, désert cyber, mystique, monumental. Ça se marie bien avec nos sprites rendus depuis la 3D : on peut pousser le tramage, la palette limitée et les reflets chromés dans le rendu.
