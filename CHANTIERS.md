@@ -1,6 +1,11 @@
 # Chantiers, du plus petit au plus gros
 
-**Ordre de marche (4 déc., soir) :** 9 armes sur tous les corps (rendu en cours) → 9b2 arc blanc plein → 9c éléments sur les cases → 12 démembrement → 13 portage du combat. Les chantiers 10 et 11 attendent les fichiers d'assets.
+**Ordre de marche (4 déc., 20h45, décidé avec Sou : une version jouable le plus vite possible, le polish après) :**
+1. **J1 : combat jouable 1 contre 1 contre l'ordinateur** dans une nouvelle page `jeu.html` : tour par tour, PA et PM, déplacement sur les cases, portée affichée, attaques et sorts déjà animés, barre de PV, IA simple, écran de victoire ou défaite, rejouer.
+2. **J2 : tirage au sort du perso** (corps, tenue, couleurs, arme) au début de chaque combat.
+3. **J3 : brancher les combos 1-2-3, l'esquive, la précision et les éléments au sol** dans ce combat.
+4. **J4 : reprendre les règles et stats du jeu 2D** (Force, Agilité…, sorts par bouton) et la carrière (ligues, présentateurs).
+En fond pendant ce temps : armes sur Quaternius homme et Mécha. Mis en pause : démembrement, petites armes agrandies, corps mis de côté.
 
 Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Grok à traiter. Chaque chantier fini = une version (CHANGELOG + dépôt + page de test). Un chantier bloqué est sauté et noté ici.
 
