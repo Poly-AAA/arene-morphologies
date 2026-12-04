@@ -707,7 +707,7 @@ const FCACHE = new Map(), FCACHE_MAX = 220;
 let OUTLINE = null;
 // Mouvements au sol (capoeira, breakdance) : les clips d'origine font monter ou descendre le corps entier,
 // le perso semblait marcher dans les airs ou s'enfoncer. Image par image, on pose le point le plus bas au sol.
-const GROUNDED = /^(bd_|ginga$|capoeira2$|au$|chapa2$)/, GOFF = new Map();
+const GROUNDED = /^(bd_|ginga$|capoeira2$|au$|chapa$|chapa2$)/, GOFF = new Map();
 function groundOff(ix, an, d, f) {
   if (!GROUNDED.test(an)) return 0;
   const k = ix.cell + '|' + an + '|' + d + '|' + f; if (GOFF.has(k)) return GOFF.get(k);
