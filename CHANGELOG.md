@@ -12,6 +12,11 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.50 (4 décembre 2026)
+**/jeu/ : le jeu ne rame plus.**
+- La cause : chaque nouvelle image d'animation reteintait les pièces pixel par pixel avec les couleurs du jeu 2D, ce qui figeait les téléphones. On garde les couleurs d'origine de nos pièces. Mesure en simulant un téléphone 4 fois plus lent qu'un PC : 27 images/s avec des blocages de plus d'une seconde avant, 60 images/s au repos et 53 pendant les actions maintenant.
+- **Zoom à un doigt corrigé pour de bon** : quand le téléphone perdait un doigt (fréquent quand le jeu ramait), le jeu le comptait encore, et le doigt suivant déclenchait le zoom à deux doigts. Les doigts perdus sont maintenant oubliés.
+
 ## v0.49 (4 décembre 2026)
 **/jeu/ : nos sorts et nos effets à la place de ceux du jeu 2D.**
 - **Nos sorts** dans la barre et dans le catalogue tiré par l'ADN : Coup, Coup de pied, Roulade, Téléport, Bouclier, Poussée, Boule de feu, Zone, Éclair, Projectile, Piège, Soin, Invocation, Lance, Grenade, Charge, Tourelle, Camouflage, Combo Plasma… Les coûts, portées et dégâts du jeu 2D restent (ils sont équilibrés), ainsi que l'ADN, les évolutions et la progression.

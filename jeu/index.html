@@ -12371,6 +12371,7 @@ var Roguelite = (() => {
     let lastTapAt = 0;
     canvas.addEventListener("pointerdown", (e)=>{
       try{ canvas.setPointerCapture(e.pointerId); }catch(_e){}
+      if(e.isPrimary){ pointers.clear(); pinch = null; }   /* Arène : premier doigt posé = on repart de zéro */
       pointers.set(e.pointerId, { x:e.clientX, y:e.clientY, startX:e.clientX, startY:e.clientY, moved:false });
       if(pointers.size===2){
         const pts=[...pointers.values()];
@@ -12407,6 +12408,9 @@ var Roguelite = (() => {
         pinch.mx = mx; pinch.my = my;
       }
     });
+    /* Arène : un doigt « perdu » (pointercancel, fréquent sur téléphone) restait compté : le doigt suivant faisait un zoom à deux doigts */
+    canvas.addEventListener("pointercancel", (e)=>{ pointers.delete(e.pointerId); if(pointers.size<2) pinch = null; });
+    canvas.addEventListener("lostpointercapture", (e)=>{ pointers.delete(e.pointerId); if(pointers.size<2) pinch = null; });
     canvas.addEventListener("pointerup", (e)=>{
       const prev = pointers.get(e.pointerId);
       pointers.delete(e.pointerId);
@@ -28686,7 +28690,7 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
       else if (SLOT_OF[slot]) { const cands = Object.keys(ix.catalog).filter(k => SLOT_OF[slot].includes(ix.catalog[k].slot) && ix.layers[k]); if (cands.length) id = cands[hash(L.folder) % cands.length]; }
       if (!id || pieces.includes(id)) continue;
       const sl = ix.catalog[id].slot; for (let k = pieces.length - 1; k >= 0; k--) if (ix.catalog[pieces[k]].slot === sl) pieces.splice(k, 1);
-      pieces.push(id); if (L.tint && /^#/.test(L.tint)) colors[id] = { c: L.tint };
+      pieces.push(id);   /* pas de reteinte : la recoloration pixel par pixel faisait ramer les téléphones */
     }
     if (!pieces.some(p => ix.catalog[p].slot === 'cheveux')) { const h = (AS.DEFAULTS[a.body] || []).find(p => ix.catalog[p] && ix.catalog[p].slot === 'cheveux'); if (h) pieces.push(h); }
     a.pieces = pieces.length ? pieces : [...(AS.DEFAULTS[a.body] || [])]; a.colors = colors;
