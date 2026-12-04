@@ -37,6 +37,14 @@ Le jeu de base : un combat tactique isométrique façon Dofus 1.29, pensé pour 
 - **But final** : PvP tactique mais rythmé et spectaculaire, tirage aléatoire du perso au départ, missions, lore cohérent avec le PvP.
 - **Lore déjà présent dans le jeu de base** : ligues Amateur, Nationale et Mondiale, présentateurs (Sia Lumen, Bram d'Ocre, Ora Vesper, Kal Étain, Vey Orbite, Lis des Trois Lunes), arènes et équipes.
 
+## Direction artistique (validée par Sou le 4 déc., détails dans REFERENCES.md)
+- **Ambiance générale** : rétro-futur fin des années 90, esprit PS1 et premières images de synthèse (Bryce 3D), tramé, saturé, mystique et monumental (comrade_hoff).
+- **Quartiers** : désert cyber rouge et ocre en périphérie (Red Planet 2100, Exxon, Dune) ; ville pastel en aplats (orange, turquoise, violet) et mégastructures blanches façon Marcel Deneuve et Moebius au centre ; noir, violet électrique et or pour les lieux sombres (marché noir, corruption).
+- **Rendu des persos** : on garde nos sprites rendus depuis la 3D, en poussant tramage, palette limitée et reflets chromés.
+- **Combat** : ressenti façon bannerfront (flash blanc, recul, particules, traits dorés à l'impact, grand arc blanc plein).
+- **Éléments** : physique sur les cases façon kikithedev (feu qui se propage, braises, fumée, eau en flaque) + huile qui s'enflamme.
+- **Marchés noirs** : choix risqués avec leur % de réussite (« fausse monnaie [5 %] »).
+
 ## Décisions à trois (4 déc., après l'issue #4)
 - **Combos d'éléments = combo d'actions** (idée de Grok, validée) : l'action 1 pose un élément, les suivantes l'allument ou le mélangent. Timing réussi → effet spécial du combo ; raté → l'élément reste seul, plus faible.
 - **Combos plus longs selon les PA** (souhait de Sou) : plus on a de PA, plus la chaîne peut être longue (2, 3, 4 actions et plus), avec des effets plus gros au bout. Garde-fous proposés par Claude pour le PvP : le timing devient plus serré à chaque maillon, un raté casse la chaîne, et une durée maximale de tour pour que l'adversaire n'attende pas.
