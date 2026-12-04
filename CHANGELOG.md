@@ -12,6 +12,14 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.33 (4 décembre 2026)
+Cinquième chantier (CHANTIERS.md).
+
+**Nouveau :**
+- **Les armes à feu peuvent rater.** Avant chaque tir, le % de chance de toucher s'affiche au-dessus du tireur. Il dépend de l'arme (pistolet 85 %, fusil 82 %, fusil d'assaut 66 % par balle) et baisse avec la distance (−4 % par case au-delà du contact, entre 10 % et 95 %). Une balle ratée passe à côté de la cible, finit en étincelle au sol derrière elle, et « Raté » s'affiche. Pour l'instant, la précision du perso et l'esquive de la cible ne comptent pas encore : ça viendra avec le portage du combat.
+
+**À tester en priorité :** Freya avec un Pistolet, un Fusil ou un Fusil d'assaut, de près et de loin. Est-ce que le raté se voit bien ?
+
 ## v0.32 (4 décembre 2026)
 Troisième chantier (CHANTIERS.md).
 

@@ -7,8 +7,8 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 | 1 | Bouclier mal placé dans la main | petit | fait (v0.30) |
 | 2 | Katana qui ressemble à un bâton | petit | fait (v0.31) |
 | 3 | Taille lourde et Chapa : Freya finit trop près du sol | petit | fait (v0.32) |
-| 4 | Clip « Enchaînement épée » | petit | à faire |
-| 5 | Tir raté visible : % de toucher affiché, traçante et étincelle à côté | petit | à faire |
+| 4 | Clip « Enchaînement épée » | petit | à préciser par Sou : je ne vois pas de défaut net (il est juste rapide, 16 images pour 3 coups) |
+| 5 | Tir raté visible : % de toucher affiché, traçante et étincelle à côté | petit | fait (v0.33) |
 | 6 | Esquive et contre-attaque visibles sur le banc de test | moyen | à faire |
 | 7 | Panoplies : passer les 37 en revue (pièces qui se chevauchent, couleurs) | moyen | à faire |
 | 8 | Combos d'éléments : 3 premiers combos (feu + électricité, eau + électricité, feu + air) avec chaîne d'actions | moyen | à faire |

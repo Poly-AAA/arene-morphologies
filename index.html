@@ -924,9 +924,24 @@ function reloadFx(anim) {
   FX.push({ k: 'p', x: hx, y: hy + 4, vx: rnd(-20, 20), vy: 10, t: 0, life: .9, c: '#2a2a30', sz: 4 });   // chargeur qui tombe
   for (let i = 0; i < (anim === 'pistolet_recharge' ? 2 : 4); i++) FX.push({ k: 'p', x: hx, y: hy, vx: rnd(-40, 40), vy: rnd(-60, -20), t: 0, life: .7, c: '#e0b44a', sz: 2 });
 }
+// Armes à feu : chaque balle peut rater. Chance = précision de l'arme moins la distance (bornée 10–95 %),
+// affichée avant le tir ; une balle ratée passe à côté et finit en étincelle au sol derrière la cible.
+const GUN_PREC = { pistolet_tir: 85, fusil_tir: 82, assaut_tir: 66 };
+function gunChance(anim) { const d = Math.abs(P.i - E.i) + Math.abs(P.j - E.j); return Math.max(10, Math.min(95, (GUN_PREC[anim] || 75) - 4 * Math.max(0, d - 1))); }
 function fireGun(anim) {
-  const n = anim === 'assaut_tir' ? 3 : 1;
+  const n = anim === 'assaut_tir' ? 3 : 1, ch = gunChance(anim);
+  if (!E.dead) number(P, ch + ' %', '#9ad8ff');
   for (let k = 0; k < n; k++) setTimeout(() => {
+    if (E.dead) return;
+    if (Math.random() * 100 >= ch) {                     // raté : traçante à côté, étincelle au sol, « Raté »
+      const [hx, hy] = handPos(P), [tx, ty] = chest(E), an = Math.atan2(ty - hy, tx - hx) + (Math.random() < .5 ? -1 : 1) * rnd(.12, .25);
+      const reach = anim === 'pistolet_tir' ? 14 : 30, mx = hx + Math.cos(an) * reach, my = hy + Math.sin(an) * reach * .7, L = Math.hypot(tx - hx, ty - hy) + 50;
+      const ex = hx + Math.cos(an) * L, ey = E.y + rnd(4, 14), flip = Math.cos(an) < 0;
+      pfx(anim === 'assaut_tir' ? 'muzzleSmg' : 'muzzlePistol', mx, P.y, { flip, height: Math.max(4, (P.y - my) / PS), life: anim === 'assaut_tir' ? .35 : .9 });
+      FX.push({ k: 'shot', kind: 'bullet', x0: mx, y0: my, x1: ex, y1: ey, t: 0, life: .09, pal: ['#ffffff', '#ffe26b', '#ff8a2a'], arc: 0,
+        done: () => { pfx('hitSpark', ex, ey, { angle: 0, flip }); if (k === 0 || n === 1) number(E, 'Raté', '#c8c8c8'); } });
+      shake = Math.max(shake, 1); return;
+    }
     if (E.dead) return;
     const [hx, hy] = handPos(P), [tx, ty] = chest(E), an = Math.atan2(ty - hy, tx - hx);
     const reach = anim === 'pistolet_tir' ? 14 : 30, mx = hx + Math.cos(an) * reach, my = hy + Math.sin(an) * reach * .7;
