@@ -12,6 +12,13 @@ Le jeu de base (version 2D, Combat Fantasy v3.7.8) est maintenant en ligne : htt
 
 **Deuxième partie de la mission : la vision complète. Le plus important, c'est le PvP sur le long terme** : chaque idée (progression sans plafond, esquive, précision, démembrement, mort définitive, corruption) doit être pensée pour que le PvP reste équilibré et intéressant après des mois de jeu. Dis comment tu équilibrerais un joueur ancien face à un nouveau. Lis VISION.md (section « Univers et progression »), puis propose dans la même issue ta vision d'un jeu très complet et beau visuellement : progression, combos d'éléments, cyber, corruption, ville, PNJ, mort définitive. Repère aussi des assets gratuits (avec leur licence) : personnages d'horreur style PSX sur itch.io pour les invocations de corruption, véhicules volants, drones, décors cyber, robots ou prothèses découpables membre par membre (pour remplacer un membre perdu).
 
+## v0.46 (4 décembre 2026)
+**/jeu/ :**
+- **Écran de chargement** « ARÈNE · Chargement des combattants… » au lancement et au début de chaque nouveau combat, jusqu'à ce que nos persos soient prêts (12 secondes au maximum).
+- Jambes : seulement des pantalons (avant, un sous-vêtement pouvait être choisi).
+
+**Constaté pendant le test de Grok (pas des bugs de notre branchement) :** le tour passe tout seul après quelques secondes (minuteur du jeu 2D d'origine) ; « Hors de portée (2 > 1 PO) » quand il reste une case entre les deux persos est correct. À noter : l'arme tenue est trop petite pour se voir à la taille du jeu.
+
 ## v0.45 (4 décembre 2026)
 **/jeu/ :**
 - **Nos animations et nos règles sur les sorts du jeu.** Chaque sort joue notre animation la plus proche, d'après son nom : Roulade → roulade, Glissade → footwork, Coup de pied → Pied D, Pied G, armada ou chapa, Uppercut, Brise-Os, Double Impact, Peau de pierre → parade, charges, téléport, bond, invocations, lance, grenade, sorts de feu, de zone, de soin et de foudre.

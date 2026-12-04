@@ -28699,9 +28699,21 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
     if (/^Attack/.test(anim)) return w ? W_MOVE[w] : pick(['jab', 'crochet']);
     return null;
   }
+  // écran de chargement : masque le début d'un combat tant que nos persos ne sont pas prêts
+  const cover = document.createElement('div'); cover.id = 'arenaLoading';
+  cover.innerHTML = '<div><b>ARÈNE</b><span>Chargement des combattants…</span><i></i></div>';
+  const st = document.createElement('style');
+  st.textContent = '#arenaLoading{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0e0b16;color:#fff;font:700 14px "Pixelify Sans",monospace;transition:opacity .35s}#arenaLoading div{display:flex;flex-direction:column;align-items:center;gap:10px}#arenaLoading b{font-size:34px;color:#ffcf3a;letter-spacing:4px}#arenaLoading i{width:120px;height:6px;background:#2a2440;position:relative;overflow:hidden;border-radius:3px}#arenaLoading i:after{content:"";position:absolute;left:-40%;top:0;bottom:0;width:40%;background:#ffcf3a;animation:al 1s linear infinite}@keyframes al{to{left:100%}}#arenaLoading.off{opacity:0;pointer-events:none}';
+  document.head.appendChild(st); (document.body ? document.body.appendChild(cover) : addEventListener('DOMContentLoaded', () => document.body.appendChild(cover)));
+  let pending = 0, lastPend = performance.now(), hideT = 0; const t0 = performance.now();
+  function coverTick(anyPending) {
+    if (anyPending) { lastPend = performance.now(); cover.classList.remove('off'); clearTimeout(hideT); hideT = 0; return; }
+    if (!hideT && !cover.classList.contains('off')) hideT = setTimeout(() => cover.classList.add('off'), 400);
+  }
+  setInterval(() => { const now = performance.now(); if (now - lastPend > 250) coverTick(false); if (now - t0 > 12000 && !hideT) cover.classList.add('off'); }, 200);
   window.ArenaHook = function (ctx, ent, isEnemy, anim, elapsed, x, y, alpha, dying, scale, layers) {
     const a = actorFor(ent, isEnemy); (window.__arena ||= {})[isEnemy ? 'e' : 'p'] = { ent, a, layers };
-    if (!a.ready) return false;
+    if (!a.ready) { coverTick(true); return false; }
     if (!dying) applyLayers(a, layers);
     let our = MAP[anim]; if (our === undefined) our = /^Attack/.test(anim) ? 'jab' : /^Special/.test(anim) ? 'magie' : null;
     if (/^(Attack|Kick|Special|Taunt|Slide)/.test(anim)) { if (ent._mt0 !== ent.t0) { ent._mt0 = ent.t0; ent._mv = ourMove(a, ent._sp, anim, ent); } if (ent._mv) our = ent._mv; }
