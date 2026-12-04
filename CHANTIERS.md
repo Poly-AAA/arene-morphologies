@@ -13,6 +13,8 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 | 7 | Panoplies : passer les 37 en revue (pièces qui se chevauchent, couleurs) | moyen | fait (v0.35) ; détails des problèmes vus par Sou à préciser |
 | 8 | Combos d'éléments : 3 premiers combos (feu + électricité, eau + électricité, feu + air) avec chaîne d'actions | moyen | fait (v0.36) |
 | 9 | Armes et armes à feu sur les 6 autres corps (environ 1 h de rendu par corps) | gros | à faire |
+| 9b | **Ressenti des coups** (réf. bannerfront) : flash blanc de la cible, recul du tireur, douilles, braises et brûlure (dégâts par à-coups), traits dorés à l'impact, grand arc blanc plein sur les armes | moyen | à faire |
+| 9c | **Éléments sur les cases** (réf. kikithedev + idée de Sou) : huile, eau, feu qui se propage, fumée, électricité, avec leurs réactions | gros | à faire |
 | 10 | Invocation : remplacer le démon fixe par une créature animée (The Wrapped, CC0) | gros | bloqué : il faut le fichier (dépôt privé d'assets ou pièce jointe de Sou) |
 | 11 | Tenues streetwear (pack Tajsensei) | gros | bloqué : même raison |
 | 12 | Démembrement : test sur Freya (peau découpée en segments, prothèse cyber) | gros | à faire |
