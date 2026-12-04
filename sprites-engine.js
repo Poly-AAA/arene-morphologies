@@ -111,8 +111,10 @@ function layerImg(b, l) {
 async function preload(a) {
   const ix = await loadBody(a.body);
   const ims = [...Object.keys(ix.layers).filter(isSkin), ...a.pieces].filter(l => ix.layers[l]).map(l => layerImg(a.body, l));
-  for (const s of ix.patchFiles || []) if (s.startsWith('pk')) ims.push(sheetImg(a.body, s));   // les autres planches (armes, tirs) se chargent à la demande
-  await Promise.all([...new Set(ims)].map(im => im.complete ? 0 : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); })));
+  const all = window.ARENA_PRELOAD_ALL;                // jeu : toutes les planches chargées ET décodées pendant l'écran de chargement
+  for (const s of ix.patchFiles || []) if (all || s.startsWith('pk')) ims.push(sheetImg(a.body, s));
+  if (all) for (const g of new Set(Object.values(ix.src || {}))) ims.push(sheetImg(a.body, g));
+  await Promise.all([...new Set(ims)].map(im => (im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); })).then(() => all && im.naturalWidth && im.decode ? im.decode().catch(() => {}) : 0)));
 }
 
 // ---------- plateau iso
@@ -195,7 +197,7 @@ function recolored(im, r, cols, ref) {               // -> canevas recolorié du
 }
 // Les images assemblées sont gardées en cache : sur téléphone, redessiner chaque image depuis les grandes planches
 // à chaque affichage forçait le navigateur à les redécoder sans arrêt (animations au ralenti).
-const FCACHE = new Map(), FCACHE_MAX = 220;
+const FCACHE = new Map(), FCACHE_MAX = window.ARENA_FCACHE_MAX || 220;
 let OUTLINE = null;
 // Mouvements au sol (capoeira, breakdance) : les clips d'origine font monter ou descendre le corps entier,
 // le perso semblait marcher dans les airs ou s'enfoncer. Image par image, on pose le point le plus bas au sol.

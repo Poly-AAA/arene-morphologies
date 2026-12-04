@@ -7882,7 +7882,7 @@ var Roguelite = (() => {
     const k = ACAM.fx == null ? 1 : 0.08;
     ACAM.fx = ACAM.fx == null ? tfx : ACAM.fx + (tfx - ACAM.fx) * k; ACAM.fy = ACAM.fy == null ? tfy : ACAM.fy + (tfy - ACAM.fy) * k;
     ACAM.sc = ACAM.sc == null ? tsc : ACAM.sc + (tsc - ACAM.sc) * k;
-    return { fx: ACAM.fx, fy: ACAM.fy, sc: ACAM.sc };
+    return { fx: Math.round(ACAM.fx * 50) / 50, fy: Math.round(ACAM.fy * 50) / 50, sc: Math.round(ACAM.sc * 100) / 100 };
   }
   function frameScale(w, h){
     return null;
@@ -7921,10 +7921,12 @@ var Roguelite = (() => {
     cam.userSc = null;
     cam._w = 0;
   }
+  let hostW = 0, hostH = 0;
   function fit(){
     const host = canvas.parentElement;
-    const w = Math.max(80, host.clientWidth|0);
-    const h = Math.max(80, host.clientHeight|0);
+    if(!hostW){ const ro = new ResizeObserver(()=>{ hostW = host.clientWidth|0; hostH = host.clientHeight|0; }); ro.observe(host); hostW = host.clientWidth|0; hostH = host.clientHeight|0; }
+    const w = Math.max(80, hostW);
+    const h = Math.max(80, hostH);
     if(cam._w!==w || cam._h!==h){
       cam._w=w; cam._h=h;
       if(canvas.width!==w || canvas.height!==h){ canvas.width=w; canvas.height=h; }
@@ -11493,7 +11495,7 @@ var Roguelite = (() => {
     const W=canvas.width, H=canvas.height;
     ctx.setTransform(1,0,0,1,0,0);
     ctx.clearRect(0,0,W,H);
-    { const TH = arenaTheme(); const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, TH.sky0); gr.addColorStop(1, TH.sky1); ctx.fillStyle = gr; ctx.fillRect(0,0,W,H); }
+    ctx.fillStyle = arenaTheme().sky0; ctx.fillRect(0,0,W,H);
 
     ctx.save();
     ctx.imageSmoothingEnabled = false;
@@ -28651,7 +28653,7 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
 </script>
 <!-- v3.7.8 -->
 <style>#merakiVfxPill { display: none !important; } canvas#arena { touch-action: none !important; }</style>
-<script>window.ARENA_SPRITES_BASE = '../';</script>
+<script>window.ARENA_SPRITES_BASE = '../'; window.ARENA_FCACHE_MAX = 500;</script>
 <script src="../sprites-engine.js"></script>
 <script>
 /* Graphismes de l'Arène des Morphologies branchés sur le jeu 2D : toute la logique (grille, boutons, visée, stats,

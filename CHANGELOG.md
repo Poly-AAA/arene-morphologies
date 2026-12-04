@@ -1,5 +1,13 @@
 # Versions
 
+## v0.53 (4 décembre 2026)
+**/jeu/ : allègement** (le jeu 2D d'origine tourne bien sur le Poco, c'est donc notre affichage qui coûte).
+- La taille de l'écran n'est plus relue à chaque image (ça forçait le navigateur à tout remesurer).
+- La caméra automatique ne recalcule que quand elle bouge vraiment.
+- Fond uni au lieu du dégradé redessiné à chaque image.
+- Mesure en simulant un téléphone 6 fois plus lent qu'un PC, pendant le tour de l'adversaire : jeu d'origine 49 images/s, notre version 40 à 42 (avant : 34 à 35). Il reste des à-coups au premier passage de chaque animation.
+
+
 ## v0.52 (4 décembre 2026)
 **/jeu/ : caméra qui suit les combattants** (demande de Sou, d'après sa capture zoomée).
 - La caméra se place automatiquement au milieu des combattants et zoome le plus près possible en les gardant tous à l'écran. Elle suit en douceur quand ils bougent : plus le combat est serré, plus on est près.
