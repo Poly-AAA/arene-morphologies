@@ -11044,7 +11044,7 @@ var Roguelite = (() => {
     }
     const mainRow = sheetRowForDir(ent.dir|0, drawAnim);
     const mainCol = sheetCol(drawAnim);
-    drawn = window.ArenaHook ? (window.ArenaHook(ctx, ent, isEnemy, anim, elapsed, s.x + (reactDraw ? reactDraw.x : 0), groundY - lift + (reactDraw ? reactDraw.y : 0), baseAlpha, dying, scale) || 0) : 0;   /* persos : uniquement nos sprites 3D */
+    drawn = window.ArenaHook ? (window.ArenaHook(ctx, ent, isEnemy, anim, elapsed, s.x + (reactDraw ? reactDraw.x : 0), groundY - lift + (reactDraw ? reactDraw.y : 0), baseAlpha, dying, scale, layers) || 0) : 0;   /* persos : uniquement nos sprites 3D */
     if(ent.comboHands && typeof CastFeel!=="undefined"){
       const rgb = CastFeel.elementColor(ent.comboHands);
       ctx.save();
@@ -28639,8 +28639,38 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
     }
     return a;
   }
-  window.ArenaHook = function (ctx, ent, isEnemy, anim, elapsed, x, y, alpha, dying, scale) {
+  // équipement du jeu 2D -> nos pièces : chaque emplacement (torse, jambes, pieds, tête, cheveux, arme, bouclier)
+  // reçoit une pièce de notre corps choisie de façon stable d'après le nom de la pièce 2D, avec sa teinte.
+  const SLOT_OF = { chest: ['torse', 'torse2', 'robe'], legs: ['jambes', 'dessous'], shoes: ['pieds'], head: ['tete'], hair: ['cheveux'], gloves: ['mains'], belt: [], backpack: ['dos'] };
+  function weaponFor(folder) {
+    const f = folder.toLowerCase();
+    if (/shield|bouclier/.test(f)) return 'arme_bouclier';
+    if (/axe|hache/.test(f)) return 'arme_hache'; if (/dagger|knife|dague/.test(f)) return 'arme_dague';
+    if (/hammer|mace|marteau/.test(f)) return 'arme_marteau'; if (/spear|halberd|polearm|lance/.test(f)) return 'arme_hallebarde';
+    if (/great|twohand|claymore/.test(f)) return 'arme_espadon'; if (/rifle|gun|bow|fusil/.test(f)) return 'arme_fusil';
+    return ['arme_epee', 'arme_epee', 'arme_dague', 'arme_hache', 'arme_espadon', 'arme_marteau'][hash(folder) % 6];
+  }
+  function applyLayers(a, layers) {
+    const ix = AS.IDX[a.body]; if (!ix || !layers) return;
+    const sig = layers.map(L => L && (L.slot || '') + ':' + L.folder + ':' + (L.tint || '')).join('|'); if (sig === a.sig) return; a.sig = sig;
+    const has = id => ix.layers[id] && ix.catalog[id];
+    const pieces = [], colors = {};
+    for (const L of layers) { if (!L || !L.folder || /^(Shadow|NakedBody|Effect|Slash)/i.test(L.folder)) continue;
+      const slot = L.slot || (/^Melee|Weapon|Sword/i.test(L.folder) ? 'weapon' : /Shield/i.test(L.folder) ? 'offhand' : /^Chest/i.test(L.folder) ? 'chest' : /^Legs/i.test(L.folder) ? 'legs' : /^Feet|Shoe|Boot/i.test(L.folder) ? 'shoes' : /^Head/i.test(L.folder) ? 'head' : /Hair/i.test(L.folder) ? 'hair' : /^Hands|Glove/i.test(L.folder) ? 'gloves' : '');
+      let id = null;
+      if (slot === 'weapon' || slot === 'offhand') { id = slot === 'offhand' ? 'arme_bouclier' : weaponFor(L.folder); if (!has(id)) id = has('arme_epee') ? 'arme_epee' : null; }
+      else if (SLOT_OF[slot]) { const cands = Object.keys(ix.catalog).filter(k => SLOT_OF[slot].includes(ix.catalog[k].slot) && ix.layers[k]); if (cands.length) id = cands[hash(L.folder) % cands.length]; }
+      if (!id || pieces.includes(id)) continue;
+      const sl = ix.catalog[id].slot; for (let k = pieces.length - 1; k >= 0; k--) if (ix.catalog[pieces[k]].slot === sl) pieces.splice(k, 1);
+      pieces.push(id); if (L.tint && /^#/.test(L.tint)) colors[id] = { c: L.tint };
+    }
+    if (!pieces.some(p => ix.catalog[p].slot === 'cheveux')) { const h = (AS.DEFAULTS[a.body] || []).find(p => ix.catalog[p] && ix.catalog[p].slot === 'cheveux'); if (h) pieces.push(h); }
+    a.pieces = pieces.length ? pieces : [...(AS.DEFAULTS[a.body] || [])]; a.colors = colors;
+    AS.preload(a).then(() => AS.warm(a));
+  }
+  window.ArenaHook = function (ctx, ent, isEnemy, anim, elapsed, x, y, alpha, dying, scale, layers) {
     const a = actorFor(ent, isEnemy); if (!a.ready) return false;
+    if (!dying) applyLayers(a, layers);
     let our = MAP[anim]; if (our === undefined) our = /^Attack/.test(anim) ? 'jab' : /^Special/.test(anim) ? 'magie' : null;
     if (our === 'marche' && a.gait === 'f') our = 'marche_f';
     if (our === 'course' && a.gait === 'f') our = 'course_f';
