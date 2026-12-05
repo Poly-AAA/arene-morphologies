@@ -1,5 +1,17 @@
 # Versions
 
+## v0.59 (5 décembre 2026) — retours de Sou et de Grok (issue #7)
+- **Sorts d'arme donnés par l'arme équipée** : 1 sort par main, 2 pour une arme à deux mains (pistolet : tir ; fusil : tir + tir visé ; fusil d'assaut : rafale + coup par coup ; épée : coup d'épée ; espadon : taille + combo lourd ; katana : sabre + enchaînement ; hache : lancer ; marteau : coup de marteau + charge ; dague/couteau : coup de dague ; hallebarde : coup + lancer de lance ; bouclier en main gauche : coup de bouclier). Ils ne se choisissent plus à la main ; l'ennemi suit la même règle.
+- **Le héros ne disparaît plus au tir** : les planches des armes à feu étaient incomplètes (corps manquant), refaites. L'image rémanente turquoise et le flash blanc sont allégés : on voit toujours le perso.
+- **Projectiles visibles** : balles, boule de feu, sort direct, lance, hache, grenade, huile partent quand la main est tendue et volent jusqu'à la cible ; le coup tombe à l'arrivée. **Raté ou esquivé, le projectile passe à côté et retombe.**
+- **Niveau des sorts** (monte avec l'usage, sans limite) : projectile plus gros et plus rapide à chaque niveau ; effets d'impact plus grands.
+- **Esquive** : petit saut de côté au lieu de rien.
+- **Bandeau « ★ ÉVEILLÉ »** centré en haut, il ne cache plus le perso ni ne sort de l'écran.
+- **CàC** : le jab reste un jab (plus de coup d'arme caché à −69).
+- **Équipement : aperçu de la vraie pièce 3D** dans le camp au lieu d'une icône. Chaque panoplie du jeu a sa tenue attitrée (Vagabond Kintsugi → rebelle, Bastion → bloc, Astre/Onyx → cyber, Aube/Lagon → streetwear, Sylve/Bandelettes → médiéval, Vannier/Sauge → free, Encre → monstre…).
+- **Tirage du perso au premier lancement**, avec un petit questionnaire (perso, élément, style, plutôt solide/rapide/malin) : ADN aléatoire (gène, éléments, caractéristiques, PA/PM) orienté par les réponses, relançable. Aussi dans 🧪 Mode test → « 🎲 Nouveau perso ».
+
+
 ## v0.58 (5 décembre 2026) — éléments au sol et combos d'éléments
 - **Éléments au sol** dans le vrai combat : huile (nouveau sort « Huile au sol »), eau (sorts d'eau), feu (boule de feu, grenade, zone de feu), électricité. Ils durent quelques tours puis s'évaporent ; le feu brûle qui se tient dessus au début de chaque tour ; l'eau éteint le feu.
 - **Combos** : feu sur huile → **EMBRASEMENT** (toute la nappe reliée prend feu) ; électricité sur eau → **ARC CONDUCTEUR** (toute l'eau reliée électrifiée) ; feu puis électricité sur la même cible → **PLASMA** ; éclair d'air sur du feu → **TEMPÊTE DE FEU** (le feu s'étend).

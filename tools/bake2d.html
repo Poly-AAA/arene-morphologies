@@ -8,6 +8,7 @@ window.ready = (async () => {
   src = src.replace("for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) og.drawImage(comp, ox, oy);", "");
   src = src.replace("cg.clearRect(0, 0, comp.width, comp.height);", "if (a.only) { const keep = new Set(a.only); for (let i = order.length - 1; i >= 0; i--) if (!keep.has(order[i])) order.splice(i, 1); }\n  cg.clearRect(0, 0, comp.width, comp.height);");
   src = src.replace("const order = [", "let order = [");
+  src = src.replace("return { canvas: out, ax, ay };", "return complete ? { canvas: out, ax, ay } : null;");   // on attend que toutes les images soient chargées
   src = src.replace("a.pieces.join(','),", "a.pieces.join(',') + '#' + (a.only || []).join(','),");  // contour refait après réduction
   (0, eval)(src);
 })();
@@ -55,7 +56,7 @@ window.bakeLayers = async (body, layers, anim, loop) => {
     for (let r = 0; r < 8; r++) { a.dir = (12 - ROWDIR[r]) % 8;
       for (let c = 0; c < COLS; c++) {
         const f = loop ? Math.floor(c * n / COLS) : Math.round(c * (n - 1) / (COLS - 1));
-        let out = null; for (let k = 0; k < 40 && !(out = AS.composite(a, f)); k++) await new Promise(z => setTimeout(z, 30));
+        let out = null; for (let k = 0; k < 200 && !(out = AS.composite(a, f)); k++) await new Promise(z => setTimeout(z, 30));
         if (!out) continue;
         g.save(); g.beginPath(); g.rect(c * FW, r * FH, FW, FH); g.clip();
         g.drawImage(out.canvas, Math.round(c * FW + FW / 2 - out.ax * S), Math.round(r * FH + FOOT_Y - out.ay * S), Math.round(out.canvas.width * S), Math.round(out.canvas.height * S));

@@ -5206,7 +5206,8 @@ var Roguelite = (() => {
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
-    if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells();   /* Arène : les sorts choisis dans « Mes sorts » */
+    if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells(player, player.layers);   /* Arène : sorts des armes équipées + sorts choisis */
+    if (window.arenaFoeSpells) foes.forEach(function (f) { f.spells = window.arenaFoeSpells(f, f.layers, f.spells); });
     b.rlApply({
       mode: enc.mode,
       size: enc.size,
@@ -5338,7 +5339,7 @@ var Roguelite = (() => {
   }
   function gearIcon(it) {
     /* v0.55 : plus d'icône tirée des planches 2D (supprimées) ; icône provisoire par emplacement, en attendant celles de Grok */
-    if (it) return gly(SLOT_G[it.slot] || "gem", 18);
+    if (it) { var f0 = gearFolder(it); return f0 ? "<canvas class='gear-ico' width='40' height='40' style='width:36px;height:36px;image-rendering:pixelated' data-arfolder='" + esc(f0) + "'></canvas>" : gly(SLOT_G[it.slot] || "gem", 18); }   /* Arène : aperçu de notre pièce 3D */
     var folder = gearFolder(it);
     if (!folder) return "";
     var tint = (R.lookOf(it) || {}).tint || "";
@@ -5771,7 +5772,7 @@ var Roguelite = (() => {
 })(window);
 
 </script>
-<script src="arena-spells.js?v=59"></script>
+<script src="arena-spells.js?v=60"></script>
 </head>
 <body class="skin-d">
 <div class="crt" aria-hidden="true"></div>
@@ -6037,7 +6038,7 @@ var Roguelite = (() => {
     if(!base && !custom) return null;
     const merged = !custom ? Object.assign({}, base) : (!base ? Object.assign({}, custom) : Object.assign({}, base, custom));
     const unit = caster || (G && G.turn==="enemy" ? G.enemy : (G && G.player));
-    if(id === "punch"){
+    if(id === "punch" && !window.ARENA_SPELLS){   /* Arène : le jab reste un jab ; les armes donnent leurs propres sorts */
       const w = activeWeaponSpec(unit);
       if(w){
         merged.name = "CàC (" + w.name + ")";
@@ -8482,7 +8483,7 @@ var Roguelite = (() => {
     if(newTier > prevTier && G.player){
       try{ if(FIRE_BUFF_USES.some(u => u.event === "evolve" && newTier >= (u.minTier || 2))) spawnFireBuff(G.player, newTier); }catch(_e){}
       const badge = newTier >= 3 ? "★★ TRANSCENDANCE !" : "★ ÉVEILLÉ !";
-      rlFloat(G.player, (sp.shortName||sp.name||"Sort")+" "+badge, merakiPal(inferSpellElement(sp, G.player)).edge, "damage", 1);
+      if(window.arenaToast) window.arenaToast((sp.shortName||sp.name||"Sort")+" "+badge, merakiPal(inferSpellElement(sp, G.player)).edge); else rlFloat(G.player, (sp.shortName||sp.name||"Sort")+" "+badge, merakiPal(inferSpellElement(sp, G.player)).edge, "damage", 1);   /* Arène : bandeau centré, ne cache plus le perso */
     }
     return newTier;
   }
@@ -9754,7 +9755,7 @@ var Roguelite = (() => {
         const ch = Math.max(10, Math.min(95, (sp.prec|0) - 4 * Math.max(0, dist(G.player, G.enemy) - 1)));
         if(Math.random() * 100 >= ch){ rlFloat(G.enemy, "Raté (" + ch + " %)", "#CBD5E1", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, 0, hitIndex); }catch(_e){} return; }
       }
-      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); try{ playAnim(G.enemy, "Rolling"); }catch(_e){} return; }
+      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
       let dmg = dmgEach;
       let absorbed = 0;
       if(G.enemy.shield>0){ absorbed=Math.min(G.enemy.shield,dmg); G.enemy.shield-=absorbed; dmg-=absorbed; }
@@ -11007,6 +11008,7 @@ var Roguelite = (() => {
     const GROUND = 0;
     const groundY = s.y + GROUND;
     let dx=s.x-dw/2, dy=groundY - FOOT_Y*scale*squashY - lift;
+    if(window.arenaDrawOffset){ const o = window.arenaDrawOffset(ent); if(o){ dx += o.x; dy += o.y; } }   /* Arène : saut de côté à l'esquive */
     ent._hb = [s.x - 20*scale, groundY - 58*scale - lift, s.x + 20*scale, groundY + 6*scale];
     let reactDraw = null;
     if(ent.react && typeof Reactions!=="undefined"){
@@ -11185,6 +11187,7 @@ var Roguelite = (() => {
         _silCtx.fillRect(0, 0, FW, FH);
         ctx.save();
         ctx.imageSmoothingEnabled = false;
+        ctx.globalAlpha = 0.3 * baseAlpha;   /* Arène : image rémanente légère, le perso reste visible */
         ctx.drawImage(_silCv, 0, 0, FW, FH, Math.round(dx - 8), Math.round(dy + 2), dw, dh);
         ctx.restore();
       }
@@ -11211,7 +11214,7 @@ var Roguelite = (() => {
       _silCtx.fillRect(0, 0, FW, FH);
       ctx.save();
       ctx.imageSmoothingEnabled = false;
-      ctx.globalAlpha = baseAlpha;
+      ctx.globalAlpha = 0.55 * baseAlpha;   /* Arène : flash moins plein, on voit encore le perso */
       ctx.drawImage(_silCv, 0, 0, FW, FH, Math.round(dx), Math.round(dy), dw, dh);
       ctx.restore();
     }
@@ -17959,7 +17962,7 @@ function generateRogueliteEncounter({
             const markEl = ob.querySelector("b");
             const cost = costEl ? costEl.textContent : "";
             let mark = markEl ? markEl.textContent : "✦";
-            if (idx === 0 && !isLock) {
+            if (idx === 0 && !isLock && !window.ARENA_SPELLS) {   /* Arène : chaque bouton garde le nom de son sort */
               if (wSpec) {
                 label = "CàC";
                 mark = wSpec.cat === "Arc" ? "🏹" : (wSpec.cat === "Bâton" || wSpec.cat === "Magie" ? "🪄" : "⚔️");
@@ -28693,7 +28696,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=59"></script><script src="arena-fx.js?v=59"></script><script src="arena-ground.js?v=59"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=60"></script><script src="arena-fx.js?v=60"></script><script src="arena-ground.js?v=59"></script>
 
 </body>
 </html>

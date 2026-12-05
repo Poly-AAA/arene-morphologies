@@ -30,8 +30,28 @@
     return null;
   }
   const LOOK_KEY = 'arena_tenue_v1';
+  const MY_BODY = (() => { try { return localStorage.getItem('arena_body_v1') || 'freya'; } catch (e) { return 'freya'; } })();   // perso choisi au tirage
   let lookCache;   // lu une fois, puis mis à jour quand on valide le mode test (pas de lecture du stockage à chaque image)
   const readLook = () => { if (lookCache === undefined) { try { lookCache = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); } catch (e) { lookCache = null; } } return lookCache; };
+  // Une pièce du jeu 2D (son dossier de calques) → notre pièce 3D. Chaque panoplie du jeu = une de nos tenues.
+  const SET_OF = { kintsugi: 'reb', feminine: 'freya', bandelettes: 'med', vannier: 'free', bastion: 'bloc', sylve: 'med', astre: 'cyber', aube: 'sw', sauge: 'free', onyx: 'cyber', lagon: 'sw', fuchsia: 'sw', encre: 'mon', meraki: 'cyber' };
+  const WEAPON_OF = { melee26: 'arme_hallebarde', melee27: 'arme_hallebarde', melee28: 'arme_marteau', melee29: 'arme_dague', melee30: 'arme_epee', meleekintsugi: 'arme_epee' };
+  function pieceFor(m, body, f, ent) {
+    const s = slotOf(f); if (!s) return null; const h = hash(f), low = String(f).toLowerCase();
+    if (s === 'melee') { if (WEAPON_OF[low] && m.layers.includes(WEAPON_OF[low])) return ['arme', WEAPON_OF[low]]; const w = ['arme_epee', 'arme_espadon', 'arme_hache', 'arme_marteau', 'arme_dague', 'arme_couteau', 'arme_hallebarde'].filter(x => m.layers.includes(x)); return w.length ? ['arme', w[h % w.length]] : null; }
+    if (s === 'distance') { const w = ['arme_pistolet', 'arme_fusil', 'arme_assaut'].filter(x => m.layers.includes(x)); return w.length ? ['arme', w[h % w.length]] : null; }
+    if (s === 'bouclier') return m.layers.includes('arme_bouclier') ? ['arme_g', 'arme_bouclier'] : null;
+    const hairs = m.layers.filter(l => m.slots[l] === 'cheveux');
+    if (s === 'cheveux') return hairs.length ? ['cheveux', hairs[h % hairs.length]] : null;
+    const c = m.layers.filter(x => m.slots[x] === s && !/^arme/.test(x) && (body === 'freya' || !/^(freya_|md_)/.test(x)));
+    if (!c.length) return null;
+    const fam = low.replace(/^(head|hat|mask|chest|torso|armor|legs|pants|shoes|feet|boots|gloves|hands|back|bag|cape)/, '').replace(/\d+/g, '');
+    const sets = [...new Set(c.map(x => x.split('_')[0]))];
+    const want = SET_OF[fam] && sets.includes(SET_OF[fam]) ? SET_OF[fam] : sets[hash(fam || f) % sets.length];
+    const inSet = c.filter(x => x.split('_')[0] === want);
+    return [s, inSet.length ? inSet[h % inSet.length] : c[h % c.length]];
+  }
+  window.arenaPieceFor = function (folder, body) { const m = META && META[body || 'freya']; return m ? pieceFor(m, body || 'freya', folder) : null; };
   function lookFor(ent, isEnemy, raw) {
     const ov = !isEnemy ? readLook() : null;   // mode test : perso et tenue choisis à la main
     if (ov && META && META[ov.body]) {
@@ -40,26 +60,13 @@
       if (pick.tete && /casque/.test(pick.tete)) delete pick.cheveux;
       return { body: ov.body, pick, sig: 'T' + ov.body + ':' + Object.keys(pick).sort().map(k => k + '=' + pick[k]).join(',') };
     }
-    const body = isEnemy ? ENEMY_BODIES[hash(ent.name) % ENEMY_BODIES.length] : 'freya';
+    const body = isEnemy ? ENEMY_BODIES[hash(ent.name) % ENEMY_BODIES.length] : MY_BODY;
     const m = META && META[body]; if (!m) return null;
     const bySlot = {}; for (const l of m.layers) { const s = m.slots[l]; if (s) (bySlot[s] = bySlot[s] || []).push(l); }
     const hairs = m.layers.filter(l => m.slots[l] === 'cheveux');
     const pick = { };
     for (const L of (raw || [])) {
-      const f = L && L.folder; if (!f) continue; const s = slotOf(f); if (!s) continue;
-      const h = hash(f);
-      if (s === 'melee') { const w = ['arme_epee', 'arme_espadon', 'arme_hache', 'arme_marteau', 'arme_dague', 'arme_couteau', 'arme_hallebarde'].filter(x => m.layers.includes(x)); if (w.length) pick.arme = w[h % w.length]; }
-      else if (s === 'distance') { const w = ['arme_pistolet', 'arme_fusil', 'arme_assaut'].filter(x => m.layers.includes(x)); if (w.length) pick.arme = w[h % w.length]; }
-      else if (s === 'bouclier') { if (m.layers.includes('arme_bouclier')) pick.arme_g = 'arme_bouclier'; }
-      else if (s === 'cheveux') { if (hairs.length) pick.cheveux = hairs[h % hairs.length]; }
-      else {   // une panoplie du jeu = une de nos tenues (même famille pour toutes ses pièces)
-        const c = (bySlot[s] || []).filter(x => !/^arme/.test(x) && (body === 'freya' || !/^(freya_|md_)/.test(x)));
-        if (!c.length) continue;
-        const fam = String(f).replace(/^(Head|Hat|Mask|Chest|Torso|Armor|Legs|Pants|Shoes|Feet|Boots|Gloves|Hands|Back|Bag|Cape)/i, '').replace(/\d+/g, '') || f;
-        const sets = [...new Set(c.map(x => x.split('_')[0]))], want = sets[hash(fam) % sets.length];
-        const inSet = c.filter(x => x.split('_')[0] === want);
-        pick[s] = inSet.length ? inSet[hash(f) % inSet.length] : c[h % c.length];
-      }
+      const f = L && L.folder; if (!f) continue; const r = pieceFor(m, body, f, ent); if (r) pick[r[0]] = r[1];
     }
     for (const d of DEFAULTS[body] || []) { const s = m.slots[d]; if (s && !pick[s] && m.layers.includes(d)) pick[s] = d; }
     if (!pick.cheveux && hairs.length) pick.cheveux = hairs[hash(ent.name) % hairs.length];
@@ -67,11 +74,13 @@
     if (pick.tete && /casque/.test(pick.tete)) delete pick.cheveux;
     return { body, pick, sig: body + ':' + Object.keys(pick).sort().map(k => k + '=' + pick[k]).join(',') };
   }
+  const WS2 = () => window.ARENA_WEAPON_SPELLS || {};
   function layersForAnim(look, anim) {
     const p = Object.assign({}, look.pick), m = META[look.body];
     if (UNARMED.test(anim)) { delete p.arme; delete p.arme_g; }
     const w = spellWeapon[anim];
-    if (w) { const ww = look.body === 'mecha' ? 'cyborg_katana' : w; delete p.arme; delete p.arme_g; if (m.layers.includes(ww)) p[m.slots[ww] || 'arme'] = ww; }
+    const fromWeapon = Object.entries(WS2()).some(([wp, ids]) => (look.pick.arme === wp || look.pick.arme_g === wp) && ids.some(id => ((window.ARENA_SPELLS || []).find(x => x.id === id) || {}).anim === anim));
+    if (w && !fromWeapon) { const ww = look.body === 'mecha' ? 'cyborg_katana' : w; delete p.arme; delete p.arme_g; if (m.layers.includes(ww)) p[m.slots[ww] || 'arme'] = ww; }
     return p;
   }
 
@@ -136,14 +145,29 @@
   // Choix des sorts emportés en combat (6 au maximum), gardé sur le téléphone
   const KEY = 'arena_sorts_v1';
   const readPick = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } };
-  window.arenaPickedSpells = function () {
-    const ids = readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_pistolet', 'ar_boule_feu'];
-    const all = window.ARENA_SPELLS || [];
-    return ids.map(id => all.find(s => s.id === id)).filter(Boolean).map(s => JSON.parse(JSON.stringify(s)));
+  // Sorts d'arme : donnés par l'arme équipée (1 par main, 2 pour une arme à deux mains) ; jamais choisis à la main
+  const WS = window.ARENA_WEAPON_SPELLS || {};
+  const WEAPON_IDS = new Set(Object.values(WS).flat());
+  const clone = id => { const s = (window.ARENA_SPELLS || []).find(x => x.id === id); return s ? JSON.parse(JSON.stringify(s)) : null; };
+  function weaponSpellIds(look) {
+    if (!look) return [];
+    const out = []; for (const sl of ['arme', 'arme_g']) for (const id of (WS[look.pick[sl]] || [])) if (!out.includes(id)) out.push(id);
+    return out;
+  }
+  window.arenaWeaponSpellsFor = (ent, isEnemy, raw) => weaponSpellIds(lookFor(ent || {}, !!isEnemy, raw));
+  window.arenaPickedSpells = function (ent, raw) {
+    const w = weaponSpellIds(lookFor(ent || {}, false, raw));
+    const ids = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id));
+    return [...w, ...ids].slice(0, 6).map(clone).filter(Boolean);
+  };
+  window.arenaFoeSpells = function (f, raw, spells) {
+    const keep = (spells || []).filter(s => { const id = s && (s.id || s); return id && !WEAPON_IDS.has(id); });
+    const w = weaponSpellIds(lookFor(f, true, raw)).map(clone).filter(Boolean);
+    return [...w, ...keep];
   };
   function openPicker() {
     const all = window.ARENA_SPELLS || [], groups = window.ARENA_GROUPS || [];
-    let sel = (readPick() || window.arenaPickedSpells().map(s => s.id)).slice(0, 6);
+    let sel = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id)).slice(0, 6);
     const ov = document.createElement('div'); ov.id = 'arenaPicker';
     ov.innerHTML = '<style>#arenaPicker{position:fixed;inset:0;z-index:9999;background:#f6f1e8;display:flex;flex-direction:column;font:600 14px system-ui;color:#1d1b19}'
       + '#arenaPicker header{flex:none;padding:14px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e3dccf}#arenaPicker header b{flex:1;font-size:17px}'
@@ -155,7 +179,7 @@
       + '#arenaPicker .tabs{flex:none;display:flex;gap:6px;padding:8px 16px}#arenaPicker .tabs button{flex:1;border:0;border-radius:10px;padding:9px;font:700 13px system-ui;background:#e9e2d6;color:#1d1b19}#arenaPicker .tabs button.on{background:#2b2a28;color:#fff}'
       + '#arenaPicker .prev{flex:none;display:flex;justify-content:center;padding:4px 0;background:#2a2433}#arenaPicker .prev canvas{image-rendering:pixelated;width:192px;height:192px}'
       + '#arenaPicker .chips{display:flex;flex-wrap:wrap;gap:6px}#arenaPicker .chips span{background:#fff;border:2px solid #e3dccf;border-radius:999px;padding:6px 10px;font-size:13px}#arenaPicker .chips span.on{border-color:#ea7020;background:#fff4ea}</style>'
-      + '<header><b>Mode test</b><button class="ok">OK</button></header><div class="tabs"><button data-t="sorts" class="on">Sorts</button><button data-t="tenue">Perso et tenue</button></div><div class="prev" hidden><canvas width="128" height="128"></canvas></div><div class="sel"></div><div class="list"></div>';
+      + '<header><b>Mode test</b><button class="tir" style="border:0;background:#2b2a28;color:#fff;font:700 13px system-ui;border-radius:12px;padding:10px 12px">🎲 Nouveau perso</button><button class="ok">OK</button></header><div class="tabs"><button data-t="sorts" class="on">Sorts</button><button data-t="tenue">Perso et tenue</button></div><div class="prev" hidden><canvas width="128" height="128"></canvas></div><div class="sel"></div><div class="list"></div>';
     document.body.appendChild(ov);
     const list = ov.querySelector('.list'), selBox = ov.querySelector('.sel');
     const icon = s => (window.arenaSpellIcon ? window.arenaSpellIcon(s.name, '✦') : '✦');
@@ -163,6 +187,12 @@
       selBox.innerHTML = sel.length ? '' : '<small style="color:#8a8070">Touche jusqu’à 6 sorts</small>';
       sel.forEach(id => { const s = all.find(x => x.id === id); if (s) { const e = document.createElement('span'); e.textContent = s.name; selBox.appendChild(e); } });
       list.innerHTML = '';
+      { const G0 = window.__careerBridge && window.__careerBridge.G; const w = G0 ? weaponSpellIds(lookFor(G0.player, false, G0.player.gearLayers)) : [];
+        const h = document.createElement('h4'); h.textContent = 'Sorts de ton arme (automatiques)'; list.appendChild(h);
+        const n = document.createElement('div'); n.className = 'row'; n.style.opacity = '.75';
+        const tx = document.createElement('div'); tx.textContent = w.length ? w.map(id => (clone(id) || {}).name).join(' · ') : 'Aucune arme équipée';
+        const sm = document.createElement('small'); sm.textContent = 'Ils viennent de l’arme portée : 1 sort par main, 2 pour une arme à deux mains. Change d’arme dans « Perso et tenue » ou dans l’équipement.';
+        tx.appendChild(sm); n.appendChild(tx); list.appendChild(n); }
       for (const [title, ids] of groups) {
         const h = document.createElement('h4'); h.textContent = title; list.appendChild(h);
         for (const id of ids) { const s = all.find(x => x.id === id); if (!s) continue;
@@ -206,6 +236,7 @@
     }
     ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; ov.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); prevBox.hidden = tab !== 'tenue'; if (tab === 'tenue') { drawTenue(); preview(); } else draw(); });
     draw();
+    ov.querySelector('.tir').onclick = () => { ov.remove(); if (window.arenaTirage) window.arenaTirage(true); };
     ov.querySelector('.ok').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); if (touched && look) { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); lookCache = look; } } catch (e) {} ov.remove(); };
   }
   window.arenaOpenPicker = openPicker;
@@ -250,4 +281,104 @@
     return true;
   }
   if (!install()) { const t = setInterval(() => { if (install()) clearInterval(t); }, 300); }
+})();
+/* Bandeau centré en haut du plateau (sort éveillé, combos…) */
+window.arenaToast = function (text, color) {
+  const t = document.createElement('div'); t.textContent = text;
+  t.style.cssText = 'position:fixed;left:50%;top:22%;transform:translateX(-50%);z-index:70;max-width:90vw;text-align:center;padding:6px 14px;border-radius:999px;background:rgba(20,16,24,.85);color:' + (color || '#fbbf24') + ';font:800 15px "Pixelify Sans",system-ui;pointer-events:none;transition:opacity .4s, transform .4s';
+  document.body.appendChild(t);
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(-12px)'; }, 1400);
+  setTimeout(() => t.remove(), 1900);
+};
+/* Aperçu de l'équipement : la pièce 3D elle-même, en petit (pas d'icône dessinée) */
+(function () {
+  const BASE = '../sprites2d/L/', V = '?v=3', cache = {};
+  function thumb(body, piece) {
+    const k = body + '/' + piece; if (cache[k]) return cache[k];
+    cache[k] = new Promise(res => { const im = new Image(); im.onload = () => {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('2d'); g.drawImage(im, 0, 128, 128, 128, 0, 0, 128, 128);
+      const d = g.getImageData(0, 0, 128, 128).data; let x0 = 128, y0 = 128, x1 = -1, y1 = -1;
+      for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) if (d[(y * 128 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      res(x1 < 0 ? null : { c, box: [x0, y0, x1 - x0 + 1, y1 - y0 + 1] }); }; im.onerror = () => res(null); im.src = BASE + body + '/' + piece + '/Idle.png' + V; });
+    return cache[k];
+  }
+  setInterval(() => {
+    document.querySelectorAll('canvas[data-arfolder]:not([data-ardone])').forEach(cv => {
+      cv.setAttribute('data-ardone', '1');
+      const r = window.arenaPieceFor && window.arenaPieceFor(cv.getAttribute('data-arfolder'), 'freya'); if (!r) return;
+      thumb('freya', r[1]).then(t => { if (!t) return; const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
+        const [x, y, w, h] = t.box, k = Math.min(cv.width / w, cv.height / h) * 0.9;
+        g.drawImage(t.c, x, y, w, h, Math.round((cv.width - w * k) / 2), Math.round((cv.height - h * k) / 2), Math.round(w * k), Math.round(h * k)); });
+    });
+  }, 400);
+})();
+/* Tirage du perso au début (comme dans la version 2D, avec un petit questionnaire) :
+   ADN aléatoire (gène, éléments, caractéristiques, PA/PM), orienté par les réponses. On peut relancer. */
+(function () {
+  const DONE = 'arena_tirage_v1', BODY = 'arena_body_v1';
+  const STATS = [['vit', 'Vitalité'], ['force', 'Force (terre)'], ['intel', 'Intelligence (feu)'], ['chance', 'Chance (eau)'], ['agi', 'Agilité (air)'], ['sage', 'Sagesse'], ['ini', 'Initiative']];
+  const KIT = { melee: ['punch', 'coup_de_pied', 'roulade', 'ar_crochet', 'ar_armada', 'ar_frappe'], loin: ['punch', 'roulade', 'ar_sort', 'ar_boule_feu', 'ar_eclair', 'ar_zone'], mix: ['punch', 'coup_de_pied', 'roulade', 'ar_boule_feu', 'ar_au', 'ar_eclair'] };
+  const Q = [['body', 'Ton perso', [['freya', 'Freya'], ['q_homme', 'Quaternius homme'], ['monster', 'Monstre']]],
+    ['el', 'Ton élément', [['terre', 'Terre'], ['feu', 'Feu'], ['eau', 'Eau'], ['air', 'Air'], ['', 'Au hasard']]],
+    ['style', 'Ton style de combat', [['melee', 'Corps à corps'], ['loin', 'À distance'], ['mix', 'Un peu des deux']]],
+    ['trait', 'Plutôt…', [['solide', 'Solide'], ['rapide', 'Rapide'], ['malin', 'Malin']]]];
+  const A = { body: 'freya', el: '', style: 'mix', trait: 'solide' };
+  function roll() {
+    const R = window.Roguelite; if (!R) return null;
+    const cat = R.prepareCatalog(window.ARENA_SPELLS || []);
+    let hero = null;
+    for (let i = 0; i < 300; i++) { const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; hero = R.createHero(seed, cat); if (!A.el || hero.elements[0] === A.el) break; }
+    const b = hero.base || {};
+    if (A.trait === 'solide') b.vit = (b.vit | 0) + 5; else if (A.trait === 'rapide') { b.agi = (b.agi | 0) + 3; b.ini = (b.ini | 0) + 3; } else b.sage = (b.sage | 0) + 5;
+    try { R.recomputeVitals(hero); hero.pv = hero.pvMax; } catch (e) {}
+    return hero;
+  }
+  function open(force) {
+    if (document.getElementById('arenaTirage')) return;
+    const ov = document.createElement('div'); ov.id = 'arenaTirage';
+    ov.innerHTML = '<style>#arenaTirage{position:fixed;inset:0;z-index:10000;background:#f6f1e8;display:flex;flex-direction:column;font:600 14px system-ui;color:#1d1b19}'
+      + '#arenaTirage header{flex:none;padding:14px 16px 8px;font-size:18px;font-weight:800}#arenaTirage .body{flex:1;overflow-y:auto;padding:0 16px 16px}'
+      + '#arenaTirage h4{margin:14px 0 6px;font-size:12px;color:#8a8070;text-transform:uppercase;letter-spacing:.04em}#arenaTirage .chips{display:flex;flex-wrap:wrap;gap:6px}'
+      + '#arenaTirage .chips span{background:#fff;border:2px solid #e3dccf;border-radius:999px;padding:7px 12px}#arenaTirage .chips span.on{border-color:#ea7020;background:#fff4ea}'
+      + '#arenaTirage .card{background:#fff;border-radius:14px;padding:12px;margin-top:12px}#arenaTirage .card b{font-size:17px}#arenaTirage .stat{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f0ebe2}'
+      + '#arenaTirage footer{flex:none;display:flex;gap:8px;padding:10px 16px 16px}#arenaTirage footer button{flex:1;border:0;border-radius:12px;padding:13px;font:700 15px system-ui}</style>'
+      + '<header>🎲 Tirage de ton perso</header><div class="body"></div><footer><button class="re" style="background:#2b2a28;color:#fff">🎲 Tirer</button><button class="ok" style="background:#ea7020;color:#fff" disabled>Garder ce perso</button></footer>';
+    document.body.appendChild(ov);
+    const body = ov.querySelector('.body'); let hero = null;
+    function draw() {
+      body.innerHTML = '';
+      for (const [k, title, opts] of Q) {
+        const h = document.createElement('h4'); h.textContent = title; body.appendChild(h);
+        const box = document.createElement('div'); box.className = 'chips';
+        for (const [v, l] of opts) { const c = document.createElement('span'); c.textContent = l; if (A[k] === v) c.className = 'on'; c.onclick = () => { A[k] = v; draw(); }; box.appendChild(c); }
+        body.appendChild(box);
+      }
+      if (hero) {
+        const card = document.createElement('div'); card.className = 'card';
+        const t = document.createElement('div'); t.innerHTML = ''; const nm = document.createElement('b'); nm.textContent = hero.name; t.appendChild(nm);
+        const sub = document.createElement('div'); sub.style.cssText = 'color:#8a8070;font-size:13px;margin:2px 0 8px';
+        sub.textContent = 'Gène ' + hero.gene + '/8 (' + (hero.geneLabel || '') + ') · éléments : ' + (hero.elements || []).join(' + ') + ' · ' + (hero.paMax | 0) + ' PA · ' + (hero.pmMax | 0) + ' PM · ' + (hero.pvMax | 0) + ' PV';
+        t.appendChild(sub); card.appendChild(t);
+        for (const [k, l] of STATS) { const r = document.createElement('div'); r.className = 'stat'; const a = document.createElement('span'); a.textContent = l; const b = document.createElement('span'); b.textContent = (hero.base && hero.base[k]) | 0; r.append(a, b); card.appendChild(r); }
+        body.appendChild(card);
+      }
+    }
+    draw();
+    ov.querySelector('.re').onclick = () => { hero = roll(); ov.querySelector('.ok').disabled = !hero; ov.querySelector('.re').textContent = '🎲 Relancer'; draw(); body.scrollTop = 1e6; };
+    ov.querySelector('.ok').onclick = () => {
+      if (!hero) return;
+      try {
+        const R = window.Roguelite, KEY = 'roguelite.career';
+        let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+        if (!st || !st.hero) st = R.createState(hero.seed, R.prepareCatalog(window.ARENA_SPELLS || []));
+        delete st._catalog; st.hero = hero; localStorage.setItem(KEY, JSON.stringify(st));
+        localStorage.setItem(BODY, A.body); localStorage.setItem('arena_sorts_v1', JSON.stringify(KIT[A.style]));
+        localStorage.removeItem('arena_tenue_v1'); localStorage.setItem(DONE, '1');
+      } catch (e) {}
+      location.reload();
+    };
+  }
+  window.arenaTirage = open;
+  // premier lancement : tirage obligatoire, avant le premier combat
+  const t = setInterval(() => { if (!window.Roguelite || !document.body) return; clearInterval(t); let done = null; try { done = localStorage.getItem(DONE); } catch (e) {} if (!done) open(); }, 600);
 })();

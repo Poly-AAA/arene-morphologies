@@ -58,6 +58,10 @@ const S = [
   ['ar_pistolet', 'Tir au pistolet', 'pistolet_tir', 3, 5, [13, 18], 'feu', { prec: 85 }],
   ['ar_fusil', 'Tir au fusil', 'fusil_tir', 4, 7, [17, 23], 'feu', { prec: 82 }],
   ['ar_rafale', 'Rafale', 'assaut_tir', 5, 4, [9, 12], 'feu', { hits: 3, prec: 66 }],
+  ['ar_fusil_vise', 'Tir visé', 'fusil_tir', 5, 8, [22, 29], 'feu', { prec: 92 }],
+  ['ar_tir_assaut', 'Tir au coup par coup', 'assaut_tir', 3, 5, [11, 15], 'feu', { prec: 80 }],
+  ['ar_marteau', 'Coup de marteau', 'epee2h', 4, 1, [19, 26], 'terre', { effect: 'push', push: 1 }],
+  ['ar_dague', 'Coup de dague', 'sabre', 2, 1, [10, 14], 'air'],
   ['ar_grenade', 'Grenade', 'grenade', 4, 4, [14, 20], 'feu', { aoe: 1, los: false }],
   ['ar_sort', 'Sort direct', 'magie', 3, 5, [12, 17], 'eau'],
   ['ar_eclair', 'Éclair', 'magie2', 4, 5, [14, 20], 'air'],
@@ -70,6 +74,10 @@ const S = [
 const W = { epee1h: 'arme_epee', combo_epee: 'arme_epee', sabre: 'arme_epee', charge_epee: 'arme_epee', epee2h: 'arme_espadon', epee_lourde: 'arme_espadon', tranche: 'arme_espadon',
   hallebarde: 'arme_hallebarde', lance: 'arme_hallebarde', lancer: 'arme_hache', bouclier: 'arme_bouclier', charge_bouclier: 'arme_bouclier', parade: 'arme_bouclier',
   pistolet_tir: 'arme_pistolet', fusil_tir: 'arme_fusil', assaut_tir: 'arme_assaut' };
+// Sorts donnés par l'arme équipée : 1 par main, 2 pour une arme à deux mains
+const WEAPON_SPELLS = { arme_pistolet: ['ar_pistolet'], arme_fusil: ['ar_fusil', 'ar_fusil_vise'], arme_assaut: ['ar_rafale', 'ar_tir_assaut'],
+  arme_epee: ['ar_epee'], arme_espadon: ['ar_epee2h', 'ar_epee_lourde'], cyborg_katana: ['ar_sabre', 'ar_combo_epee'], arme_hache: ['ar_lancer'],
+  arme_marteau: ['ar_marteau', 'ar_charge_epee'], arme_dague: ['ar_dague'], arme_couteau: ['ar_dague'], arme_hallebarde: ['ar_hallebarde', 'ar_lance'], arme_bouclier: ['ar_bouclier'] };
 const SPELLS = S.map(([id, name, anim, cost, range, dmg, element, x]) => {
   const c = CAL[anim] || { fps: 15, hitDelay: 300 };
   const sp = { id, name, cost, range, minRange: range ? 1 : 0, line: false, los: true, dmg: dmg || [0, 0], anim, type: dmg ? 'damage' : 'buff', aoe: 0, element, animSeq: [], arena: 1,
@@ -82,8 +90,7 @@ const GROUPS = [['Mains nues', ['punch', 'ar_direct', 'ar_crochet', 'ar_boxe', '
   ['Coups de pied et capoeira', ['coup_de_pied', 'ar_pied_g', 'ar_ciseau', 'ar_armada', 'ar_chapa', 'ar_chapa2', 'ar_capoeira']],
   ['Breakdance', ['ar_bd_swipes', 'ar_bd_flair', 'ar_bd_1990', 'ar_bd_final', 'ar_bd_freeze']],
   ['Acrobaties et déplacements', ['roulade', 'ar_au', 'ar_backflip', 'ar_grand_saut', 'ar_teleport']],
-  ['Armes blanches', ['ar_epee', 'ar_epee2h', 'ar_combo_epee', 'ar_epee_lourde', 'ar_tranche', 'ar_sabre', 'ar_charge_epee', 'ar_hallebarde', 'ar_lance', 'ar_lancer', 'ar_bouclier', 'ar_charge_bouclier', 'ar_parade']],
-  ['Armes à feu', ['ar_pistolet', 'ar_fusil', 'ar_rafale', 'ar_grenade']],
+  ['Défense et charges', ['ar_tranche', 'ar_charge_bouclier', 'ar_parade', 'ar_grenade']],
   ['Magie et éléments', ['ar_sort', 'ar_eclair', 'ar_zone', 'ar_boule_feu', 'ar_huile', 'ar_invoc']]];
-fs.writeFileSync(R + 'jeu/arena-spells.js', '/* Généré par tools : nos sorts, faits avec nos animations 3D converties au format du jeu */\nwindow.ARENA_CAL = ' + JSON.stringify(CAL) + ';\nwindow.ARENA_SPELLS = ' + JSON.stringify(SPELLS) + ';\nwindow.ARENA_GROUPS = ' + JSON.stringify(GROUPS) + ';\n');
+fs.writeFileSync(R + 'jeu/arena-spells.js', '/* Généré par tools : nos sorts, faits avec nos animations 3D converties au format du jeu */\nwindow.ARENA_CAL = ' + JSON.stringify(CAL) + ';\nwindow.ARENA_SPELLS = ' + JSON.stringify(SPELLS) + ';\nwindow.ARENA_GROUPS = ' + JSON.stringify(GROUPS) + ';\nwindow.ARENA_WEAPON_SPELLS = ' + JSON.stringify(WEAPON_SPELLS) + ';\n');
 console.log(SPELLS.length, Object.keys(CAL).length, JSON.stringify(CAL.armada), JSON.stringify(CAL.Idle));
