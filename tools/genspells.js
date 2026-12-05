@@ -88,6 +88,16 @@ const W = { epee1h: 'arme_epee', combo_epee: 'arme_epee', sabre: 'arme_epee', ch
 const WEAPON_SPELLS = { arme_pistolet: ['ar_atk_crosse', 'ar_pistolet'], arme_fusil: ['ar_atk_crosse', 'ar_fusil', 'ar_fusil_vise'], arme_assaut: ['ar_atk_crosse', 'ar_rafale', 'ar_tir_assaut'],
   arme_epee: ['ar_atk_epee', 'ar_epee'], arme_espadon: ['ar_atk_espadon', 'ar_epee2h', 'ar_epee_lourde'], cyborg_katana: ['ar_atk_katana', 'ar_sabre', 'ar_combo_epee'], arme_hache: ['ar_atk_hache', 'ar_lancer'],
   arme_marteau: ['ar_atk_marteau', 'ar_marteau', 'ar_charge_epee'], arme_dague: ['ar_atk_dague', 'ar_dague'], arme_couteau: ['ar_atk_dague', 'ar_dague'], arme_hallebarde: ['ar_atk_hallebarde', 'ar_hallebarde', 'ar_lance'], arme_bouclier: ['ar_atk_bouclier', 'ar_bouclier'] };
+// Équilibrage : même rendement (dégâts moyens par PA) pour la magie, le physique et les armes.
+// Cible = 4,4 dégâts par PA au corps à corps, un peu moins quand la portée augmente ; zone −15 %, recul −5 %, charge −10 %.
+// La précision des armes à feu compte (tir moyen à 4 cases), comme le nombre de coups.
+for (const row of S) {
+  const [id, name, anim, cost, range, dmg, element, x] = row; if (!dmg || id === 'ar_huile') continue; const o = x || {};
+  const hits = o.hits || 1, prec = o.prec ? Math.max(10, Math.min(90, o.prec - 5 * Math.max(0, Math.min(range, 4) - 1))) / 100 : 1;
+  const exp = (dmg[0] + dmg[1]) / 2 * hits * prec;
+  const target = cost * (4.4 - 0.12 * (range - 1)) * (o.aoe ? 0.85 : 1) * (o.effect === 'push' ? 0.95 : 1) * (o.effect === 'glissade' ? 0.9 : 1) * (o.cooldown ? 1.1 : 1) * (o.prec ? 0.8 : 1);   // armes à feu : −20 % (demande de Sou, elles étaient trop fortes)
+  const f = target / exp; row[5] = [Math.max(1, Math.round(dmg[0] * f)), Math.max(2, Math.round(dmg[1] * f))];
+}
 const SPELLS = S.map(([id, name, anim, cost, range, dmg, element, x]) => {
   const c = CAL[anim] || { fps: 15, hitDelay: 300 };
   const sp = { id, name, cost, range, minRange: range ? 1 : 0, line: false, los: true, dmg: dmg || [0, 0], anim, type: dmg ? 'damage' : 'buff', aoe: 0, element, animSeq: [], arena: 1,
@@ -103,4 +113,5 @@ const GROUPS = [['Mains nues', ['punch', 'ar_direct', 'ar_crochet', 'ar_boxe', '
   ['Défense et charges', ['ar_tranche', 'ar_charge_bouclier', 'ar_parade', 'ar_grenade']],
   ['Magie et éléments', ['ar_sort', 'ar_eclair', 'ar_zone', 'ar_boule_feu', 'ar_huile', 'ar_invoc']]];
 fs.writeFileSync(R + 'jeu/arena-spells.js', '/* Généré par tools : nos sorts, faits avec nos animations 3D converties au format du jeu */\nwindow.ARENA_CAL = ' + JSON.stringify(CAL) + ';\nwindow.ARENA_SPELLS = ' + JSON.stringify(SPELLS) + ';\nwindow.ARENA_GROUPS = ' + JSON.stringify(GROUPS) + ';\nwindow.ARENA_WEAPON_SPELLS = ' + JSON.stringify(WEAPON_SPELLS) + ';\n');
+console.log(SPELLS.filter(s => s.dmg[1]).map(s => s.id + ' ' + s.cost + 'PA r' + s.range + ' ' + s.dmg.join('-') + (s.hits > 1 ? ' x' + s.hits : '')).join(' | '));
 console.log(SPELLS.length, Object.keys(CAL).length, JSON.stringify(CAL.armada), JSON.stringify(CAL.Idle));

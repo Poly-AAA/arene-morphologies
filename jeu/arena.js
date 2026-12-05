@@ -273,9 +273,13 @@
             { name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) },
             s.range >= 2 ? { name: 'Longue portée', d: '+1 portée.', anim: s.anim, fx: null, apply: add('range', 1) }
                          : { name: 'Percutant', d: 'Repousse +1.', anim: a1, fx: null, apply: add('push', 1) }],
-        2: [{ name: 'Double frappe', d: 'Frappe 2 fois.', anim: a1, fx: null, apply: add('hits', 1) },
+        2: [{ name: s.prec ? 'Double tir' : 'Double frappe', d: (s.prec ? 'Tire' : 'Frappe') + ' 2 fois (animation jouée 2 fois), −3 dégâts par coup.', anim: a1, fx: null, apply: st => { add('hits', 1)(st); add('dmg', -3)(st); } },
             { name: 'Perforant', d: 'Ignore 50 % des résistances.', anim: s.anim, fx: null, apply: add('pierce', 0.5) },
             { name: 'Finisseur', d: '+7 dégâts, animation plus forte.', anim: a2, fx: null, apply: add('dmg', 7) }],
+        3: [{ name: s.prec ? 'Triple tir' : 'Triple frappe', d: '+1 coup de plus (animation rejouée), −2 dégâts par coup.', anim: a2, fx: null, apply: st => { add('hits', 1)(st); add('dmg', -2)(st); } },
+            s.prec ? { name: 'Rafale ×4', d: '+2 coups (4 tirs en tout), −4 dégâts par coup.', anim: s.anim, fx: null, apply: st => { add('hits', 2)(st); add('dmg', -4)(st); } }
+                   : { name: 'Enchaînement', d: '+1 coup, la dernière frappe repousse.', anim: a2, fx: null, apply: st => { add('hits', 1)(st); add('push', 1)(st); add('dmg', -3)(st); } },
+            { name: 'Ultime', d: '+9 dégâts, animation la plus forte.', anim: next(s.anim, 3), fx: null, apply: add('dmg', 9) }],
       };
     }
     return true;

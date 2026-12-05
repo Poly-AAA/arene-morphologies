@@ -1,5 +1,10 @@
 # Versions
 
+## v0.61 (5 décembre 2026) — équilibrage
+- **Même rendement pour tous** : les dégâts de chaque sort sont recalculés pour que la magie, le physique et les armes rapportent autant de dégâts par PA (4,4 au corps à corps, un peu moins avec la portée ; zone −15 %, recul −5 %, charge −10 % ; précision et nombre de coups comptés). **Armes à feu : −20 % en plus.**
+- **Améliorations à animations multiples** : palier 2 « Double frappe / Double tir » (l'animation est jouée 2 fois) ; nouveau palier 3 : « Triple frappe / Triple tir », « Rafale ×4 » pour les armes à feu (4 tirs), « Enchaînement », ou « Ultime » (animation la plus forte). Chaque coup en plus baisse un peu les dégâts par coup pour rester équilibré.
+
+
 ## v0.60 (5 décembre 2026)
 - **Attaque physique de l'arme**, en plus de ses sorts : frappe à l'épée, à l'espadon, au katana, à la hache, au marteau, coup de lame (dague, couteau), frappe à la hallebarde (portée 2), coup de crosse (armes à feu), frappe au bouclier. Elle passe en premier dans la barre.
 - **Armes à feu affaiblies** : dégâts baissés (pistolet 9-13, fusil 12-17, tir visé 16-21, rafale 3 × 5-8, coup par coup 8-11), précision baissée (pistolet 75 %, fusil 72 %, tir visé 85 %, rafale 58 %, coup par coup 70 %), −5 % par case au-delà de 1 (au lieu de −4 %), 90 % maximum ; rafale et tir visé : 1 tour de relance. **Les armes à feu ennemies peuvent rater aussi.**
