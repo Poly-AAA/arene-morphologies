@@ -30,7 +30,8 @@
     return null;
   }
   const LOOK_KEY = 'arena_tenue_v1';
-  const readLook = () => { try { return JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); } catch (e) { return null; } };
+  let lookCache;   // lu une fois, puis mis à jour quand on valide le mode test (pas de lecture du stockage à chaque image)
+  const readLook = () => { if (lookCache === undefined) { try { lookCache = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); } catch (e) { lookCache = null; } } return lookCache; };
   function lookFor(ent, isEnemy, raw) {
     const ov = !isEnemy ? readLook() : null;   // mode test : perso et tenue choisis à la main
     if (ov && META && META[ov.body]) {
@@ -201,11 +202,11 @@
       for (const sl of Object.keys(SLOT_NAMES)) { const opts = bySlot[sl]; if (!opts) continue;
         chips(SLOT_NAMES[sl], [['', 'Aucun'], ...opts.map(l => [l, pretty(l)])], v => (look.pick[sl] || '') === v, v => { if (v) look.pick[sl] = v; else delete look.pick[sl]; }); }
       const h = document.createElement('h4'); h.textContent = 'Revenir à l’équipement du jeu'; list.appendChild(h);
-      const r = document.createElement('div'); r.className = 'chips'; const c = document.createElement('span'); c.textContent = 'Utiliser l’équipement porté en jeu'; c.onclick = () => { look = null; try { localStorage.removeItem(LOOK_KEY); } catch (e) {} ov.remove(); }; r.appendChild(c); list.appendChild(r);
+      const r = document.createElement('div'); r.className = 'chips'; const c = document.createElement('span'); c.textContent = 'Utiliser l’équipement porté en jeu'; c.onclick = () => { look = null; lookCache = null; try { localStorage.removeItem(LOOK_KEY); } catch (e) {} ov.remove(); }; r.appendChild(c); list.appendChild(r);
     }
     ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; ov.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); prevBox.hidden = tab !== 'tenue'; if (tab === 'tenue') { drawTenue(); preview(); } else draw(); });
     draw();
-    ov.querySelector('.ok').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); if (touched && look) localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (e) {} ov.remove(); };
+    ov.querySelector('.ok').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); if (touched && look) { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); lookCache = look; } } catch (e) {} ov.remove(); };
   }
   window.arenaOpenPicker = openPicker;
   // Bouton « Mes sorts » dans le camp, à côté de « Lancer le prochain combat »
