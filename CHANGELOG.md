@@ -1,5 +1,16 @@
 # Versions
 
+## v0.55 (5 décembre 2026) — fin de l'étape 1 (retours de Sou et de Grok, issue #6)
+- Persos 15 % plus grands, grille de départ plus grande (l'espace sur les côtés servira au décor).
+- Caméra : au corps à corps, elle ne colle plus (zoom limité) ; à chaque nouveau combat elle se place directement au même cadrage, sans partir d'un gros plan ou d'une vue de loin.
+- Élan d'attaque réduit : le perso ne monte plus sur le socle de l'ennemi.
+- L'étiquette du nom est posée juste au-dessus de la tête de son perso.
+- Noms des attaques en entier (sur 2 lignes si besoin) au lieu de « Coup… ».
+- Une icône par sort au lieu des formes ◆▲●■ du jeu 2D, et une icône par emplacement pour l'équipement (les cases étaient vides). Les deux sont provisoires, en attendant les icônes dessinées par Grok.
+- PV à 18/161 au premier tour (Grok) : le héros commence bien avec toute sa vie ; ce sont les PV gardés d'un combat précédent (mode roguelite).
+- Mesure : 52 images/s (téléphone simulé 6 fois plus lent).
+
+
 ## v0.54 (5 décembre 2026)
 **/jeu/ : nos persos au format des planches du jeu 2D.**
 - Au lieu de greffer notre propre système d'affichage, nos persos 3D (Freya, Quaternius homme, Monstre, Mécha) sont convertis au format exact des sprites du jeu d'origine : images de 128×128, 15 images par animation, 8 directions, mêmes noms d'animations (Idle, Walk, Run, Attack1-6, Kick, Special1, TakeDamage, Die…). Le moteur du jeu d'origine les charge et les dessine comme les siens.

@@ -5335,6 +5335,8 @@ var Roguelite = (() => {
     return look ? look.folder : "";
   }
   function gearIcon(it) {
+    /* v0.55 : plus d'icône tirée des planches 2D (supprimées) ; icône provisoire par emplacement, en attendant celles de Grok */
+    if (it) return gly(SLOT_G[it.slot] || "gem", 18);
     var folder = gearFolder(it);
     if (!folder) return "";
     var tint = (R.lookOf(it) || {}).tint || "";
@@ -7876,11 +7878,13 @@ var Roguelite = (() => {
     const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
     const tfx = (cx / (TILE_W / 2) + cy / (TILE_H / 2)) / 2, tfy = (cy / (TILE_H / 2) - cx / (TILE_W / 2)) / 2;
     const w = cam._w || 390, h = cam._h || 800, usableH = h - 330;   /* place prise par le HUD en haut et en bas */
-    const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 1.7);   /* v0.55 : au corps à corps, moins collé
-    const tsc = Math.min(1.7, Math.max((cam.baseSc || 0.7) * 1.3, want));   /* v0.55 : grille un peu plus grande */
-    const k = ACAM.fx == null ? 1 : 0.08;
+    const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 9);
+    /* v0.55 : grille un peu plus grande (x1.3 du plateau entier), et au corps à corps on ne colle plus (x1.8 maxi) */
+    const base = cam.baseSc || 0.7, tsc = Math.min(base * 1.8, Math.max(base * 1.3, want));
+    const snap = ACAM.fx == null || ACAM._w !== w || ACAM._h !== h || ACAM._en !== G.enemy; ACAM._w = w; ACAM._h = h; ACAM._en = G.enemy;   /* nouvel écran ou nouveau combat : on se place direct, sans glisser */
+    const k = snap ? 1 : 0.08;
     ACAM.fx = ACAM.fx == null ? tfx : ACAM.fx + (tfx - ACAM.fx) * k; ACAM.fy = ACAM.fy == null ? tfy : ACAM.fy + (tfy - ACAM.fy) * k;
-    ACAM.sc = ACAM.sc == null ? tsc : ACAM.sc + (tsc - ACAM.sc) * k;
+    ACAM.sc = (ACAM.sc == null || snap) ? tsc : ACAM.sc + (tsc - ACAM.sc) * k;
     return { fx: Math.round(ACAM.fx * 50) / 50, fy: Math.round(ACAM.fy * 50) / 50, sc: Math.round(ACAM.sc * 100) / 100 };
   }
   function frameScale(w, h){
@@ -8380,7 +8384,7 @@ var Roguelite = (() => {
         const dc = L.tc - baseC, dr = L.tr - baseR;
         const d = Math.hypot(dc, dr) || 1;
         const curve = lu < 0.36 ? (lu / 0.36) : (lu < 0.58 ? 1.0 : (1 - (lu - 0.58) / 0.42));
-        const amp = Math.min(0.42, d * 0.32) * curve;
+        const amp = Math.min(0.2, d * 0.32) * curve;   /* v0.55 : élan réduit, le perso ne monte plus sur le socle de l’ennemi */
         baseC += (dc / d) * amp;
         baseR += (dr / d) * amp;
       } else if(lu >= 1){
@@ -11201,7 +11205,7 @@ var Roguelite = (() => {
     }
     if(ent.pvMax && !dying){
       const pct = Math.max(0, Math.min(1, ent.pv / Math.max(1, ent.pvMax)));
-      const bw = 32, bh = 4, bx = Math.round(s.x - bw/2), by = Math.round(dy + 8);
+      const bw = 32, bh = 4, bx = Math.round(s.x - bw/2), by = Math.round(dy + 30 * dw / FW);   /* v0.55 : étiquette juste au-dessus de la tête de son perso */
       const tag = ent === G.player ? "ALLIÉ" : (isEnemy ? (ent.name || "ENNEMI") : (ent.name || "ALLIÉ"));
       ctx.save();
       ctx.font = "700 8px Pixelify Sans, sans-serif";
@@ -16869,15 +16873,21 @@ function generateRogueliteEncounter({
     color: var(--ios-acc);
     line-height: 1;
   }
-  .ios-spell-name {
-    font-size: 10px;
+  .ios-spell-name {   /* v0.55 : nom entier, sur 2 lignes si besoin */
+    font-size: 8.5px;
+    letter-spacing: -0.2px;
     font-weight: 700;
     color: var(--ios-ink);
-    max-width: 100%;
+    max-width: calc(100% + 6px);
+    margin: 0 -3px;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    line-height: 1.1;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: normal;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-height: 1.05;
   }
 
   .ios-end-btn {
@@ -17945,6 +17955,7 @@ function generateRogueliteEncounter({
                 mark = "✊";
               }
             }
+            if (!isLock && window.arenaSpellIcon) mark = window.arenaSpellIcon(label, mark);   /* v0.55 : icône propre au sort (provisoire, en attendant celles de Grok) */
             btn.innerHTML = `
               ${!isLock && cost ? `<span class="ios-spell-cost">${cost}</span>` : ""}
               <span class="ios-spell-ico">${mark}</span>
@@ -28653,6 +28664,18 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
 </script>
 <!-- v3.7.8 -->
 <style>#merakiVfxPill { display: none !important; } canvas#arena { touch-action: none !important; }</style>
+<script>
+/* v0.55 : une icône par sort, choisie d'après son nom (provisoire, en attendant les icônes dessinées par Grok) */
+window.arenaSpellIcon = function (label, fallback) {
+  const L = String(label || '').toLowerCase();
+  const T = [[/càc|cac/, '⚔️'], [/pied|kick/, '🦶'], [/roulade|esquive/, '🌀'], [/glissade|glisse/, '💨'], [/brise|os/, '🦴'], [/double/, '✌️'], [/uppercut|poing|coup brut|jab|crochet/, '👊'],
+    [/peau|égide|bouclier|aegis/, '🛡️'], [/éclair|foudre|décharge|scramble/, '⚡'], [/feu|brasier|orbe|dragon|souffle/, '🔥'], [/explos|détonation|mine|croix/, '💥'], [/soin|bénédiction|lumière/, '💚'],
+    [/tempête|céleste|bond/, '🌪️'], [/ombre|voile|brume|pas de/, '🌫️'], [/runique|rune|flèche|trait/, '🏹'], [/lame|spectrale/, '🗡️'], [/titan|lourde|sanglier|charge/, '🐗'], [/maléfice|emprise|brisure|âme/, '💀'],
+    [/sosie|familier|totem/, '👥'], [/faille|échange|téléport/, '🔀'], [/œil|faucon/, '👁️'], [/ivresse/, '🍺'], [/tellurique|poussée/, '🪨'], [/étreinte|arcanique/, '🔮'], [/lunatique|éclat/, '🌙'], [/frappe/, '👊']];
+  for (const [re, ic] of T) if (re.test(L)) return ic;
+  return fallback;
+};
+</script>
 <script>
 /* Arène : nos persos 3D convertis au format exact des planches du jeu 2D (128x128, 15 images, 8 directions).
    Le jeu les charge et les dessine comme les siens : même moteur, même fluidité. */
