@@ -44,3 +44,5 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 - **Sorts** : sorts d'arme donnés par l'arme équipée (fait, v0.59) ; le reste = kit de départ tiré à l'ADN, puis 1 sort à choisir parmi 3 à chaque montée de niveau ; entraîneurs et marché noir pour les rares. Même règle en PvP.
 
 **Modes de jeu** : arène classée 1 contre 1 d'abord ; **extraction tactique** comme mode signature (Sou est intéressé, à définir ensemble). Battle royale et MOBA : non.
+- **Ligue (proposée, à valider)** : 6 divisions (Rue → Mégastructures), saisons de 2 semaines, 16 combattants par division (Sou + 15 rivaux IA qui progressent), montées/descentes, rivalités et revanches, méta de saison (un élément ou une famille d'armes renforcé), mutateurs du jour. En ligne plus tard : fantômes de vrais joueurs joués par l'IA.
+- **Extraction (proposée, à valider)** : quartier de 4 à 6 zones-grilles, butin et contrats du marché noir à risque (%), 3-4 équipes IA concurrentes, fog/corruption qui avance, 2-3 sorties (ouverte, à heure fixe, payante). Sortir = tout garder ; tomber = perdre ce qu'on portait, jamais le perso. Question ouverte : compagnons recrutés ou perso seul.
