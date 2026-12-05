@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf8><body><script>
+// Convertit nos persos 3D au format exact des planches du jeu 2D : 128x128, 15 colonnes, 8 lignes (directions)
+window.ARENA_SPRITES_BASE = '../';
+const FW = 128, FH = 128, COLS = 15, FOOT_Y = 88, S = 0.6;
+const ROWDIR = [2,3,4,5,6,7,0,1];             // ligne r de la planche = direction de jeu ROWDIR[r]
+window.ready = (async () => {
+  let src = await (await fetch('../sprites-engine.js')).text();
+  src = src.replace("for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) og.drawImage(comp, ox, oy);", "");  // contour refait après réduction
+  (0, eval)(src);
+})();
+window.bake = async (body, pieces, anim, loop) => {
+  const AS = window.ArenaSprites;
+  const a = { body, pieces, anim, dir: 0, t: 0 };
+  await AS.loadBody(body); await AS.preload(a);
+  a.anim = AS.resolve(body, anim);
+  const n = AS.frames(a);
+  const cv = document.createElement('canvas'); cv.width = FW * COLS; cv.height = FH * 8;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  for (let r = 0; r < 8; r++) {
+    a.dir = (12 - ROWDIR[r]) % 8;
+    for (let c = 0; c < COLS; c++) {
+      const f = loop ? Math.floor(c * n / COLS) : Math.round(c * (n - 1) / (COLS - 1));
+      let res = AS.composite(a, f), tries = 0;
+      while (tries++ < 40) { res = AS.composite(a, f); if (res) break; await new Promise(r => setTimeout(r, 50)); }
+      if (!res) continue;
+      const w = Math.round(res.canvas.width * S), h = Math.round(res.canvas.height * S);
+      g.save(); g.beginPath(); g.rect(c * FW, r * FH, FW, FH); g.clip();
+      g.drawImage(res.canvas, Math.round(c * FW + FW / 2 - res.ax * S), Math.round(r * FH + FOOT_Y - res.ay * S), w, h);
+      g.restore();
+    }
+  }
+  // contour sombre de 1 px, net, à la taille finale
+  const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const og = o.getContext('2d');
+  for (const [x, y] of [[1,0],[-1,0],[0,1],[0,-1]]) og.drawImage(cv, x, y);
+  og.globalCompositeOperation = 'source-in'; og.fillStyle = '#120e1a'; og.fillRect(0, 0, o.width, o.height);
+  og.globalCompositeOperation = 'source-over'; og.drawImage(cv, 0, 0);
+  return { url: o.toDataURL('image/png'), n, anim: a.anim };
+};
+</script>

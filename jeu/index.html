@@ -7449,7 +7449,6 @@ var Roguelite = (() => {
   }
 
   function loadImg(folderName, anim){
-    return Promise.resolve(null);   /* Arène : aucune planche 2D, nos persos sont dessinés par l'affichage neuf */
     const key = folderName+"/"+anim;
     if(cache.has(key)) return Promise.resolve(cache.get(key));
     if(cacheP.has(key)) return cacheP.get(key);
@@ -11045,6 +11044,10 @@ var Roguelite = (() => {
       layers = layersForRow(curRowForLayers);
     }
 
+    if(window.arenaLayers){   /* Arène : nos persos, au format des planches 2D ; toutes leurs animations chargées dès leur apparition */
+      layers = window.arenaLayers(ent, isEnemy, layers);
+      if(ent._arPre !== layers[0].folder){ ent._arPre = layers[0].folder; for(const an of window.arenaAnims) loadImg(layers[0].folder, an); }
+    }
     ctx.imageSmoothingEnabled=false;
     let drawn=0;
     const animFps = ent.stepFps || FPS;
@@ -11597,10 +11600,7 @@ var Roguelite = (() => {
       return (pa.c+pa.r)-(pb.c+pb.r) || pa.c-pb.c;
     });
     for(const o of ents){
-      const pos = entityDrawPos(o.e), sp = toScreen(pos.c, pos.r);
-      o.e._hb = [sp.x - 24, sp.y - 70, sp.x + 24, sp.y + 8];
-      const lay = (o.e.layers && o.e.layers.length) ? o.e.layers : ((G.roguelite && o.e===G.player && G.player.gearLayers) ? G.player.gearLayers : (o.e===G.player ? layersForRow(0) : null));
-      if(window.ArenaDraw) window.ArenaDraw(ctx, o.e, o.enemy, sp.x, sp.y, o.clone ? (o.e.alpha||0.42) : 1, G, lay);
+      drawEntity(o.e, o.enemy, o.clone ? {clone:true, alpha:o.e.alpha||0.42} : null);
     }
     drawAimMarks();
     const nowDraw = performance.now();
@@ -28653,128 +28653,21 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
 </script>
 <!-- v3.7.8 -->
 <style>#merakiVfxPill { display: none !important; } canvas#arena { touch-action: none !important; }</style>
-<script>window.ARENA_SPRITES_BASE = '../'; window.ARENA_FCACHE_MAX = 500;</script>
-<script src="../sprites-engine.js"></script>
 <script>
-/* Graphismes de l'Arène des Morphologies branchés sur le jeu 2D : toute la logique (grille, boutons, visée, stats,
-   combos, carrière) reste celle du jeu ; seuls les combattants sont dessinés avec nos persos 3D rendus en pixels. */
+/* Arène : nos persos 3D convertis au format exact des planches du jeu 2D (128x128, 15 images, 8 directions).
+   Le jeu les charge et les dessine comme les siens : même moteur, même fluidité. */
 (function () {
-  const AS = window.ArenaSprites; if (!AS) return;
-  const ENEMY_BODIES = ['monster', 'q_homme', 'cyber', 'free', 'cyborg'];
-  // animation du jeu 2D -> animation de nos persos
-  const MAP = { Idle: null, Walk: 'marche', Run: 'course', RunBackwards: 'marche', StrafeLeft: 'marche', StrafeRight: 'marche', CrouchRun: 'course',
-    Attack1: 'jab', Attack2: 'crochet', Attack3: 'epee1h', Attack4: 'epee2h', Attack5: 'frappe', Attack6: 'hallebarde', AttackRun: 'charge_epee', AttackRun2: 'charge_bouclier',
-    Kick: 'pied', Special1: 'magie', Special2: 'magie2', Taunt: 'idle_combat', Slide: 'roulade', Die: 'mort', TakeDamage: 'touche', Block: 'blocage', Jump: 'grand_saut' };
-  const actors = new WeakMap();
+  const ANIMS = ['Idle','Walk','Run','Rolling','Slide','Attack1','Attack2','Attack3','Attack4','Attack5','Attack6','AttackRun','AttackRun2','Kick','Special1','Taunt','TakeDamage','Die'];
+  const ACTORS = ['ArFreya', 'ArHomme', 'ArMonstre', 'ArMecha'], ENEMIES = ['ArHomme', 'ArMonstre', 'ArMecha'];
+  const S = window.KINTSUGI_INLINE_SHEETS || (window.KINTSUGI_INLINE_SHEETS = {});
+  for (const f of ACTORS) for (const a of ANIMS) S[f + '/' + a] = '../sprites2d/' + f + '/' + a + '.png?v=1';
   function hash(str) { let h = 0; for (const c of String(str || '')) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
-  function actorFor(ent, isEnemy) {
-    let a = actors.get(ent);
-    if (!a) {
-      const body = isEnemy ? ENEMY_BODIES[hash(ent.name) % ENEMY_BODIES.length] : 'freya';
-      a = { body, pieces: [...(AS.DEFAULTS[body] || [])], idleAnim: AS.defaultIdle(body), gait: AS.defaultGait(body), anim: 'idle', dir: 0, t: 0, ready: false };
-      actors.set(ent, a);
-      AS.preload(a).then(() => { a.ready = true; });
-    }
-    return a;
-  }
-  // équipement du jeu 2D -> nos pièces : chaque emplacement (torse, jambes, pieds, tête, cheveux, arme, bouclier)
-  // reçoit une pièce de notre corps choisie de façon stable d'après le nom de la pièce 2D, avec sa teinte.
-  const SLOT_OF = { chest: ['torse', 'torse2', 'robe'], legs: ['jambes'], shoes: ['pieds'], head: ['tete'], hair: ['cheveux'], gloves: ['mains'], belt: [], backpack: ['dos'] };
-  function weaponFor(folder) {
-    const f = folder.toLowerCase();
-    if (/shield|bouclier/.test(f)) return 'arme_bouclier';
-    if (/axe|hache/.test(f)) return 'arme_hache'; if (/dagger|knife|dague/.test(f)) return 'arme_dague';
-    if (/hammer|mace|marteau/.test(f)) return 'arme_marteau'; if (/spear|halberd|polearm|lance/.test(f)) return 'arme_hallebarde';
-    if (/great|twohand|claymore/.test(f)) return 'arme_espadon'; if (/rifle|gun|bow|fusil/.test(f)) return 'arme_fusil';
-    return ['arme_epee', 'arme_epee', 'arme_dague', 'arme_hache', 'arme_espadon', 'arme_marteau'][hash(folder) % 6];
-  }
-  function applyLayers(a, layers) {
-    const ix = AS.IDX[a.body]; if (!ix || !layers) return;
-    const sig = layers.map(L => L && (L.slot || '') + ':' + L.folder + ':' + (L.tint || '')).join('|'); if (sig === a.sig) return; a.sig = sig;
-    const has = id => ix.layers[id] && ix.catalog[id];
-    const pieces = [], colors = {};
-    for (const L of layers) { if (!L || !L.folder || /^(Shadow|NakedBody|Effect|Slash)/i.test(L.folder)) continue;
-      const slot = L.slot || (/^Melee|Weapon|Sword/i.test(L.folder) ? 'weapon' : /Shield/i.test(L.folder) ? 'offhand' : /^Chest/i.test(L.folder) ? 'chest' : /^Legs/i.test(L.folder) ? 'legs' : /^Feet|Shoe|Boot/i.test(L.folder) ? 'shoes' : /^Head/i.test(L.folder) ? 'head' : /Hair/i.test(L.folder) ? 'hair' : /^Hands|Glove/i.test(L.folder) ? 'gloves' : '');
-      let id = null;
-      if (slot === 'weapon' || slot === 'offhand') { id = slot === 'offhand' ? 'arme_bouclier' : weaponFor(L.folder); if (!has(id)) id = has('arme_epee') ? 'arme_epee' : null; }
-      else if (SLOT_OF[slot]) { const cands = Object.keys(ix.catalog).filter(k => SLOT_OF[slot].includes(ix.catalog[k].slot) && ix.layers[k]); if (cands.length) id = cands[hash(L.folder) % cands.length]; }
-      if (!id || pieces.includes(id)) continue;
-      const sl = ix.catalog[id].slot; for (let k = pieces.length - 1; k >= 0; k--) if (ix.catalog[pieces[k]].slot === sl) pieces.splice(k, 1);
-      pieces.push(id);   /* pas de reteinte : la recoloration pixel par pixel faisait ramer les téléphones */
-    }
-    if (!pieces.some(p => ix.catalog[p].slot === 'cheveux')) { const h = (AS.DEFAULTS[a.body] || []).find(p => ix.catalog[p] && ix.catalog[p].slot === 'cheveux'); if (h) pieces.push(h); }
-    a.pieces = pieces.length ? pieces : [...(AS.DEFAULTS[a.body] || [])]; a.colors = colors;
-    AS.preload(a);
-  }
-  // Règles de l'Arène : l'arme reste en main ; une main qui tient une arme ne donne pas de coup de poing ;
-  // chaque arme a son geste. Chaque sort du jeu 2D joue notre animation la plus proche (choisie par son nom).
-  const W_MOVE = { arme_epee: 'epee1h', cyborg_katana: 'epee1h', arme_dague: 'poing', arme_couteau: 'poing', arme_hache: 'lancer', arme_espadon: 'tranche',
-    arme_marteau: 'epee2h', arme_hallebarde: 'hallebarde', arme_pistolet: 'pistolet_tir', arme_fusil: 'fusil_tir', arme_assaut: 'assaut_tir' };
-  function held(a) { return a.pieces.find(p => W_MOVE[p]); }
-  function ourMove(a, sp, anim, ent) {
-    ent._alt = (ent._alt || 0) + 1; const n = ((sp && (sp.name || sp.shortName || sp.id)) || '').toLowerCase(), w = held(a);
-    const pick = l => l[(ent._alt || 0) % l.length];
-    if (/roulade|esquive/.test(n)) return 'roulade';
-    if (/glissade|glisse/.test(n)) return pick(['bd_footwork1', 'roulade']);
-    if (/pied|kick|balayage/.test(n) || anim === 'Kick') return pick(['pied', 'pied_g', 'armada', 'chapa']);
-    if (/uppercut/.test(n)) return w ? W_MOVE[w] : 'boxe2';
-    if (/brise|os|titan|frappe/.test(n)) return w ? (W_MOVE[w] === 'epee1h' ? 'epee2h' : W_MOVE[w]) : 'frappe';
-    if (/double|impact|enchain|combo/.test(n)) return w ? (/epee/.test(W_MOVE[w]) ? 'combo_epee' : W_MOVE[w]) : 'boxe';
-    if (/peau|pierre|égide|egide|bouclier|armure|parade/.test(n)) return a.pieces.includes('arme_bouclier') ? 'parade' : 'blocage';
-    if (/charge|sanglier|ruée/.test(n)) return a.pieces.includes('arme_bouclier') ? 'charge_bouclier' : 'charge_epee';
-    if (/brume|téléport|teleport|faille|échange|swap/.test(n)) return 'teleport';
-    if (/bond|saut/.test(n)) return 'grand_saut';
-    if (/totem|familier|sosie|tourelle|drone|invoc/.test(n)) return 'invoc';
-    if (/lance|trident|javelot/.test(n)) return 'lance';
-    if (/grenade|bombe|mine|explos|détonation/.test(n)) return 'grenade';
-    if (/feu|brasier|flamme|dragon|orbe|soleil|solai/.test(n)) return 'boule_feu';
-    if (/tempête|zone|souffle|séisme|tellur/.test(n)) return 'magie_zone';
-    if (/soin|bénédiction|lumière|heal/.test(n)) return 'magie2';
-    if (/éclair|foudre|blast|rune|maléfice|emprise|brisure|étreinte|décharge|arcan/.test(n)) return pick(['magie', 'magie2']);
-    if (/càc|cac|coup|punch|brut|direct|poing/.test(n) || /^Attack[12]$/.test(anim)) return w ? W_MOVE[w] : pick(['jab', 'crochet', 'poing_g']);
-    if (/^Attack/.test(anim)) return w ? W_MOVE[w] : pick(['jab', 'crochet']);
-    return null;
-  }
-  // écran de chargement : masque le début d'un combat tant que nos persos ne sont pas prêts
-  const cover = document.createElement('div'); cover.id = 'arenaLoading';
-  cover.innerHTML = '<div><b>ARÈNE</b><span>Chargement des combattants…</span><i></i></div>';
-  const st = document.createElement('style');
-  st.textContent = '#arenaLoading{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:#0e0b16;color:#fff;font:700 14px "Pixelify Sans",monospace;transition:opacity .35s}#arenaLoading div{display:flex;flex-direction:column;align-items:center;gap:10px}#arenaLoading b{font-size:34px;color:#ffcf3a;letter-spacing:4px}#arenaLoading i{width:120px;height:6px;background:#2a2440;position:relative;overflow:hidden;border-radius:3px}#arenaLoading i:after{content:"";position:absolute;left:-40%;top:0;bottom:0;width:40%;background:#ffcf3a;animation:al 1s linear infinite}@keyframes al{to{left:100%}}#arenaLoading.off{opacity:0;pointer-events:none}';
-  document.head.appendChild(st); (document.body ? document.body.appendChild(cover) : addEventListener('DOMContentLoaded', () => document.body.appendChild(cover)));
-  let pending = 0, lastPend = performance.now(), hideT = 0; const t0 = performance.now();
-  function coverTick(anyPending) {
-    if (anyPending) { lastPend = performance.now(); cover.classList.remove('off'); clearTimeout(hideT); hideT = 0; return; }
-    if (!hideT && !cover.classList.contains('off')) hideT = setTimeout(() => cover.classList.add('off'), 400);
-  }
-  setInterval(() => { const now = performance.now(); if (now - lastPend > 250) coverTick(false); if (now - t0 > 12000 && !hideT) cover.classList.add('off'); }, 200);
-  window.ArenaDraw = function (ctx, ent, isEnemy, x, y, alpha, G, layers) {
-    const anim = ent.anim || 'Idle', dying = /^Die$/.test(anim), elapsed = Math.max(0, (performance.now() - (ent.t0 || 0)) / 1000), scale = 1.22;
-    if (!ent.alive && anim !== 'Die') return 1;
-    // socle d'équipe (bleu allié, rouge ennemi) ; anneau doré pour le perso dont c'est le tour
-    ctx.save(); ctx.globalAlpha = alpha * .9; ctx.fillStyle = isEnemy ? 'rgba(220,38,38,.28)' : 'rgba(37,99,235,.28)'; ctx.beginPath(); ctx.ellipse(x, y + 2, 16, 7.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.lineWidth = 1.8; ctx.strokeStyle = isEnemy ? '#EF4444' : '#3B82F6'; ctx.stroke();
-    if (G && ((G.turn === 'player' && ent === G.player) || (G.turn === 'enemy' && ent === G.enemy))) { ctx.beginPath(); ctx.ellipse(x, y + 2, 19.5, 9.2, 0, 0, Math.PI * 2); ctx.lineWidth = 1.4; ctx.strokeStyle = '#F59E0B'; ctx.stroke(); }
-    ctx.restore();
-    const a = actorFor(ent, isEnemy); (window.__arena ||= {})[isEnemy ? 'e' : 'p'] = { ent, a };
-    if (!a.ready) { coverTick(true); return false; }
-    if (!dying) applyLayers(a, layers);
-    let our = MAP[anim]; if (our === undefined) our = /^Attack/.test(anim) ? 'jab' : /^Special/.test(anim) ? 'magie' : null;
-    if (/^(Attack|Kick|Special|Taunt|Slide)/.test(anim)) { if (ent._mt0 !== ent.t0) { ent._mt0 = ent.t0; ent._mv = ourMove(a, ent._sp, anim, ent); } if (ent._mv) our = ent._mv; }
-    if (our === 'marche' && a.gait === 'f') our = 'marche_f';
-    if (our === 'course' && a.gait === 'f') our = 'course_f';
-    if (!our) our = a.idleAnim;
-    our = AS.resolve(a.body, our);
-    if (our !== a.anim) a.anim = our;   /* les images s'assemblent une par une (warm d'un coup = saccade au début des attaques) */
-    const n = AS.frames(a), fps = AS.FPS[our] || 12;
-    let f = Math.floor(elapsed * fps); f = AS.LOOP[our] ? f % n : Math.min(n - 1, f);
-    a.t = f; a.dir = (12 - ((ent.dir | 0) & 7)) % 8;
-    const c = AS.composite(a, f); if (!c) return false;
-    const k = 0.72;   /* nos persos un peu plus grands que les persos 2D */
-    ctx.save(); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = alpha;
-    ctx.drawImage(c.canvas, Math.round(x - c.ax * k), Math.round(y - c.ay * k), Math.round(c.canvas.width * k), Math.round(c.canvas.height * k));
-    ent._xf = ctx.getTransform();
-    ent._arenaCanvas = { c: c.canvas, x: Math.round(x - c.ax * k), y: Math.round(y - c.ay * k), w: Math.round(c.canvas.width * k), h: Math.round(c.canvas.height * k) };
-    ctx.restore(); return 1;
+  window.arenaAnims = ANIMS;
+  const cache = new WeakMap();
+  window.arenaLayers = function (ent, isEnemy) {
+    let L = cache.get(ent);
+    if (!L) { L = [{ folder: isEnemy ? ENEMIES[hash(ent.name) % ENEMIES.length] : 'ArFreya', tint: null, alpha: 1 }]; cache.set(ent, L); }
+    return L;
   };
 })();
 </script>

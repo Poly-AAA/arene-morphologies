@@ -1,5 +1,14 @@
 # Versions
 
+## v0.54 (5 décembre 2026)
+**/jeu/ : nos persos au format des planches du jeu 2D.**
+- Au lieu de greffer notre propre système d'affichage, nos persos 3D (Freya, Quaternius homme, Monstre, Mécha) sont convertis au format exact des sprites du jeu d'origine : images de 128×128, 15 images par animation, 8 directions, mêmes noms d'animations (Idle, Walk, Run, Attack1-6, Kick, Special1, TakeDamage, Die…). Le moteur du jeu d'origine les charge et les dessine comme les siens.
+- Notre ancien moteur d'affichage n'est plus chargé dans /jeu/.
+- Mesure (téléphone simulé 6 fois plus lent, tour de l'adversaire) : environ 54 images/s, contre 40 pour le jeu d'origine sur la même mesure.
+- Limites : l'équipement ne change pas encore l'apparence (un look fixe par perso), et les sorts restent ceux du 2D (étape 3).
+- Outil de conversion : tools/bake2d.html.
+
+
 ## v0.53 (4 décembre 2026)
 **/jeu/ : allègement** (le jeu 2D d'origine tourne bien sur le Poco, c'est donc notre affichage qui coûte).
 - La taille de l'écran n'est plus relue à chaque image (ça forçait le navigateur à tout remesurer).
