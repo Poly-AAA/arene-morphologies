@@ -31,3 +31,16 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 | 11 | Tenues streetwear (pack Tajsensei) | gros | bloqué : même raison |
 | 12 | Démembrement : test sur Freya (peau découpée en segments, prothèse cyber) | gros | à faire |
 | 13 | Étape 2 : porter la boucle de combat du jeu 2D (avec les correctifs de l'issue #4) | très gros | à faire |
+
+## Décisions du 5 décembre 2026 (soir, à la voix)
+**Priorité maintenant** : avec Grok, rendre le combat et les animations nickel (rapports → corrections → mise à jour, sans redemander).
+
+**Ensuite : partie jouable jusqu'au niveau 20** (mode test inclus : gagner l'XP, choisir ses améliorations, acheter au marché normal et au marché noir).
+- **Panoplies** : chacune unique, avec sa propre combinaison d'éléments (ex. feu-air). Une même apparence peut servir deux fois avec des éléments différents (« feu R » et « feu O »). Les 38 panoplies du banc d'essai (nos pièces + couleurs) servent de base, recolorées au montage du perso.
+- **Bonus répartis du niveau 1 au niveau 20**, différents selon les voies. Au niveau 20, porter une panoplie entière ne doit pas être le meilleur choix : il faut se creuser la tête pour trouver l'équipement le plus méta.
+- **Anneaux, amulettes et accessoires** : plus tard.
+- **Caractéristiques** qui pèsent vraiment sur les sorts ; dégâts équilibrés sort par sort.
+- **Pas de mort définitive** : c'est le joueur qui choisit de supprimer ou de recommencer un perso. Sacrifier un perso de haut niveau donne un léger bonus au suivant (statistiques, peut-être de meilleurs sorts), sans déséquilibrer.
+- **Sorts** : sorts d'arme donnés par l'arme équipée (fait, v0.59) ; le reste = kit de départ tiré à l'ADN, puis 1 sort à choisir parmi 3 à chaque montée de niveau ; entraîneurs et marché noir pour les rares. Même règle en PvP.
+
+**Modes de jeu** : arène classée 1 contre 1 d'abord ; **extraction tactique** comme mode signature (Sou est intéressé, à définir ensemble). Battle royale et MOBA : non.
