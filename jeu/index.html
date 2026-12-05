@@ -7876,8 +7876,8 @@ var Roguelite = (() => {
     const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
     const tfx = (cx / (TILE_W / 2) + cy / (TILE_H / 2)) / 2, tfy = (cy / (TILE_H / 2) - cx / (TILE_W / 2)) / 2;
     const w = cam._w || 390, h = cam._h || 800, usableH = h - 330;   /* place prise par le HUD en haut et en bas */
-    const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 2.2);
-    const tsc = Math.max((cam.baseSc || 0.7) * 1.15, want);
+    const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 1.7);   /* v0.55 : au corps à corps, moins collé
+    const tsc = Math.min(1.7, Math.max((cam.baseSc || 0.7) * 1.3, want));   /* v0.55 : grille un peu plus grande */
     const k = ACAM.fx == null ? 1 : 0.08;
     ACAM.fx = ACAM.fx == null ? tfx : ACAM.fx + (tfx - ACAM.fx) * k; ACAM.fy = ACAM.fy == null ? tfy : ACAM.fy + (tfy - ACAM.fy) * k;
     ACAM.sc = ACAM.sc == null ? tsc : ACAM.sc + (tsc - ACAM.sc) * k;
@@ -10978,7 +10978,7 @@ var Roguelite = (() => {
     const pos = entityDrawPos(ent);
     const s = toScreen(pos.c, pos.r);
     const BODY_PX = 40;
-    let scale = (typeof CastFeel !== "undefined") ? CastFeel.tileScale(TILE_H, BODY_PX) : 1.22;
+    let scale = ((typeof CastFeel !== "undefined") ? CastFeel.tileScale(TILE_H, BODY_PX) : 1.22) * 1.15;   /* v0.55 : persos un peu plus grands */
     let squashX = 1, squashY = 1, lift = 0;
     if(ent.slide && ent.slide.kind === "leap" && typeof CastFeel !== "undefined"){
       const sq = CastFeel.landSquash(pos.u || 0);
