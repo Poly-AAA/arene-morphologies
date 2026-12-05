@@ -155,10 +155,12 @@
     return out;
   }
   window.arenaWeaponSpellsFor = (ent, isEnemy, raw) => weaponSpellIds(lookFor(ent || {}, !!isEnemy, raw));
+  const testAll = () => { try { return localStorage.getItem('arena_testall') === '1'; } catch (e) { return false; } };
   window.arenaPickedSpells = function (ent, raw) {
     const w = weaponSpellIds(lookFor(ent || {}, false, raw));
-    const ids = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id));
-    return [...w, ...ids].slice(0, 6).map(clone).filter(Boolean);
+    const own = testAll() ? null : new Set(window.arenaOwnedSpells ? window.arenaOwnedSpells() : []);
+    const ids = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id) && (!own || own.has(id)));
+    return [...new Set([...w, ...ids])].slice(0, 6).map(clone).filter(Boolean);   // sans doublon
   };
   window.arenaFoeSpells = function (f, raw, spells) {
     const keep = (spells || []).filter(s => { const id = s && (s.id || s); return id && !WEAPON_IDS.has(id); });
@@ -193,9 +195,20 @@
         const tx = document.createElement('div'); tx.textContent = w.length ? w.map(id => (clone(id) || {}).name).join(' · ') : 'Aucune arme équipée';
         const sm = document.createElement('small'); sm.textContent = 'Ils viennent de l’arme portée : 1 sort par main, 2 pour une arme à deux mains. Change d’arme dans « Perso et tenue » ou dans l’équipement.';
         tx.appendChild(sm); n.appendChild(tx); list.appendChild(n); }
+      { const h = document.createElement('h4'); h.textContent = 'Sorts appris'; list.appendChild(h);
+        const r = document.createElement('div'); r.className = 'row' + (testAll() ? ' on' : ''); const tx = document.createElement('div');
+        tx.textContent = testAll() ? 'Test : tous les sorts sont débloqués' : 'Seulement les sorts appris (1 nouveau sort par niveau)';
+        const sm = document.createElement('small'); sm.textContent = 'Touche pour ' + (testAll() ? 'revenir aux sorts appris' : 'tout débloquer, pour tester'); tx.appendChild(sm); r.appendChild(tx);
+        r.onclick = () => { try { localStorage.setItem('arena_testall', testAll() ? '0' : '1'); } catch (e) {} draw(); }; list.appendChild(r); }
+      { const h = document.createElement('h4'); h.textContent = 'Combos d’éléments'; list.appendChild(h);
+        const r = document.createElement('div'); r.className = 'row'; const tx = document.createElement('div');
+        tx.textContent = 'Huile + feu = EMBRASEMENT · Eau + éclair = ARC CONDUCTEUR · Feu puis éclair sur la même cible = PLASMA · Éclair sur du feu = TEMPÊTE DE FEU';
+        const sm = document.createElement('small'); sm.textContent = 'Huile au sol, sort de zone (eau), boule de feu, éclair'; tx.appendChild(sm); r.appendChild(tx); list.appendChild(r); }
+      const own = testAll() ? null : new Set(window.arenaOwnedSpells ? window.arenaOwnedSpells() : []);
       for (const [title, ids] of groups) {
+        const vis = ids.filter(id => !own || own.has(id)); if (!vis.length) continue;
         const h = document.createElement('h4'); h.textContent = title; list.appendChild(h);
-        for (const id of ids) { const s = all.find(x => x.id === id); if (!s) continue;
+        for (const id of vis) { const s = all.find(x => x.id === id); if (!s) continue;
           const row = document.createElement('div'); row.className = 'row' + (sel.includes(id) ? ' on' : '');
           const ic = document.createElement('i'); ic.textContent = icon(s);
           const tx = document.createElement('div'); tx.textContent = s.name;
@@ -237,7 +250,7 @@
     ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; ov.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); prevBox.hidden = tab !== 'tenue'; if (tab === 'tenue') { drawTenue(); preview(); } else draw(); });
     draw();
     ov.querySelector('.tir').onclick = () => { ov.remove(); if (window.arenaTirage) window.arenaTirage(true); };
-    ov.querySelector('.ok').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); if (touched && look) { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); lookCache = look; } } catch (e) {} ov.remove(); };
+    ov.querySelector('.ok').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); if (touched && look) { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); lookCache = look; } } catch (e) {} ov.remove(); const G1 = window.__careerBridge && window.__careerBridge.G; if (G1 && G1.turn && G1.turn !== 'over' && !document.getElementById('campFight') && window.arenaToast) window.arenaToast('Sorts, perso et tenue : appliqués au prochain combat', '#fbbf24'); };
   }
   window.arenaOpenPicker = openPicker;
   // Bouton « Mes sorts » dans le camp, à côté de « Lancer le prochain combat »

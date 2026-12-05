@@ -119,10 +119,18 @@
     else pfx('hitSpark', B[0], B[1], { flip, angle: 0, scale: sc });
   };
   // Esquive : petit saut de côté, puis retour (décalage appliqué au dessin du perso)
+  // + au contact : les deux persos s'écartent un peu pour qu'on voie toujours les deux
   window.arenaDrawOffset = function (ent) {
-    const d = ent && ent._arDodge; if (!d) return null;
-    const u = (performance.now() - d.t0) / 380; if (u >= 1) { ent._arDodge = null; return null; }
-    const k = Math.sin(u * Math.PI); return { x: d.side * 16 * k, y: -6 * k };
+    let x = 0, y = 0; const d = ent && ent._arDodge;
+    if (d) { const u = (performance.now() - d.t0) / 380; if (u >= 1) ent._arDodge = null; else { const k = Math.sin(u * Math.PI); x += d.side * 16 * k; y += -6 * k; } }
+    const g = G();
+    if (g && ent && ent.alive) for (const o of [g.player, g.enemy, ...(g.roster || [])]) {
+      if (!o || o === ent || !o.alive) continue;
+      const dc = ent.c - o.c, dr = ent.r - o.r; if (Math.abs(dc) + Math.abs(dr) > 2) continue;
+      const sx = (dc - dr) || (ent === g.player ? -1 : 1);   // en iso, l'écart horizontal vaut (c − r)
+      x += (sx > 0 ? 1 : -1) * (Math.abs(dc - dr) <= 1 ? 7 : 4);
+    }
+    return x || y ? { x, y } : null;
   };
 
   window.arenaFxDraw = function (ctx) {
@@ -149,6 +157,18 @@
         P.clearFrame(it.frame); it.fx.draw(it.frame); P.composite(it.frame, it.img.data, null);
         it.cx.putImageData(it.img, 0, 0);
         ctx.drawImage(it.c, Math.round(it.x - it.ox * it.sc), Math.round(it.y - it.oy * it.sc), it.w * it.sc, it.h * it.sc);
+      }
+    }
+    // dégâts prévus au-dessus de l'ennemi visé (avant de lancer)
+    const g = G();
+    if (g && g.armed && g.turn === 'player') {
+      const sp = (window.ARENA_SPELLS || []).find(x => x.id === g.armed);
+      if (sp && sp.dmg && sp.dmg[1]) for (const f of [g.enemy, ...(g.roster || [])]) {
+        if (!f || !f.alive || f === g.player || f.side === 'a' || !f._hb) continue;
+        const inRange = !g.targets || !g.targets.has || g.targets.has(f.c + ',' + f.r);
+        const txt = (inRange ? '' : '✕ ') + '≈' + sp.dmg[0] + '-' + sp.dmg[1] + ((sp.hits | 0) > 1 ? ' ×' + sp.hits : '') + (sp.prec ? ' · ' + sp.prec + ' %' : '');
+        ctx.save(); ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,16,24,.9)'; ctx.fillStyle = inRange ? '#ffe27a' : '#f87171';
+        const tx = (f._hb[0] + f._hb[2]) / 2, ty = f._hb[1] - 14; ctx.strokeText(txt, tx, ty); ctx.fillText(txt, tx, ty); ctx.restore();
       }
     }
     const cv = document.getElementById('arena');

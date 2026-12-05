@@ -1,5 +1,14 @@
 # Versions
 
+## v0.62 (6 décembre 2026) — la Ligue (division 1 « La Rue ») + retours de Grok (issue #8)
+- **Ligue** (bouton 🏆 dans le camp) : 16 combattants (toi + 15 rivaux IA avec nom, ADN, style de cerveau, qui montent de niveau pendant la saison), 15 journées, un match par journée contre un rival, les autres jouent entre eux. Victoire 3 points ; revanche gagnée +1 ; exploit contre un mieux classé +1. Classement (3 premiers montent, 3 derniers descendent), historique de tes matchs, provocations des rivaux, fin de saison et nouvelle saison.
+- **Progression jusqu'au niveau 20** sur la saison ; **à chaque niveau, un nouveau sort à choisir parmi 3**. La barre ne propose que les sorts appris (le 🧪 Mode test peut tout débloquer pour tester).
+- **Pas de mort définitive** : une défaite laisse le perso à 35 % de ses PV et lui coûte 10 % de son argent.
+- **Visée (Grok)** : les persos reprennent leur taille d'origine (ils étaient 15 % plus grands et se masquaient l'un l'autre en vue isométrique : un ennemi 2 cases derrière paraissait collé) ; au contact, les deux persos s'écartent un peu ; **dégâts prévus affichés au-dessus de l'ennemi** quand un sort est sélectionné (en rouge avec ✕ s'il est hors de portée ou sans ligne de vue).
+- **Caméra** : les deux combattants restent à l'écran (plus de plateau coupé).
+- Mode test : rappel des combos d'éléments ; message « appliqué au prochain combat » ; plus de sort en double dans la barre.
+
+
 ## v0.61 (5 décembre 2026) — équilibrage
 - **Même rendement pour tous** : les dégâts de chaque sort sont recalculés pour que la magie, le physique et les armes rapportent autant de dégâts par PA (4,4 au corps à corps, un peu moins avec la portée ; zone −15 %, recul −5 %, charge −10 % ; précision et nombre de coups comptés). **Armes à feu : −20 % en plus.**
 - **Améliorations à animations multiples** : palier 2 « Double frappe / Double tir » (l'animation est jouée 2 fois) ; nouveau palier 3 : « Triple frappe / Triple tir », « Rafale ×4 » pour les armes à feu (4 tirs), « Enchaînement », ou « Ultime » (animation la plus forte). Chaque coup en plus baisse un peu les dégâts par coup pour rester équilibré.

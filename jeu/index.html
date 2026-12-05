@@ -4846,6 +4846,12 @@ var Roguelite = (() => {
     hero.styleSum += hero.styleLast;
     if (hero.styleLast > hero.styleBest) hero.styleBest = hero.styleLast;
     if (!victory) {
+      if (typeof window !== "undefined" && window.ARENA_SPELLS) {   /* Arène : pas de mort définitive ; le perso se relève affaibli */
+        hero.pv = Math.max(1, Math.round(hero.pvMax * 0.35));
+        const lost = Math.floor((hero.gold | 0) * 0.1); hero.gold = Math.max(0, (hero.gold | 0) - lost);
+        recomputeVitals(hero);
+        return { ok: true, victory: false, dead: false, text: "Défaite. " + hero.name + " se relève avec " + hero.pv + " PV" + (lost ? " et perd " + lost + " ¥." : ".") };
+      }
       return finishDeath(state, report);
     }
     hero.wins += 1;
@@ -5203,6 +5209,7 @@ var Roguelite = (() => {
     G.turn = "player";
     var fightMode = state.fightMode === "equipe" ? "equipe" : "1v1";
     var enc = R.buildEncounter(state, fightMode, nextRng(), state._catalog);
+    if (window.arenaLeagueEncounter) { var le = window.arenaLeagueEncounter(state, R); if (le) enc = le; }   /* Arène : match de ligue contre un rival */
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
@@ -5274,6 +5281,7 @@ var Roguelite = (() => {
     }
     state._notice = settled;
     R.recomputeVitals(state.hero);
+    if (window.arenaLeagueAfter) { try { window.arenaLeagueAfter(kind, state, R); } catch (_e) {} }   /* Arène : résultat de ligue, XP, nouveaux sorts */
     save();
     holding = true;
     render();
@@ -7886,7 +7894,7 @@ var Roguelite = (() => {
     const w = cam._w || 390, h = cam._h || 800, usableH = h - 330;   /* place prise par le HUD en haut et en bas */
     const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 9);
     /* v0.55 : grille un peu plus grande (x1.3 du plateau entier), et au corps à corps on ne colle plus (x1.8 maxi) */
-    const base = cam.baseSc || 0.7, tsc = Math.min(base * 1.8, Math.max(base * 1.3, want));
+    const base = cam.baseSc || 0.7, tsc = Math.min(base * 1.8, Math.max(base * 1.1, want));   /* v0.62 : les deux persos restent à l'écran (plus de plateau coupé avec un combattant dans le coin) */
     const snap = ACAM.fx == null || ACAM._w !== w || ACAM._h !== h || ACAM._en !== G.enemy; ACAM._w = w; ACAM._h = h; ACAM._en = G.enemy;   /* nouvel écran ou nouveau combat : on se place direct, sans glisser */
     const k = snap ? 1 : 0.08;
     ACAM.fx = ACAM.fx == null ? tfx : ACAM.fx + (tfx - ACAM.fx) * k; ACAM.fy = ACAM.fy == null ? tfy : ACAM.fy + (tfy - ACAM.fy) * k;
@@ -11000,7 +11008,7 @@ var Roguelite = (() => {
     const pos = entityDrawPos(ent);
     const s = toScreen(pos.c, pos.r);
     const BODY_PX = 40;
-    let scale = ((typeof CastFeel !== "undefined") ? CastFeel.tileScale(TILE_H, BODY_PX) : 1.22) * 1.15;   /* v0.55 : persos un peu plus grands */
+    let scale = ((typeof CastFeel !== "undefined") ? CastFeel.tileScale(TILE_H, BODY_PX) : 1.22) * 1.0;   /* v0.55 : persos un peu plus grands */
     let squashX = 1, squashY = 1, lift = 0;
     if(ent.slide && ent.slide.kind === "leap" && typeof CastFeel !== "undefined"){
       const sq = CastFeel.landSquash(pos.u || 0);
@@ -28700,7 +28708,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=62"></script><script src="arena-fx.js?v=60"></script><script src="arena-ground.js?v=59"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=64"></script><script src="arena-fx.js?v=64"></script><script src="arena-ground.js?v=59"></script><script src="arena-league.js?v=64"></script>
 
 </body>
 </html>
