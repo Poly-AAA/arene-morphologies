@@ -5772,7 +5772,7 @@ var Roguelite = (() => {
 })(window);
 
 </script>
-<script src="arena-spells.js?v=60"></script>
+<script src="arena-spells.js?v=61"></script>
 </head>
 <body class="skin-d">
 <div class="crt" aria-hidden="true"></div>
@@ -9752,7 +9752,7 @@ var Roguelite = (() => {
       if(!G.enemy.alive || G.enemy.pv <= 0) return;
       /* Arène : une arme à feu peut rater (précision de l'arme moins 4 % par case au-delà de 1) ; la cible peut esquiver (10 %) */
       if(sp.prec){
-        const ch = Math.max(10, Math.min(95, (sp.prec|0) - 4 * Math.max(0, dist(G.player, G.enemy) - 1)));
+        const ch = Math.max(10, Math.min(90, (sp.prec|0) - 5 * Math.max(0, dist(G.player, G.enemy) - 1)));
         if(Math.random() * 100 >= ch){ rlFloat(G.enemy, "Raté (" + ch + " %)", "#CBD5E1", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, 0, hitIndex); }catch(_e){} return; }
       }
       if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
@@ -10542,6 +10542,10 @@ var Roguelite = (() => {
       return false;
     }
 
+    if(sp.prec){   /* Arène : les armes à feu de l'ennemi peuvent rater aussi */
+      const ch = Math.max(10, Math.min(90, (sp.prec|0) - 5 * Math.max(0, dist(e, p) - 1)));
+      if(Math.random() * 100 >= ch){ rlFloat(p, "Raté (" + ch + " %)", "#CBD5E1", "damage", 0); try{ if(window.arenaOnHit) window.arenaOnHit(e, p, sp, 0, 0); }catch(_e){} setStatus(e.name+" rate"); return false; }
+    }
     let dmg = 0;
     if(sp.dmg){
       dmg = sp.dmg[0] + Math.floor(Math.random()*Math.max(1, sp.dmg[1]-sp.dmg[0]+1));
@@ -28696,7 +28700,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=60"></script><script src="arena-fx.js?v=60"></script><script src="arena-ground.js?v=59"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=61"></script><script src="arena-fx.js?v=60"></script><script src="arena-ground.js?v=59"></script>
 
 </body>
 </html>

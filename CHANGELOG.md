@@ -1,5 +1,10 @@
 # Versions
 
+## v0.60 (5 décembre 2026)
+- **Attaque physique de l'arme**, en plus de ses sorts : frappe à l'épée, à l'espadon, au katana, à la hache, au marteau, coup de lame (dague, couteau), frappe à la hallebarde (portée 2), coup de crosse (armes à feu), frappe au bouclier. Elle passe en premier dans la barre.
+- **Armes à feu affaiblies** : dégâts baissés (pistolet 9-13, fusil 12-17, tir visé 16-21, rafale 3 × 5-8, coup par coup 8-11), précision baissée (pistolet 75 %, fusil 72 %, tir visé 85 %, rafale 58 %, coup par coup 70 %), −5 % par case au-delà de 1 (au lieu de −4 %), 90 % maximum ; rafale et tir visé : 1 tour de relance. **Les armes à feu ennemies peuvent rater aussi.**
+
+
 ## v0.59 (5 décembre 2026) — retours de Sou et de Grok (issue #7)
 - **Sorts d'arme donnés par l'arme équipée** : 1 sort par main, 2 pour une arme à deux mains (pistolet : tir ; fusil : tir + tir visé ; fusil d'assaut : rafale + coup par coup ; épée : coup d'épée ; espadon : taille + combo lourd ; katana : sabre + enchaînement ; hache : lancer ; marteau : coup de marteau + charge ; dague/couteau : coup de dague ; hallebarde : coup + lancer de lance ; bouclier en main gauche : coup de bouclier). Ils ne se choisissent plus à la main ; l'ennemi suit la même règle.
 - **Le héros ne disparaît plus au tir** : les planches des armes à feu étaient incomplètes (corps manquant), refaites. L'image rémanente turquoise et le flash blanc sont allégés : on voit toujours le perso.

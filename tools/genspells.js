@@ -55,13 +55,23 @@ const S = [
   ['ar_bouclier', 'Coup de bouclier', 'bouclier', 3, 1, [11, 15], 'terre', { effect: 'push', push: 2 }],
   ['ar_charge_bouclier', 'Charge bouclier', 'charge_bouclier', 4, 3, [14, 19], 'terre', { effect: 'glissade', slideTiles: 3, role: 'mobility' }],
   ['ar_parade', 'Parade', 'parade', 2, 0, null, 'terre', { type: 'shield', heal: [5, 8], shieldPct: 0.15, role: 'shield' }],
-  ['ar_pistolet', 'Tir au pistolet', 'pistolet_tir', 3, 5, [13, 18], 'feu', { prec: 85 }],
-  ['ar_fusil', 'Tir au fusil', 'fusil_tir', 4, 7, [17, 23], 'feu', { prec: 82 }],
-  ['ar_rafale', 'Rafale', 'assaut_tir', 5, 4, [9, 12], 'feu', { hits: 3, prec: 66 }],
-  ['ar_fusil_vise', 'Tir visé', 'fusil_tir', 5, 8, [22, 29], 'feu', { prec: 92 }],
-  ['ar_tir_assaut', 'Tir au coup par coup', 'assaut_tir', 3, 5, [11, 15], 'feu', { prec: 80 }],
+  ['ar_pistolet', 'Tir au pistolet', 'pistolet_tir', 3, 5, [9, 13], 'feu', { prec: 75 }],
+  ['ar_fusil', 'Tir au fusil', 'fusil_tir', 4, 7, [12, 17], 'feu', { prec: 72 }],
+  ['ar_rafale', 'Rafale', 'assaut_tir', 5, 4, [5, 8], 'feu', { hits: 3, prec: 58, cooldown: 1 }],
+  ['ar_fusil_vise', 'Tir visé', 'fusil_tir', 5, 8, [16, 21], 'feu', { prec: 85, cooldown: 1 }],
+  ['ar_tir_assaut', 'Tir au coup par coup', 'assaut_tir', 3, 5, [8, 11], 'feu', { prec: 70 }],
   ['ar_marteau', 'Coup de marteau', 'epee2h', 4, 1, [19, 26], 'terre', { effect: 'push', push: 1 }],
   ['ar_dague', 'Coup de dague', 'sabre', 2, 1, [10, 14], 'air'],
+  // attaque physique de l'arme (en plus de ses sorts)
+  ['ar_atk_epee', 'Frappe à l\'épée', 'epee1h', 3, 1, [12, 16], 'terre'],
+  ['ar_atk_espadon', 'Frappe à l\'espadon', 'epee2h', 4, 1, [15, 20], 'terre'],
+  ['ar_atk_katana', 'Frappe au katana', 'sabre', 3, 1, [12, 17], 'air'],
+  ['ar_atk_hache', 'Frappe à la hache', 'epee1h', 3, 1, [13, 17], 'terre'],
+  ['ar_atk_marteau', 'Frappe au marteau', 'epee2h', 4, 1, [16, 21], 'terre'],
+  ['ar_atk_dague', 'Coup de lame', 'sabre', 2, 1, [8, 12], 'air'],
+  ['ar_atk_hallebarde', 'Frappe à la hallebarde', 'hallebarde', 4, 2, [13, 18], 'terre'],
+  ['ar_atk_crosse', 'Coup de crosse', 'epee1h', 3, 1, [9, 13], 'terre'],
+  ['ar_atk_bouclier', 'Frappe au bouclier', 'bouclier', 2, 1, [7, 10], 'terre'],
   ['ar_grenade', 'Grenade', 'grenade', 4, 4, [14, 20], 'feu', { aoe: 1, los: false }],
   ['ar_sort', 'Sort direct', 'magie', 3, 5, [12, 17], 'eau'],
   ['ar_eclair', 'Éclair', 'magie2', 4, 5, [14, 20], 'air'],
@@ -75,9 +85,9 @@ const W = { epee1h: 'arme_epee', combo_epee: 'arme_epee', sabre: 'arme_epee', ch
   hallebarde: 'arme_hallebarde', lance: 'arme_hallebarde', lancer: 'arme_hache', bouclier: 'arme_bouclier', charge_bouclier: 'arme_bouclier', parade: 'arme_bouclier',
   pistolet_tir: 'arme_pistolet', fusil_tir: 'arme_fusil', assaut_tir: 'arme_assaut' };
 // Sorts donnés par l'arme équipée : 1 par main, 2 pour une arme à deux mains
-const WEAPON_SPELLS = { arme_pistolet: ['ar_pistolet'], arme_fusil: ['ar_fusil', 'ar_fusil_vise'], arme_assaut: ['ar_rafale', 'ar_tir_assaut'],
-  arme_epee: ['ar_epee'], arme_espadon: ['ar_epee2h', 'ar_epee_lourde'], cyborg_katana: ['ar_sabre', 'ar_combo_epee'], arme_hache: ['ar_lancer'],
-  arme_marteau: ['ar_marteau', 'ar_charge_epee'], arme_dague: ['ar_dague'], arme_couteau: ['ar_dague'], arme_hallebarde: ['ar_hallebarde', 'ar_lance'], arme_bouclier: ['ar_bouclier'] };
+const WEAPON_SPELLS = { arme_pistolet: ['ar_atk_crosse', 'ar_pistolet'], arme_fusil: ['ar_atk_crosse', 'ar_fusil', 'ar_fusil_vise'], arme_assaut: ['ar_atk_crosse', 'ar_rafale', 'ar_tir_assaut'],
+  arme_epee: ['ar_atk_epee', 'ar_epee'], arme_espadon: ['ar_atk_espadon', 'ar_epee2h', 'ar_epee_lourde'], cyborg_katana: ['ar_atk_katana', 'ar_sabre', 'ar_combo_epee'], arme_hache: ['ar_atk_hache', 'ar_lancer'],
+  arme_marteau: ['ar_atk_marteau', 'ar_marteau', 'ar_charge_epee'], arme_dague: ['ar_atk_dague', 'ar_dague'], arme_couteau: ['ar_atk_dague', 'ar_dague'], arme_hallebarde: ['ar_atk_hallebarde', 'ar_hallebarde', 'ar_lance'], arme_bouclier: ['ar_atk_bouclier', 'ar_bouclier'] };
 const SPELLS = S.map(([id, name, anim, cost, range, dmg, element, x]) => {
   const c = CAL[anim] || { fps: 15, hitDelay: 300 };
   const sp = { id, name, cost, range, minRange: range ? 1 : 0, line: false, los: true, dmg: dmg || [0, 0], anim, type: dmg ? 'damage' : 'buff', aoe: 0, element, animSeq: [], arena: 1,
