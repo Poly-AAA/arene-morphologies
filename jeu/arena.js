@@ -29,7 +29,16 @@
     if (/^Hair/i.test(folder)) return 'cheveux';
     return null;
   }
+  const LOOK_KEY = 'arena_tenue_v1';
+  const readLook = () => { try { return JSON.parse(localStorage.getItem(LOOK_KEY) || 'null'); } catch (e) { return null; } };
   function lookFor(ent, isEnemy, raw) {
+    const ov = !isEnemy ? readLook() : null;   // mode test : perso et tenue choisis à la main
+    if (ov && META && META[ov.body]) {
+      const m = META[ov.body], pick = {};
+      for (const [s, l] of Object.entries(ov.pick || {})) if (l && m.layers.includes(l)) pick[s] = l;
+      if (pick.tete && /casque/.test(pick.tete)) delete pick.cheveux;
+      return { body: ov.body, pick, sig: 'T' + ov.body + ':' + Object.keys(pick).sort().map(k => k + '=' + pick[k]).join(',') };
+    }
     const body = isEnemy ? ENEMY_BODIES[hash(ent.name) % ENEMY_BODIES.length] : 'freya';
     const m = META && META[body]; if (!m) return null;
     const bySlot = {}; for (const l of m.layers) { const s = m.slots[l]; if (s) (bySlot[s] = bySlot[s] || []).push(l); }
@@ -141,8 +150,11 @@
       + '#arenaPicker .list{flex:1;overflow-y:auto;padding:0 16px 24px;-webkit-overflow-scrolling:touch}#arenaPicker h4{margin:16px 0 6px;font-size:12px;color:#8a8070;text-transform:uppercase;letter-spacing:.04em}'
       + '#arenaPicker .row{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:#fff;margin-bottom:6px;border:2px solid transparent}#arenaPicker .row.on{border-color:#ea7020;background:#fff4ea}'
       + '#arenaPicker .row i{font-style:normal;font-size:22px;width:30px;text-align:center}#arenaPicker .row div{flex:1}#arenaPicker .row small{display:block;color:#8a8070;font-weight:500;font-size:12px}'
-      + '#arenaPicker button.ok{border:0;background:#ea7020;color:#fff;font:700 15px system-ui;border-radius:12px;padding:10px 16px}</style>'
-      + '<header><b>Mes sorts</b><button class="ok">OK</button></header><div class="sel"></div><div class="list"></div>';
+      + '#arenaPicker button.ok{border:0;background:#ea7020;color:#fff;font:700 15px system-ui;border-radius:12px;padding:10px 16px}'
+      + '#arenaPicker .tabs{flex:none;display:flex;gap:6px;padding:8px 16px}#arenaPicker .tabs button{flex:1;border:0;border-radius:10px;padding:9px;font:700 13px system-ui;background:#e9e2d6;color:#1d1b19}#arenaPicker .tabs button.on{background:#2b2a28;color:#fff}'
+      + '#arenaPicker .prev{flex:none;display:flex;justify-content:center;padding:4px 0;background:#2a2433}#arenaPicker .prev canvas{image-rendering:pixelated;width:192px;height:192px}'
+      + '#arenaPicker .chips{display:flex;flex-wrap:wrap;gap:6px}#arenaPicker .chips span{background:#fff;border:2px solid #e3dccf;border-radius:999px;padding:6px 10px;font-size:13px}#arenaPicker .chips span.on{border-color:#ea7020;background:#fff4ea}</style>'
+      + '<header><b>Mode test</b><button class="ok">OK</button></header><div class="tabs"><button data-t="sorts" class="on">Sorts</button><button data-t="tenue">Perso et tenue</button></div><div class="prev" hidden><canvas width="128" height="128"></canvas></div><div class="sel"></div><div class="list"></div>';
     document.body.appendChild(ov);
     const list = ov.querySelector('.list'), selBox = ov.querySelector('.sel');
     const icon = s => (window.arenaSpellIcon ? window.arenaSpellIcon(s.name, '✦') : '✦');
@@ -161,15 +173,51 @@
           row.onclick = () => { const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < 6) sel.push(id); draw(); };
           list.appendChild(row); } }
     }
+    // Onglet « Perso et tenue » : corps, puis une pièce par emplacement, avec l'aperçu du perso
+    const BODY_NAMES = { freya: 'Freya', q_homme: 'Quaternius homme', monster: 'Monstre', mecha: 'Mécha' };
+    const SLOT_NAMES = { cheveux: 'Cheveux', tete: 'Tête', torse: 'Haut', torse2: 'Plastron', robe: 'Robe', dessous: 'Dessous', epaules: 'Épaules', mains: 'Mains', dos: 'Dos', jambes: 'Bas', pieds: 'Pieds', arme: 'Arme', arme_g: 'Main gauche' };
+    const pretty = l => l.replace(/^(sw|reb|cyber|med|mon|bloc|free|md|freya|arme|cheveux|cyborg)_/, (m, p) => ({ sw: 'Streetwear ', reb: 'Rebelle ', cyber: 'Cyber ', med: 'Médiéval ', mon: 'Monstre ', bloc: 'Bloc ', free: 'Free ', md: '', freya: 'Freya ', arme: '', cheveux: 'Coupe ', cyborg: 'Cyborg ' }[p] || '')).replace(/_/g, ' ');
+    let look = readLook() || { body: 'freya', pick: {} }, tab = 'sorts', touched = false;
+    const prevBox = ov.querySelector('.prev'), pcv = prevBox.querySelector('canvas'), pg = pcv.getContext('2d'); pg.imageSmoothingEnabled = false;
+    let prevTok = 0;
+    async function preview() {
+      const m = META && META[look.body]; if (!m) return; const tok = ++prevTok;
+      const order = ['corps', ...DRAW.map(sl => look.pick[sl]).filter(l => l && m.layers.includes(l))];
+      const ims = await Promise.all(order.map(l => loadPng(BASE + look.body + '/' + l + '/Idle.png' + V)));
+      if (tok !== prevTok) return; pg.clearRect(0, 0, 128, 128);
+      const back = look.pick.dos && m.layers.includes(look.pick.dos) ? await loadPng(BASE + look.body + '/' + look.pick.dos + '/Idle.png' + V) : null;
+      if (back) pg.drawImage(back, 24, FW + 14, 80, 80, 0, 0, FW, FW);
+      for (const im of ims) if (im) pg.drawImage(im, 24, FW + 14, 80, 80, 0, 0, FW, FW);   // ligne 2 : de face, cadré sur le perso
+    }
+    function drawTenue() {
+      selBox.innerHTML = ''; list.innerHTML = ''; const m = META && META[look.body];
+      const chips = (title, items, isOn, onPick) => { const h = document.createElement('h4'); h.textContent = title; list.appendChild(h);
+        const box = document.createElement('div'); box.className = 'chips';
+        for (const [val, label] of items) { const c = document.createElement('span'); c.textContent = label; if (isOn(val)) c.className = 'on'; c.onclick = () => { touched = true; onPick(val); drawTenue(); preview(); }; box.appendChild(c); }
+        list.appendChild(box); };
+      chips('Perso', Object.keys(BODY_NAMES).filter(b => META && META[b]).map(b => [b, BODY_NAMES[b]]), v => v === look.body, v => { look = { body: v, pick: {} }; });
+      if (!m) return;
+      const bySlot = {}; for (const l of m.layers) { const sl = m.slots[l]; if (sl) (bySlot[sl] = bySlot[sl] || []).push(l); }
+      for (const sl of Object.keys(SLOT_NAMES)) { const opts = bySlot[sl]; if (!opts) continue;
+        chips(SLOT_NAMES[sl], [['', 'Aucun'], ...opts.map(l => [l, pretty(l)])], v => (look.pick[sl] || '') === v, v => { if (v) look.pick[sl] = v; else delete look.pick[sl]; }); }
+      const h = document.createElement('h4'); h.textContent = 'Revenir à l’équipement du jeu'; list.appendChild(h);
+      const r = document.createElement('div'); r.className = 'chips'; const c = document.createElement('span'); c.textContent = 'Utiliser l’équipement porté en jeu'; c.onclick = () => { look = null; try { localStorage.removeItem(LOOK_KEY); } catch (e) {} ov.remove(); }; r.appendChild(c); list.appendChild(r);
+    }
+    ov.querySelectorAll('.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.t; ov.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b)); prevBox.hidden = tab !== 'tenue'; if (tab === 'tenue') { drawTenue(); preview(); } else draw(); });
     draw();
-    ov.querySelector('.ok').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); } catch (e) {} ov.remove(); };
+    ov.querySelector('.ok').onclick = () => { try { localStorage.setItem(KEY, JSON.stringify(sel)); if (touched && look) localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (e) {} ov.remove(); };
   }
   window.arenaOpenPicker = openPicker;
   // Bouton « Mes sorts » dans le camp, à côté de « Lancer le prochain combat »
-  setInterval(() => {
+  setInterval(() => {   // en combat aussi : petit bouton rond (les changements comptent dès le combat suivant)
+    if (!document.getElementById('arenaPickFab') && document.body) {
+      const fb = document.createElement('button'); fb.id = 'arenaPickFab'; fb.type = 'button'; fb.textContent = '🧪'; fb.title = 'Mode test';
+      fb.style.cssText = 'position:fixed;right:14px;bottom:250px;z-index:60;width:46px;height:46px;border-radius:50%;border:0;background:#2b2a28;color:#fff;font-size:22px;box-shadow:0 2px 8px rgba(0,0,0,.3)';
+      fb.onclick = openPicker; document.body.appendChild(fb);
+    }
     const f = document.getElementById('campFight');
     if (f && !document.getElementById('arenaPickBtn')) {
-      const b = document.createElement('button'); b.type = 'button'; b.id = 'arenaPickBtn'; b.textContent = '🗡️ Mes sorts';
+      const b = document.createElement('button'); b.type = 'button'; b.id = 'arenaPickBtn'; b.textContent = '🧪 Mode test : sorts, perso, tenue';
       b.style.cssText = 'margin-bottom:8px;width:100%;background:#2b2a28;color:#fff;border:0;border-radius:14px;padding:12px;font:700 15px system-ui';
       b.onclick = openPicker; f.parentNode.insertBefore(b, f);
     }

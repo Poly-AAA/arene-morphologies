@@ -1,5 +1,9 @@
 # Versions
 
+## v0.57 (5 décembre 2026) — mode test
+- **Mode test** (bouton 🧪 en combat, et « 🧪 Mode test » dans le camp) : onglet **Sorts** (les 6 emportés) et onglet **Perso et tenue** (Freya, Quaternius homme, Monstre ou Mécha, puis une pièce par emplacement : cheveux, tête, haut, plastron, robe, dessous, épaules, mains, dos, bas, pieds, arme), avec l'aperçu du perso. « Utiliser l'équipement porté en jeu » revient à l'équipement du jeu. Les changements comptent dès le combat suivant.
+
+
 ## v0.56 (5 décembre 2026) — nos sorts, notre équipement et nos effets dans le combat
 - **Nos 47 sorts remplacent ceux du jeu 2D**, chacun avec son animation 3D : mains nues (jab, direct, crochet, boxe, frappe, projection, griffe), coups de pied et capoeira (pied D/G, retourné, armada, chapa, capoeira), breakdance (swipes, flair, 1990, final, freeze), acrobaties (roulade, aú, backflip, grand saut, téléportation), armes blanches (épée, espadon, sabre, combos, hallebarde, lance, hache, bouclier, parade), armes à feu (pistolet, fusil, rafale, grenade), magie (sort direct, éclair, zone, boule de feu, invocation). L'IA ennemie les utilise aussi.
 - **Bouton « 🗡️ Mes sorts » dans le camp** : on choisit les 6 sorts emportés en combat.
