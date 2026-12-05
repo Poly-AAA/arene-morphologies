@@ -3317,7 +3317,8 @@ var Roguelite = (() => {
     if (!hero) return false;
     const next = pickKit(prepareCatalog(catalog), mulberry32(((hero.seed || 1) ^ 0x5a5a5a5a) >>> 0), hero.gene || 1, hero.elements || ["terre"]);
     const prev = hero.spells || [];
-    const kept = prev.filter(isHandmadeSpell);
+    const inCat = new Set((catalog || []).map((s) => s && s.id));
+    const kept = prev.filter((s) => isHandmadeSpell(s) && (!window.ARENA_SPELLS || inCat.has(s.id)));   /* Arène : on oublie les anciens sorts 2D */
     const have = new Set(kept.map((s) => s.id));
     let filled = false;
     next.forEach((s) => {
@@ -5205,6 +5206,7 @@ var Roguelite = (() => {
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
+    if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells();   /* Arène : les sorts choisis dans « Mes sorts » */
     b.rlApply({
       mode: enc.mode,
       size: enc.size,
@@ -5769,6 +5771,7 @@ var Roguelite = (() => {
 })(window);
 
 </script>
+<script src="arena-spells.js?v=56"></script>
 </head>
 <body class="skin-d">
 <div class="crt" aria-hidden="true"></div>
@@ -6256,7 +6259,7 @@ var Roguelite = (() => {
     if(!spellEvo[id]) spellEvo[id] = { tiersTaken:0, evo:{} };
     return spellEvo[id];
   }
-  function customSpellById(id){ return customSpells.find(s=>s.id===id) || null; }
+  function customSpellById(id){ const A = window.ARENA_SPELLS; if(A){ const s = A.find(x=>x.id===id); if(s) return s; } return customSpells.find(s=>s.id===id) || null; }   /* Arène : nos sorts d'abord */
   function isGeneratedSpellRecord(s){
     if(!s || !s.id) return true;
     if(s.generated) return true;
@@ -7453,6 +7456,7 @@ var Roguelite = (() => {
   function loadImg(folderName, anim){
     const key = folderName+"/"+anim;
     if(cache.has(key)) return Promise.resolve(cache.get(key));
+    if(/^M\d+$/.test(folderName)){ if(window.arenaNeed) window.arenaNeed(folderName, anim); return Promise.resolve(null); }   /* Arène : planches assemblées par arena.js, à la demande */
     if(cacheP.has(key)) return cacheP.get(key);
     const p = new Promise((resolve)=>{
       const decoded = (im)=>{ (im.decode ? im.decode().catch(()=>{}) : Promise.resolve()).then(()=>{ cache.set(key, im); resolve(im); }); };
@@ -7510,6 +7514,7 @@ var Roguelite = (() => {
     return p;
   }
   function getImg(folderName, anim){ return cache.get(folderName+"/"+anim)||null; }
+  window.__arenaSheets = { put(k, im){ cache.set(k, im); cacheP.delete(k); } };
 
   /* v3.5.5 Connecteur de calques :
      - Coupe de cheveux persistante (slot hair), posée SOUS la coiffe : body < hair < hat
@@ -9744,6 +9749,12 @@ var Roguelite = (() => {
 
     const applyOneHit = (hitIndex, hitStep)=>{
       if(!G.enemy.alive || G.enemy.pv <= 0) return;
+      /* Arène : une arme à feu peut rater (précision de l'arme moins 4 % par case au-delà de 1) ; la cible peut esquiver (10 %) */
+      if(sp.prec){
+        const ch = Math.max(10, Math.min(95, (sp.prec|0) - 4 * Math.max(0, dist(G.player, G.enemy) - 1)));
+        if(Math.random() * 100 >= ch){ rlFloat(G.enemy, "Raté (" + ch + " %)", "#CBD5E1", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, 0, hitIndex); }catch(_e){} return; }
+      }
+      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); try{ playAnim(G.enemy, "Rolling"); }catch(_e){} return; }
       let dmg = dmgEach;
       let absorbed = 0;
       if(G.enemy.shield>0){ absorbed=Math.min(G.enemy.shield,dmg); G.enemy.shield-=absorbed; dmg-=absorbed; }
@@ -9751,6 +9762,7 @@ var Roguelite = (() => {
       G.enemy.pv = Math.max(0, Math.min(G.enemy.pvMax, G.enemy.pv - dmg));
       if(absorbed) rlFloat(G.enemy, String(absorbed), null, "shield", hitIndex);
       if(dmg) rlFloat(G.enemy, "-"+dmg, null, "damage", hitIndex);
+      try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, dmg, hitIndex); }catch(_e){}
       total += dmg;
       try{ triggerMerakiImpact(G.player, G.enemy, sp, dmg); }catch(_e){ G.enemy.flash = performance.now()+180; }
       if(G.enemy.pv<=0){
@@ -10550,6 +10562,7 @@ var Roguelite = (() => {
     const popHit = ()=>{
       if(absorbed) rlFloat(p, String(absorbed), null, "shield", 0);
       if(dmg) rlFloat(p, "-"+dmg, null, "damage", 0);
+      try{ if(window.arenaOnHit) window.arenaOnHit(e, p, sp, dmg, 0); }catch(_e){}
       triggerMerakiImpact(e, p, sp, dmg);
       const face = reactionFace(p, e);
       if(p.pv<=0) startReaction(p, "ko", { ko:true, faceDir: face });
@@ -11050,7 +11063,6 @@ var Roguelite = (() => {
 
     if(window.arenaLayers){   /* Arène : nos persos, au format des planches 2D ; toutes leurs animations chargées dès leur apparition */
       layers = window.arenaLayers(ent, isEnemy, layers);
-      if(ent._arPre !== layers[0].folder){ ent._arPre = layers[0].folder; for(const an of window.arenaAnims) loadImg(layers[0].folder, an); }
     }
     ctx.imageSmoothingEnabled=false;
     let drawn=0;
@@ -11606,6 +11618,7 @@ var Roguelite = (() => {
     for(const o of ents){
       drawEntity(o.e, o.enemy, o.clone ? {clone:true, alpha:o.e.alpha||0.42} : null);
     }
+    if(window.arenaFxDraw) window.arenaFxDraw(ctx);   /* Arène : nos effets (étincelles, tirs, magie) */
     drawAimMarks();
     const nowDraw = performance.now();
     (G.floats||[]).forEach(f=>{
@@ -12548,7 +12561,7 @@ var Roguelite = (() => {
       pushEntityAway: pushEntityAway,
       unitAtCell: unitAtCell,
       el: el,
-      spells: function(){ return customSpells; },
+      spells: function(){ return window.ARENA_SPELLS || customSpells; },   /* Arène : le catalogue, ce sont nos sorts */
       spriteBase: BASE_LOCAL,
       cam: cam,
       toScreen: toScreen,
@@ -28668,7 +28681,10 @@ html.dark #camp.ios-camp .cs-row,html.dark #camp.ios-camp .cs-toggle{border-bott
 /* v0.55 : une icône par sort, choisie d'après son nom (provisoire, en attendant les icônes dessinées par Grok) */
 window.arenaSpellIcon = function (label, fallback) {
   const L = String(label || '').toLowerCase();
-  const T = [[/càc|cac/, '⚔️'], [/pied|kick/, '🦶'], [/roulade|esquive/, '🌀'], [/glissade|glisse/, '💨'], [/brise|os/, '🦴'], [/double/, '✌️'], [/uppercut|poing|coup brut|jab|crochet/, '👊'],
+  const T = [[/pistolet/, '🔫'], [/fusil|rafale/, '🎯'], [/grenade/, '💣'], [/boule de feu/, '🔥'], [/téléport/, '✨'], [/invocation/, '👥'], [/sort direct/, '🔮'], [/sort de zone/, '💫'],
+    [/hallebarde|lance/, '🔱'], [/hache/, '🪓'], [/bouclier|parade/, '🛡️'], [/épée|sabre|taille|combo lourd/, '🗡️'], [/armada|chapa|capoeira/, '🌪️'], [/aú|backflip|grand saut/, '🤸'],
+    [/swipes|flair|1990|breakdance|freeze/, '🕺'], [/retourné/, '🦵'], [/projection/, '🤼'], [/griffe/, '🐾'], [/frappe puissante/, '💥'], [/jab|direct|crochet|boxe|rafale de coups/, '👊'],
+    [/càc|cac/, '⚔️'], [/pied|kick/, '🦶'], [/roulade|esquive/, '🌀'], [/glissade|glisse/, '💨'], [/brise|os/, '🦴'], [/double/, '✌️'], [/uppercut|poing|coup brut|jab|crochet/, '👊'],
     [/peau|égide|bouclier|aegis/, '🛡️'], [/éclair|foudre|décharge|scramble/, '⚡'], [/feu|brasier|orbe|dragon|souffle/, '🔥'], [/explos|détonation|mine|croix/, '💥'], [/soin|bénédiction|lumière/, '💚'],
     [/tempête|céleste|bond/, '🌪️'], [/ombre|voile|brume|pas de/, '🌫️'], [/runique|rune|flèche|trait/, '🏹'], [/lame|spectrale/, '🗡️'], [/titan|lourde|sanglier|charge/, '🐗'], [/maléfice|emprise|brisure|âme/, '💀'],
     [/sosie|familier|totem/, '👥'], [/faille|échange|téléport/, '🔀'], [/œil|faucon/, '👁️'], [/ivresse/, '🍺'], [/tellurique|poussée/, '🪨'], [/étreinte|arcanique/, '🔮'], [/lunatique|éclat/, '🌙'], [/frappe/, '👊']];
@@ -28676,24 +28692,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script>
-/* Arène : nos persos 3D convertis au format exact des planches du jeu 2D (128x128, 15 images, 8 directions).
-   Le jeu les charge et les dessine comme les siens : même moteur, même fluidité. */
-(function () {
-  const ANIMS = ['Idle','Walk','Run','Rolling','Slide','Attack1','Attack2','Attack3','Attack4','Attack5','Attack6','AttackRun','AttackRun2','Kick','Special1','Taunt','TakeDamage','Die'];
-  const ACTORS = ['ArFreya', 'ArHomme', 'ArMonstre', 'ArMecha'], ENEMIES = ['ArHomme', 'ArMonstre', 'ArMecha'];
-  const S = window.KINTSUGI_INLINE_SHEETS || (window.KINTSUGI_INLINE_SHEETS = {});
-  for (const f of ACTORS) for (const a of ANIMS) S[f + '/' + a] = '../sprites2d/' + f + '/' + a + '.png?v=1';
-  function hash(str) { let h = 0; for (const c of String(str || '')) h = (h * 31 + c.charCodeAt(0)) | 0; return Math.abs(h); }
-  window.arenaAnims = ANIMS;
-  const cache = new WeakMap();
-  window.arenaLayers = function (ent, isEnemy) {
-    let L = cache.get(ent);
-    if (!L) { L = [{ folder: isEnemy ? ENEMIES[hash(ent.name) % ENEMIES.length] : 'ArFreya', tint: null, alpha: 1 }]; cache.set(ent, L); }
-    return L;
-  };
-})();
-</script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=56"></script><script src="arena-fx.js?v=56"></script>
 
 </body>
 </html>

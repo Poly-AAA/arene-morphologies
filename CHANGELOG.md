@@ -1,5 +1,16 @@
 # Versions
 
+## v0.56 (5 décembre 2026) — nos sorts, notre équipement et nos effets dans le combat
+- **Nos 47 sorts remplacent ceux du jeu 2D**, chacun avec son animation 3D : mains nues (jab, direct, crochet, boxe, frappe, projection, griffe), coups de pied et capoeira (pied D/G, retourné, armada, chapa, capoeira), breakdance (swipes, flair, 1990, final, freeze), acrobaties (roulade, aú, backflip, grand saut, téléportation), armes blanches (épée, espadon, sabre, combos, hallebarde, lance, hache, bouclier, parade), armes à feu (pistolet, fusil, rafale, grenade), magie (sort direct, éclair, zone, boule de feu, invocation). L'IA ennemie les utilise aussi.
+- **Bouton « 🗡️ Mes sorts » dans le camp** : on choisit les 6 sorts emportés en combat.
+- **L'équipement se voit sur les persos** : chaque perso est assemblé couche par couche (corps, vêtements, cheveux, arme) à partir de nos pièces 3D. Chaque panoplie du jeu correspond à une de nos tenues ; un casque cache les cheveux ; la cape passe devant ou derrière selon le sens.
+- **Règle des armes** : l'arme en main change selon le sort (pistolet pour un tir, épée pour un coup d'épée, bouclier pour la parade) ; mains vides pour les coups de poing, de pied et la magie.
+- **Améliorations** : chaque sort a 2 paliers de 3 choix (dégâts, PA, portée, repousse, double frappe, perforant, finisseur) ; certains choix passent à une animation plus forte de la même famille.
+- **Armes à feu qui ratent** (précision de l'arme moins la distance) et **esquive** de la cible (10 %).
+- **Effets** du banc d'essai : étincelles et coups sourds, entailles d'épée, éclair de bouche et traçante, boule de feu, éclair, sorts de zone par élément, grenade, flash blanc, secousse sur les gros coups.
+- Technique : pour garder la fluidité, les couches d'un perso sont assemblées en une seule planche par animation, une fois, au début du combat (le moteur n'a qu'une image à dessiner par perso). Planches en palette (moins de 256 couleurs) : 5 fois plus légères, sans perte.
+
+
 ## v0.55 (5 décembre 2026) — fin de l'étape 1 (retours de Sou et de Grok, issue #6)
 - Persos 15 % plus grands, grille de départ plus grande (l'espace sur les côtés servira au décor).
 - Caméra : au corps à corps, elle ne colle plus (zoom limité) ; à chaque nouveau combat elle se place directement au même cadrage, sans partir d'un gros plan ou d'une vue de loin.

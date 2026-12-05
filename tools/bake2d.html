@@ -5,7 +5,10 @@ const FW = 128, FH = 128, COLS = 15, FOOT_Y = 88, S = 0.6;
 const ROWDIR = [2,3,4,5,6,7,0,1];             // ligne r de la planche = direction de jeu ROWDIR[r]
 window.ready = (async () => {
   let src = await (await fetch('../sprites-engine.js')).text();
-  src = src.replace("for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) og.drawImage(comp, ox, oy);", "");  // contour refait après réduction
+  src = src.replace("for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) og.drawImage(comp, ox, oy);", "");
+  src = src.replace("cg.clearRect(0, 0, comp.width, comp.height);", "if (a.only) { const keep = new Set(a.only); for (let i = order.length - 1; i >= 0; i--) if (!keep.has(order[i])) order.splice(i, 1); }\n  cg.clearRect(0, 0, comp.width, comp.height);");
+  src = src.replace("const order = [", "let order = [");
+  src = src.replace("a.pieces.join(','),", "a.pieces.join(',') + '#' + (a.only || []).join(','),");  // contour refait après réduction
   (0, eval)(src);
 })();
 window.bake = async (body, pieces, anim, loop) => {
@@ -35,5 +38,36 @@ window.bake = async (body, pieces, anim, loop) => {
   og.globalCompositeOperation = 'source-in'; og.fillStyle = '#120e1a'; og.fillRect(0, 0, o.width, o.height);
   og.globalCompositeOperation = 'source-over'; og.drawImage(cv, 0, 0);
   return { url: o.toDataURL('image/png'), n, anim: a.anim };
+};
+
+// Couches séparées : pour un corps et une animation, une planche par couche (le corps nu, puis chaque pièce)
+window.bakeLayers = async (body, layers, anim, loop) => {
+  const AS = window.ArenaSprites, ix = AS.IDX[body] || (await AS.loadBody(body), AS.IDX[body]);
+  const skin = Object.keys(ix.layers).filter(l => l.startsWith('peau'));
+  const res = {};
+  const realAnim = AS.resolve(body, anim);
+  for (const L of layers) {
+    const a = L === 'corps' ? { body, pieces: [], only: skin, anim: realAnim, dir: 0, t: 0 } : { body, pieces: [L], only: [L], anim: realAnim, dir: 0, t: 0 };
+    await AS.preload(a);
+    const n = AS.frames(a);
+    const cv = document.createElement('canvas'); cv.width = FW * COLS; cv.height = FH * 8;
+    const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; let any = false;
+    for (let r = 0; r < 8; r++) { a.dir = (12 - ROWDIR[r]) % 8;
+      for (let c = 0; c < COLS; c++) {
+        const f = loop ? Math.floor(c * n / COLS) : Math.round(c * (n - 1) / (COLS - 1));
+        let out = null; for (let k = 0; k < 40 && !(out = AS.composite(a, f)); k++) await new Promise(z => setTimeout(z, 30));
+        if (!out) continue;
+        g.save(); g.beginPath(); g.rect(c * FW, r * FH, FW, FH); g.clip();
+        g.drawImage(out.canvas, Math.round(c * FW + FW / 2 - out.ax * S), Math.round(r * FH + FOOT_Y - out.ay * S), Math.round(out.canvas.width * S), Math.round(out.canvas.height * S));
+        g.restore(); } }
+    const d = g.getImageData(0, 0, cv.width, cv.height).data; for (let i = 3; i < d.length; i += 4) if (d[i]) { any = true; break; }
+    if (!any) continue;
+    const o = document.createElement('canvas'); o.width = cv.width; o.height = cv.height; const og = o.getContext('2d');
+    for (const [x, y] of [[1,0],[-1,0],[0,1],[0,-1]]) og.drawImage(cv, x, y);
+    og.globalCompositeOperation = 'source-in'; og.fillStyle = '#120e1a'; og.fillRect(0, 0, o.width, o.height);
+    og.globalCompositeOperation = 'source-over'; og.drawImage(cv, 0, 0);
+    res[L] = o.toDataURL('image/png');
+  }
+  return res;
 };
 </script>
