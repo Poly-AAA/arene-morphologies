@@ -64,6 +64,7 @@ const S = [
   ['ar_zone', 'Sort de zone', 'magie_zone', 4, 4, [11, 16], 'eau', { aoe: 1 }],
   ['ar_boule_feu', 'Boule de feu', 'boule_feu', 4, 5, [15, 21], 'feu'],
   ['ar_teleport', 'Téléportation', 'teleport', 3, 4, null, 'air', { type: 'buff', effect: 'roulade', minRange: 0, los: false, role: 'mobility' }],
+  ['ar_huile', 'Huile au sol', 'grenade', 2, 4, [2, 4], 'terre', { aoe: 1, los: false, desc: 'Répand de l’huile sous la cible et autour. Le feu dessus : embrasement.' }],
   ['ar_invoc', 'Invocation', 'invoc', 5, 0, null, 'eau', { type: 'summon', effect: 'summon' }],
 ];
 const W = { epee1h: 'arme_epee', combo_epee: 'arme_epee', sabre: 'arme_epee', charge_epee: 'arme_epee', epee2h: 'arme_espadon', epee_lourde: 'arme_espadon', tranche: 'arme_espadon',
@@ -83,6 +84,6 @@ const GROUPS = [['Mains nues', ['punch', 'ar_direct', 'ar_crochet', 'ar_boxe', '
   ['Acrobaties et déplacements', ['roulade', 'ar_au', 'ar_backflip', 'ar_grand_saut', 'ar_teleport']],
   ['Armes blanches', ['ar_epee', 'ar_epee2h', 'ar_combo_epee', 'ar_epee_lourde', 'ar_tranche', 'ar_sabre', 'ar_charge_epee', 'ar_hallebarde', 'ar_lance', 'ar_lancer', 'ar_bouclier', 'ar_charge_bouclier', 'ar_parade']],
   ['Armes à feu', ['ar_pistolet', 'ar_fusil', 'ar_rafale', 'ar_grenade']],
-  ['Magie', ['ar_sort', 'ar_eclair', 'ar_zone', 'ar_boule_feu', 'ar_invoc']]];
+  ['Magie et éléments', ['ar_sort', 'ar_eclair', 'ar_zone', 'ar_boule_feu', 'ar_huile', 'ar_invoc']]];
 fs.writeFileSync(R + 'jeu/arena-spells.js', '/* Généré par tools : nos sorts, faits avec nos animations 3D converties au format du jeu */\nwindow.ARENA_CAL = ' + JSON.stringify(CAL) + ';\nwindow.ARENA_SPELLS = ' + JSON.stringify(SPELLS) + ';\nwindow.ARENA_GROUPS = ' + JSON.stringify(GROUPS) + ';\n');
 console.log(SPELLS.length, Object.keys(CAL).length, JSON.stringify(CAL.armada), JSON.stringify(CAL.Idle));

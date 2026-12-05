@@ -1,5 +1,11 @@
 # Versions
 
+## v0.58 (5 décembre 2026) — éléments au sol et combos d'éléments
+- **Éléments au sol** dans le vrai combat : huile (nouveau sort « Huile au sol »), eau (sorts d'eau), feu (boule de feu, grenade, zone de feu), électricité. Ils durent quelques tours puis s'évaporent ; le feu brûle qui se tient dessus au début de chaque tour ; l'eau éteint le feu.
+- **Combos** : feu sur huile → **EMBRASEMENT** (toute la nappe reliée prend feu) ; électricité sur eau → **ARC CONDUCTEUR** (toute l'eau reliée électrifiée) ; feu puis électricité sur la même cible → **PLASMA** ; éclair d'air sur du feu → **TEMPÊTE DE FEU** (le feu s'étend).
+- Pour essayer : 🧪 Mode test → Sorts → Huile au sol + Boule de feu, ou Sort de zone (eau) + Éclair.
+
+
 ## v0.57 (5 décembre 2026) — mode test
 - **Mode test** (bouton 🧪 en combat, et « 🧪 Mode test » dans le camp) : onglet **Sorts** (les 6 emportés) et onglet **Perso et tenue** (Freya, Quaternius homme, Monstre ou Mécha, puis une pièce par emplacement : cheveux, tête, haut, plastron, robe, dessous, épaules, mains, dos, bas, pieds, arme), avec l'aperçu du perso. « Utiliser l'équipement porté en jeu » revient à l'équipement du jeu. Les changements comptent dès le combat suivant.
 

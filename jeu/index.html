@@ -5771,7 +5771,7 @@ var Roguelite = (() => {
 })(window);
 
 </script>
-<script src="arena-spells.js?v=56"></script>
+<script src="arena-spells.js?v=59"></script>
 </head>
 <body class="skin-d">
 <div class="crt" aria-hidden="true"></div>
@@ -11604,6 +11604,7 @@ var Roguelite = (() => {
       tileDiamond(G.hover.c, G.hover.r, "rgba(61,61,58,0.12)", "rgba(61,61,58,0.55)");
     }
 
+    if(window.arenaGroundDraw){ window.__arToScreen = toScreen; window.arenaGroundDraw(ctx, toScreen, TILE_W, TILE_H); }   /* Arène : éléments au sol */
     const ents=[];
     const roster = G.roster || [];
     const enemyInRoster = G.enemy && roster.indexOf(G.enemy)>=0;
@@ -28692,7 +28693,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=58"></script><script src="arena-fx.js?v=57"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=59"></script><script src="arena-fx.js?v=59"></script><script src="arena-ground.js?v=59"></script>
 
 </body>
 </html>

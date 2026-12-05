@@ -26,8 +26,11 @@
   const chest = e => { const h = e && e._hb; return h ? [(h[0] + h[2]) / 2, h[1] + (h[3] - h[1]) * 0.42] : null; };
   const feet = e => { const h = e && e._hb; return h ? [(h[0] + h[2]) / 2, h[3] - 4] : null; };
 
+  window.arenaFxAt = function (name, c, r) { const ts = window.__arToScreen; if (!ts) return; const p = ts(c, r); pfx(name, p.x, p.y - 6, { life: 1 }); };
   window.arenaOnHit = function (caster, target, sp, dmg) {
     if (!sp || !caster || !target) return;
+    if (dmg > 0 && window.arenaGroundHit) { try { window.arenaGroundHit(caster, target, sp); } catch (e) {} }
+    if (sp.id === 'ar_huile') { const F0 = feet(target); if (F0) pfx('splash', F0[0], F0[1], { palette: ['#000000', '#120e1a', '#2a2433', '#4a4068', '#7a70a0', '#b8b0d8', '#e8e4f8', '#ffffff', '#ffffff'] }); return; }
     const a = sp.anim || '', A = chest(caster), B = chest(target), F = feet(target); if (!A || !B) return;
     const el = RAMP[sp.element] ? sp.element : 'feu', flip = B[0] < A[0], an = Math.atan2(B[1] - A[1], Math.abs(B[0] - A[0]));
     if (dmg > 0) target.flash = performance.now() + 110;       // flash blanc (silhouette blanche du moteur)
