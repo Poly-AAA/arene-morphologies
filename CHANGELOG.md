@@ -1,5 +1,9 @@
 # Versions
 
+## v0.81 (6 décembre 2026) — demande de Sou
+- **−1 PA vraiment utilisable** : le bouton du sort se grisait encore selon l'ancien coût (Boule de feu améliorée à 3 PA restait grisée avec 3 PA → un seul lancer par tour avec 6 PA). Le grisage, l'attaque du bouton ● et le journal utilisent maintenant le coût amélioré : 2 Boules de feu par tour avec 6 PA (vérifié).
+
+
 ## v0.80 (6 décembre 2026) — demande de Sou
 - **Amélioration « Rapide (−1 PA) » visible** : le coût affiché dans la barre de sorts (et dans le journal « F1 2 PA ») tient compte des améliorations. Le PA retiré au lancement était déjà le bon, mais la barre montrait toujours l'ancien coût, d'où l'impression que ça ne marchait pas. Les cases jaunes et l'attaque automatique utilisent aussi le vrai coût.
 

@@ -9777,7 +9777,7 @@ var Roguelite = (() => {
     faceToward(G.player, G.enemy.c, G.enemy.r);
     G.player.pa -= cost;
     exploMarkCast(sp);
-    const label = (G.armedSlot?G.armedSlot.label+" · ":"")+sp.name;
+    const label = (G.armedSlot?String(G.armedSlot.label).replace(/\d+ PA/, cost+" PA")+" · ":"")+sp.name;
     G.lastHit = G.enemy;
     G.armed=null; G.armedSlot=null;
     releaseAim();
@@ -10373,7 +10373,7 @@ var Roguelite = (() => {
     { const foes = [G.enemy, ...(G.roster||[])].filter(u => u && u.alive && u !== G.player && u.side !== "a" && u !== G.clone).sort((a,b)=> (Math.abs(a.c-G.player.c)+Math.abs(a.r-G.player.r)) - (Math.abs(b.c-G.player.c)+Math.abs(b.r-G.player.r)));
       if(foes[0] && smartArm(foes[0])) return; }
     const bar = G.spellBar.length ? G.spellBar : refreshSpellBar();
-    const slot = bar.find(s=>!s.locked && s.spellId && spellById(s.spellId) && G.player.pa>=spellById(s.spellId).cost)
+    const slot = bar.find(s=>!s.locked && s.spellId && spellById(s.spellId) && G.player.pa>=spellCostNow(spellById(s.spellId)))
       || bar.find(s=>!s.locked && s.spellId);
     if(!slot){ setStatus("Aucun sort"); return; }
     armSlot(slot);
@@ -11024,7 +11024,7 @@ var Roguelite = (() => {
         line.textContent = exploCdLabel(sp) || mark.ch;
         b.className = ((G.armed===sp.id && G.armedSlot && G.armedSlot.slot===slot.slot) ? "on " : "") + mark.cls;
         b.setAttribute("aria-label", name);
-        b.disabled = G.turn!=="player" || G.player.pa<sp.cost || !exploCanCast(sp);
+        b.disabled = G.turn!=="player" || G.player.pa<spellCostNow(sp) || !exploCanCast(sp);
         const armed = G.armed===sp.id && G.armedSlot && G.armedSlot.slot===slot.slot;
         b.onclick=()=>{
           if(G.turn!=="player") return;
@@ -28830,7 +28830,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=89"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=91"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=89"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=92"></script>
 
 </body>
 </html>
