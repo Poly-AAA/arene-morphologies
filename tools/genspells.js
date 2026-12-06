@@ -95,6 +95,12 @@ const W = { epee1h: 'arme_epee', combo_epee: 'arme_epee', sabre: 'arme_epee', ch
 const WEAPON_SPELLS = { arme_pistolet: ['ar_atk_crosse', 'ar_pistolet'], arme_fusil: ['ar_atk_crosse', 'ar_fusil', 'ar_fusil_vise'], arme_assaut: ['ar_atk_crosse', 'ar_rafale', 'ar_tir_assaut'],
   arme_epee: ['ar_atk_epee', 'ar_epee'], arme_espadon: ['ar_atk_espadon', 'ar_epee2h', 'ar_epee_lourde'], cyborg_katana: ['ar_atk_katana', 'ar_sabre', 'ar_combo_epee'], arme_hache: ['ar_atk_hache', 'ar_lancer'],
   arme_marteau: ['ar_atk_marteau', 'ar_marteau', 'ar_charge_epee'], arme_dague: ['ar_atk_dague', 'ar_dague'], arme_couteau: ['ar_atk_dague', 'ar_dague'], arme_hallebarde: ['ar_atk_hallebarde', 'ar_hallebarde', 'ar_lance'], arme_bouclier: ['ar_atk_bouclier', 'ar_bouclier'] };
+// [rendement, écart] choisis à la main pour les sorts emblématiques
+const PROFILE = { punch: [0.85, 0.12], ar_direct: [0.95, 0.15], ar_crochet: [1.0, 0.25], ar_frappe: [1.15, 0.45], ar_projection: [1.0, 0.2], ar_boxe: [1.05, 0.2], ar_boxe2: [1.1, 0.35],
+  coup_de_pied: [0.95, 0.2], ar_pied_g: [0.95, 0.25], ar_ciseau: [1.2, 0.5], ar_armada: [1.05, 0.4], ar_chapa: [1.15, 0.45], ar_capoeira: [1.0, 0.55],
+  ar_bd_swipes: [1.0, 0.5], ar_bd_flair: [1.1, 0.5], ar_bd_1990: [1.2, 0.55], ar_bd_final: [1.25, 0.55], ar_tranche: [1.2, 0.35], ar_charge_bouclier: [1.0, 0.2], ar_grenade: [1.1, 0.5],
+  ar_sort: [0.9, 0.1], ar_eclair: [1.15, 0.55], ar_zone: [0.9, 0.3], ar_boule_feu: [1.1, 0.3],
+  ar_pistolet: [1.0, 0.15], ar_fusil: [1.2, 0.2], ar_rafale: [0.9, 0.45], ar_dague: [0.85, 0.1], ar_epee_lourde: [1.25, 0.4], ar_marteau: [1.2, 0.45], ar_lance: [1.0, 0.25] };
 // Équilibrage : même rendement (dégâts moyens par PA) pour la magie, le physique et les armes.
 // Cible = 4,4 dégâts par PA au corps à corps, un peu moins quand la portée augmente ; zone −15 %, recul −5 %, charge −10 %.
 // La précision des armes à feu compte (tir moyen à 4 cases), comme le nombre de coups.
@@ -104,11 +110,19 @@ for (const row of S) {
   const exp = (dmg[0] + dmg[1]) / 2 * hits * prec;
   const target = cost * (4.4 - 0.12 * (range - 1)) * (o.aoe ? 0.85 : 1) * (o.effect === 'push' ? 0.95 : 1) * (o.effect === 'glissade' ? 0.9 : 1) * (o.cooldown ? 1.1 : 1) * (o.prec ? 0.8 : 1);   // armes à feu : −20 % (demande de Sou, elles étaient trop fortes)
   const f = target / exp; row[5] = [Math.max(1, Math.round(dmg[0] * f)), Math.max(2, Math.round(dmg[1] * f))];
+  // Identité de chaque sort (demande de Sou : « toutes les actions sont à peu près pareilles ») :
+  // rendement ×0,8 à ×1,25 et écart min-max de ±10 % (fiable) à ±55 % (aléatoire), propres à chaque sort.
+  const P = PROFILE[id] || (() => { let h = 0; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return [0.85 + (h % 40) / 100, 0.12 + ((h >>> 8) % 40) / 100]; })();
+  const mean = (row[5][0] + row[5][1]) / 2 * P[0];
+  row[5] = [Math.max(1, Math.round(mean * (1 - P[1]))), Math.max(2, Math.round(mean * (1 + P[1])))];
 }
-const SPELLS = S.map(([id, name, anim, cost, range, dmg, element, x]) => {
+// PA minimum : une amélioration « −1 PA » ne descend jamais sous ce plancher
+for (const row of S) { const c = row[3] | 0; row[8] = c >= 5 ? c - 2 : c >= 3 ? c - 1 : c; }
+const SPELLS = S.map(([id, name, anim, cost, range, dmg, element, x, minCost]) => {
   const c = CAL[anim] || { fps: 15, hitDelay: 300 };
   const sp = { id, name, cost, range, minRange: range ? 1 : 0, line: false, los: true, dmg: dmg || [0, 0], anim, type: dmg ? 'damage' : 'buff', aoe: 0, element, animSeq: [], arena: 1,
     role: range >= 3 ? 'ranged' : 'melee',
+    minCost: minCost || 1,
     steps: [{ anim, delay: 0, move: 'Idle', fps: c.fps, slash: 'None', effect: 'None', hitTarget: !!dmg, hitDelay: c.hitDelay, reaction: 'stagger' }], ...(x || {}) };
   if (W[anim]) sp.weapon = W[anim];
   return sp;

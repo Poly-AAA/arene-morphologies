@@ -1,5 +1,15 @@
 # Versions
 
+## v0.86 (6 décembre 2026) — demandes de Sou (étape 1 : combat) + retours de Grok (issue #27)
+- **4 sorts équipables** + les sorts de ton arme (au lieu de 8 + arme). Au départ : tes 2 meilleures attaques, 1 soutien et la Roulade ; change-les dans le choix des sorts (4 maximum).
+- **Chaque sort a son identité** : rendement et écart de dégâts propres (Jab fiable 6-8, Final breakdance 14-48, Éclair très aléatoire…), au lieu de dégâts presque identiques partout.
+- **PA minimum par sort** : une amélioration « −1 PA » ne descend jamais sous un plancher (2 PA pour un sort à 3 PA, 3 pour un sort à 5 PA…). Le Jab reste à 2 PA.
+- **Les caractéristiques pèsent beaucoup plus** : dégâts (Force/Intelligence/Chance/Agilité selon l'élément, effet ~2,5× plus fort), soins et boucliers (Intelligence), **esquive** (Agilité : 3 % + 0,5 %/point, max 35 %, aussi contre les coups ennemis), **coups critiques** (Chance : 2 % + 0,4 %/point, max 30 %).
+- **Menu Caractéristiques façon Dofus** (bouton au camp) : 5 points par niveau à placer toi-même, coût par paliers (1, 2, 3…) dont la longueur dépend de ta génération (plus la caractéristique était haute au tirage, plus le palier est long), Vitalité toujours 1 point, **points non retirables**.
+- **Beaucoup plus d'améliorations de sorts** : Précis (critiques), Vampire/Sangsue (vol de vie), Entrave/Glacial (la cible perd des PM), Brûlant (brûlure), Étourdissant (la cible passe son tour), Perforant (fonctionne enfin), Assassin… Chaque sort tire 3 choix par palier dans cette réserve. Soins : Généreux/Puissant (+soin) en plus de −PA/portée.
+- Panneau d'amélioration simplifié (plus de détails techniques ni de règle graduée), message de confirmation après le choix. Mode test : coût des sorts à jour. Roulade : toucher une case rouge non atteignable roule vers la case la plus proche. XP des sorts : petit badge en coin, présent dès le début du combat.
+
+
 ## v0.85 (6 décembre 2026) — retours de Grok (issue #26)
 - **Roulade en un toucher** : sélectionne la Roulade, touche une case rouge : le héros roule (avant il fallait viser puis confirmer, et le 2e toucher annulait).
 - **Ennemi trop loin pour frapper ce tour-ci** (les « Fuyard ») : toucher l'ennemi fait se rapprocher au maximum (« je me rapproche au maximum ») au lieu de seulement « Hors de portée ».

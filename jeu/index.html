@@ -3729,8 +3729,11 @@ var Roguelite = (() => {
     while (hero.level < 50 && hero.xp >= xpNeed(hero.level)) {
       hero.xp -= xpNeed(hero.level);
       hero.level += 1;
+      if (hero._manual) { hero.capital = (hero.capital | 0) + 5; }   /* Arène : 5 points de caractéristiques à placer soi-même (menu Caractéristiques) */
+      else {
       const g = (hero.dna.gains || []).find((x) => x.level === hero.level);
       if (g && g.amount) hero.base[g.stat] = (hero.base[g.stat] || 0) + g.amount;
+      }
       gained.push(hero.level);
     }
     if (hero.level >= 50) hero.xp = Math.min(hero.xp, xpNeed(50));
@@ -5787,7 +5790,7 @@ var Roguelite = (() => {
 })(window);
 
 </script>
-<script src="arena-spells.js?v=65"></script>
+<script src="arena-spells.js?v=99"></script>
 </head>
 <body class="skin-d">
 <div class="crt" aria-hidden="true"></div>
@@ -5862,12 +5865,13 @@ var Roguelite = (() => {
   </div>
 </div>
 
+<style>#evoOv .evo-card{background:#faf7f0 !important;opacity:1 !important;backdrop-filter:none !important}</style>
 <div class="evo-ov" id="evoOv" aria-hidden="true">
   <div class="evo-card">
-    <div class="frame-head"><span class="kicker ar">تطور</span><span class="readout" id="evoTierRead">01</span></div>
+    <div class="frame-head"><span class="kicker ar" style="display:none">تطور</span><span class="readout" id="evoTierRead">01</span></div>
     <h2 id="evoTitle">Évolution</h2>
     <p class="sub" id="evoSub">Choisis 1 effet (cumulable · max 2 paliers)</p>
-    <div class="ruler" aria-hidden="true"><span>-50</span><span>0</span><span>+50</span></div>
+    
     <div class="evo-opts" id="evoOpts"></div>
     <button type="button" class="btn-end" id="evoSkip" aria-label="Passer" style="margin-top:12px;width:100%"><svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 2l6 6-6 6V10H1V6h5V2z"/></svg></button>
   </div>
@@ -6335,7 +6339,11 @@ var Roguelite = (() => {
     if(/^(Attack\d|AttackRun\d?|Kick|Special\d|Slide|Idle|Walk|Run)$/.test(a)) return null;   /* noms d'animations de la version 2D */
     return a;
   }
-  function spellCostNow(sp){ return sp ? Math.max(1, (sp.cost|0) + ((evoBonusesFor(sp).cost)|0)) : 0; }
+  function spellCostNow(sp){ return sp ? Math.max(sp.minCost|0 || 1, (sp.cost|0) + ((evoBonusesFor(sp).cost)|0)) : 0; }   /* coût plancher par sort : une amélioration ne le rend jamais trop fort */
+  window.arenaSpellCost = id => { const sp = spellById(id) || (window.ARENA_SPELLS || []).find(x => x.id === id); return sp ? spellCostNow(sp) : 0; };
+  function arStat(u, k){ return (u && u.stats && u.stats[k]) | 0; }
+  function arDodge(u){ return Math.max(0.03, Math.min(0.35, 0.03 + arStat(u, 'agi') * 0.005)); }   /* Agilité : 3 % + 0,5 % par point, 35 % maxi */
+  function arCrit(u){ return Math.max(0.02, Math.min(0.30, 0.02 + arStat(u, 'chance') * 0.004)); }   /* Chance : 2 % + 0,4 % par point, 30 % maxi */
   function evoBonusesFor(sp){
     const st = evoState(sp.id);
     return Object.assign({}, st.evo || {});
@@ -8355,7 +8363,7 @@ var Roguelite = (() => {
   function finishCastSelf(sp){
     const st = evoState(sp.id);
     const evo = evoBonusesFor(sp);
-    const cost = Math.max(1, sp.cost + (evo.cost|0));
+    const cost = spellCostNow(sp);
     if(G.player.pa < cost){ setStatus("Pas assez de PA"); return; }
     if(window.arenaLayers && (sp.heal || sp.type==="heal") && !(sp.shield || sp.type==="shield") && G.player.pv >= G.player.pvMax){ castRefuse("Tes PV sont déjà pleins : le soin serait perdu"); return; }
     if(!window.arenaLayers && (sp.heal || sp.type==="heal" || sp.type==="shield" || sp.id==="peau_de_pierre" || sp.id==="bouclier") && !canCastSupportSpell(G.player)){   /* Arène : soins et boucliers lançables à chaque tour (le coût en PA suffit) */
@@ -8395,8 +8403,9 @@ var Roguelite = (() => {
       setStatus(sp.name+" · ossement");
       if(G.rl) G.rl.summoned = (G.rl.summoned|0)+1;
     } else if(sp.heal){
-      const maxH = Math.max(5, Math.round(G.player.pvMax * 0.12 * ((window.__V370_FIGHT && sp._v378HealMul) ? sp._v378HealMul : 1)));
-      let h = Math.min(maxH, roll(sp.heal) + (evo.heal|0));
+      const intl = (G.player.stats && G.player.stats.intel) | 0, hMul = window.arenaLayers ? (1 + intl / 30) : 1;   /* Arène : l'Intelligence renforce soins et boucliers */
+      const maxH = Math.max(5, Math.round(G.player.pvMax * 0.12 * hMul * ((window.__V370_FIGHT && sp._v378HealMul) ? sp._v378HealMul : 1)));
+      let h = Math.min(maxH, Math.round((roll(sp.heal) + (evo.heal|0)) * hMul));
       if(sp.type==="shield" || sp.id==="peau_de_pierre" || sp.id==="bouclier"){
         G.player.shield = Math.min(maxH, (G.player.shield||0) + h);
         if(G.rl) G.rl.shielded = (G.rl.shielded|0) + h;
@@ -8935,7 +8944,7 @@ var Roguelite = (() => {
   function exploCastMine(sp){
     const d = exploSpellDef(sp), tgt = G.enemy;
     if(!tgt || !tgt.alive) return false;
-    const cost = Math.max(1, sp.cost + (evoBonusesFor(sp).cost | 0));
+    const cost = spellCostNow(sp);
     if(!spellHitsCell(G.player, tgt, sp)){ setStatus("Hors de portée"); return true; }
     if(G.player.pa < cost){ setStatus("Pas assez de PA"); return true; }
     if(!exploCanCast(sp)){ setStatus(sp.name + " : relance " + (exploCdLabel(sp) || "")); return true; }
@@ -9782,7 +9791,7 @@ var Roguelite = (() => {
     }
     const evo = evoBonusesFor(sp);
     if(!spellHitsCell(G.player, G.enemy, sp)){ castRefuse(castReason(G.player, G.enemy, sp) || "Hors de portée"); return; }
-    const cost = Math.max(1, sp.cost + (evo.cost|0));
+    const cost = spellCostNow(sp);
     if(G.player.pa < cost){ castRefuse("PA insuffisants ("+G.player.pa+"/"+cost+")"); return; }
     if(!exploCanCast(sp)){ castRefuse(sp.name + " : relance " + exploCdLabel(sp)); return; }
     faceToward(G.player, G.enemy.c, G.enemy.r);
@@ -9822,8 +9831,9 @@ var Roguelite = (() => {
         const ch = Math.max(10, Math.min(90, (sp.prec|0) - 5 * Math.max(0, dist(G.player, G.enemy) - 1)));
         if(Math.random() * 100 >= ch){ rlFloat(G.enemy, "Raté (" + ch + " %)", "#CBD5E1", "damage", hitIndex); G._zeroWhy = "Raté (" + ch + " % de chances)"; try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, 0, hitIndex); }catch(_e){} return; }
       }
-      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); setStatus(label + " → Esquive !"); G._zeroWhy = "Esquive !"; try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
+      if(sp.arena && Math.random() < arDodge(G.enemy)){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); setStatus(label + " → Esquive !"); G._zeroWhy = "Esquive !"; try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
       let dmg = dmgEach;
+      if(window.arenaLayers && Math.random() < arCrit(G.player) + (evo.crit || 0)){ dmg = Math.round(dmg * 1.5); rlFloat(G.enemy, "Critique !", "#F43F5E", "crit", hitIndex); }   /* Arène : coups critiques selon la Chance */
       if(G.player._arDmgBuff && G.player._arDmgBuff.turns > 0) dmg = Math.round(dmg * G.player._arDmgBuff.mul);   /* Arène : cri de guerre */
       let absorbed = 0;
       if(G.enemy.shield>0){ absorbed=Math.min(G.enemy.shield,dmg); G.enemy.shield-=absorbed; dmg-=absorbed; }
@@ -9833,6 +9843,12 @@ var Roguelite = (() => {
       if(dmg) rlFloat(G.enemy, "-"+dmg, null, "damage", hitIndex);
       else if(!absorbed && window.arenaLayers) rlFloat(G.enemy, "0 · Résisté", "#CBD5E1", "damage", hitIndex);   /* Arène : un coup à 0 se voit */
       try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, dmg, hitIndex); }catch(_e){}
+      if(window.arenaLayers && dmg > 0){   /* Arène : effets des améliorations */
+        if(evo.lifesteal){ const hl = Math.max(1, Math.round(dmg * evo.lifesteal)); G.player.pv = Math.min(G.player.pvMax, G.player.pv + hl); rlFloat(G.player, "+" + hl + " vol de vie", "#4ADE80", "heal", hitIndex); }
+        if(evo.slow && hitIndex === hits - 1){ G.enemy._arSlow = (G.enemy._arSlow | 0) + (evo.slow | 0); rlFloat(G.enemy, "−" + evo.slow + " PM", "#93C5FD", "damage", hitIndex + 1); }
+        if(evo.burn && hitIndex === hits - 1){ G.enemy.dot = { turns: 2, element: "feu", fx: "", dmg: evo.burn | 0 }; rlFloat(G.enemy, "Brûlure " + evo.burn + "×2", "#FB923C", "damage", hitIndex + 1); }
+        if(evo.stun && hitIndex === hits - 1 && Math.random() < evo.stun){ G.enemy._stunned = true; rlFloat(G.enemy, "Étourdi !", "#FDE047", "crit", hitIndex + 1); }
+      }
       total += dmg;
       try{ triggerMerakiImpact(G.player, G.enemy, sp, dmg); }catch(_e){ G.enemy.flash = performance.now()+180; }
       if(G.enemy.pv<=0){
@@ -10138,7 +10154,7 @@ var Roguelite = (() => {
     if(!sp || isRoulade(sp) || isSelfSpell(sp) || !window.CombatGrid) return;
     const plain = foePlain(sp);
     const cur = G.aim && G.aim.reach && G.aim.ref ? G.aim : null;
-    const cost = Math.max(1, sp.cost + (evoBonusesFor(sp).cost|0));
+    const cost = spellCostNow(sp);
     const sug = window.CombatGrid.suggestPlacement({
       from: { c: G.player.c, r: G.player.r },
       pm: G.player.pm|0,
@@ -10242,7 +10258,7 @@ var Roguelite = (() => {
     if(G._casting && performance.now() < G._casting){ G._queued = castLocked; return; }
     const sp = spellById(G.armed);
     if(!sp) return;
-    const cost = Math.max(1, sp.cost + (evoBonusesFor(sp).cost|0));
+    const cost = spellCostNow(sp);
     if(G.player.pa < cost){ castRefuse("PA insuffisants ("+G.player.pa+"/"+cost+")"); return; }
     if(isRoulade(sp)){
       if(!G.aimCell){ setStatus("Aucune case"); return; }
@@ -10680,6 +10696,7 @@ var Roguelite = (() => {
       if(Math.random() * 100 >= ch){ rlFloat(p, "Raté (" + ch + " %)", "#CBD5E1", "damage", 0); try{ if(window.arenaOnHit) window.arenaOnHit(e, p, sp, 0, 0); }catch(_e){} setStatus(e.name+" rate"); return false; }
     }
     let dmg = 0;
+    if(window.arenaLayers && sp.dmg && sp.dmg[1] && Math.random() < arDodge(p)){ rlFloat(p, "Esquive !", "#38BDF8", "damage", 0); setStatus(e.name + " · " + sp.name + " → esquivé !"); try{ if(window.arenaOnHit) window.arenaOnHit(e, p, sp, -2, 0); }catch(_e){} return false; }   /* Arène : ton Agilité te fait esquiver */
     if(sp.dmg){
       dmg = sp.dmg[0] + Math.floor(Math.random()*Math.max(1, sp.dmg[1]-sp.dmg[0]+1));
       if(G.roguelite) dmg = rlScale(e, p, sp, dmg);
@@ -10739,6 +10756,7 @@ var Roguelite = (() => {
     }
     const e=G.enemy;
     e.pa = e.paMax; e.pm = e.pmMax;
+    if(e._arSlow){ e.pm = Math.max(0, e.pm - e._arSlow); e._arSlow = 0; }   /* Arène : ralenti par une amélioration */
     if(!e.profile || !e.aiBrains) assignBrainProfile(e);
     const prof = e.profile;
     if(e._stunned){ e._stunned=false; setStatus(e.name+" étourdi"); setTimeout(()=>{ G.turn="player"; beginPlayerTurn(); }, aiFinishDelay()); return; }
@@ -10979,7 +10997,7 @@ var Roguelite = (() => {
     const tierRead = el("evoTierRead");
     if(tierRead) tierRead.textContent = String(tier).padStart(2,"0");
     const tierMax = FantasyBridge.evoTierCount ? FantasyBridge.evoTierCount(pickId) : FantasyBridge.EVO_MAX_TIERS;
-    el("evoSub").textContent = "Palier "+tier+"/"+tierMax+" · un choix, les blocs s’ajoutent";
+    el("evoSub").textContent = window.arenaLayers ? "Palier "+tier+"/"+tierMax+" · choisis UNE amélioration (définitive)" : "Palier "+tier+"/"+tierMax+" · un choix, les blocs s’ajoutent";
     const host = el("evoOpts"); host.innerHTML="";
     choices.forEach((ch)=>{
       const b = document.createElement("button");
@@ -10991,7 +11009,7 @@ var Roguelite = (() => {
         : (ch.fx || "aucun");
       const fpsShow = ed && ed.fps != null ? ed.fps : 14;
       const brief = String(ch.d||"").split(" · ")[0];
-      b.innerHTML = "<b>"+ch.name+"</b><span>"+brief+"</span><span style=\"display:block;margin-top:4px;color:#5b7c99\">Anim "+animShow+" · "+fpsShow+" fps · FX "+fxLab+"</span>";
+      b.innerHTML = window.arenaLayers ? "<b>"+ch.name+"</b><span>"+brief+"</span>" : "<b>"+ch.name+"</b><span>"+brief+"</span><span style=\"display:block;margin-top:4px;color:#5b7c99\">Anim "+animShow+" · "+fpsShow+" fps · FX "+fxLab+"</span>";   /* Arène : pas de détails techniques */
       b.onclick=()=>{
         try{ ch.apply(st); }catch(_e){}
         st.tiersTaken = (st.tiersTaken|0) + 1;
@@ -11002,6 +11020,7 @@ var Roguelite = (() => {
         const wasVictory = G.pendingEvo && G.pendingEvo.fromVictory;
         closeEvo();
         setStatus((sp?sp.name:pickId)+" → "+ch.name+" · "+animShow+(fxShow?" +"+fxShow:""));
+        if(window.arenaLayers && window.arenaToast) window.arenaToast("✔ " + (sp?sp.name:pickId) + " amélioré : " + ch.name + " (" + String(ch.d||"").split(" · ")[0] + ")", "#4ade80", 2600);
         renderSpells();
         if(wasVictory) setTimeout(()=> startNextFight({ force:true }), 450);
       };
@@ -11906,6 +11925,10 @@ var Roguelite = (() => {
           if(window.arenaLayers) castLocked();   /* Arène : un toucher sur une case de la roulade = on roule */
           return;
         }
+        if(window.arenaLayers && land.length){   /* Arène : case rouge non atteignable → la case de roulade la plus proche */
+          let best = null, bd = 1e9; land.forEach(p => { const d = Math.abs(p.c - cell.c) + Math.abs(p.r - cell.r); if(d < bd){ bd = d; best = p; } });
+          if(best && bd <= 2){ G.aimCell = { c: best.c, r: best.r }; recomputeTargets(); castLocked(); return; }
+        }
         if(foeAt(cell.c, cell.r) || occupied(cell.c, cell.r)) return;
         if(spellCellState(G.player, cell, sp)==="out") cancelAim();
         return;
@@ -12001,9 +12024,10 @@ var Roguelite = (() => {
   function rlScale(caster, target, spell, dmg){
     const map = { terre:"force", neutre:"force", feu:"intel", eau:"chance", air:"agi" };
     const stat = (caster && caster.stats && caster.stats[map[spell.element] || "force"]) || 6;
-    let d = Math.max(6, Math.round(dmg * (1 + stat/75) * 0.92));
+    let d = window.arenaLayers ? Math.max(3, Math.round(dmg * (1 + stat/30) * 0.85)) : Math.max(6, Math.round(dmg * (1 + stat/75) * 0.92));   /* Arène : la caractéristique de l'élément pèse beaucoup plus */
     if(spell.effect==="glyph" || spell.effect==="trap") d = Math.round(d * 1.25);
-    const res = target && target.res ? (target.res[spell.element] || 0) : 0;
+    let res = target && target.res ? (target.res[spell.element] || 0) : 0;
+    if(window.arenaLayers && spell && spell.id){ const pe = (evoBonusesFor(spell).pierce || 0); if(pe) res = res * (1 - pe); }   /* Arène : Perforant */
     d = Math.max(5, Math.round(d * (1 - Math.min(0.30, res))));
     if(spell.overlay==="squelette" || spell.overlay==="spectre") caster.overlay = spell.overlay;
     if(window.__V370_FIGHT && caster && target){
@@ -28854,7 +28878,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=98"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=98"></script><script src="arena-exam.js?v=97"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=101"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=98"></script><script src="arena-exam.js?v=99"></script><script src="arena-stats.js?v=99"></script>
 
 </body>
 </html>

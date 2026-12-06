@@ -157,10 +157,22 @@
   }
   window.arenaWeaponSpellsFor = (ent, isEnemy, raw) => weaponSpellIds(lookFor(ent || {}, !!isEnemy, raw));
   const testAll = () => { try { return localStorage.getItem('arena_testall') === '1'; } catch (e) { return false; } };
+  const MAXP = 4;
+  // 4 sorts de départ : les 2 meilleures attaques, 1 soutien, la roulade (ou un déplacement)
+  window.arenaDefault4 = function (list) {
+    const A = window.ARENA_SPELLS || [], get = id => A.find(x => x.id === id) || {};
+    const atk = list.filter(id => { const s = get(id); return s.dmg && s.dmg[1] && !['punch', 'coup_de_pied'].includes(id); });
+    const sup = list.filter(id => ['heal', 'shield', 'buff'].includes(get(id).role) || ['heal', 'shield'].includes(get(id).type));
+    const mob = list.filter(id => id === 'roulade' || get(id).role === 'mobility');
+    const out = [...atk.slice(0, 2), ...sup.slice(0, 1), ...(mob.includes('roulade') ? ['roulade'] : mob.slice(0, 1))];
+    for (const id of list) if (out.length < MAXP && !out.includes(id)) out.push(id);
+    return [...new Set(out)].slice(0, MAXP);
+  };
   window.arenaPickedSpells = function (ent, raw) {
     const w = weaponSpellIds(lookFor(ent || {}, false, raw));
     const own = testAll() ? null : new Set(window.arenaOwnedSpells ? window.arenaOwnedSpells() : []);
-    const ids = (readPick() || (own && own.size ? [...own].slice(0, 8) : ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair'])).filter(id => !WEAPON_IDS.has(id) && (!own || own.has(id)));
+    let ids = (readPick() || (own && own.size ? window.arenaDefault4([...own]) : ['punch', 'roulade', 'ar_armada', 'ar_boule_feu'])).filter(id => !WEAPON_IDS.has(id) && (!own || own.has(id)));
+    if (ids.length > MAXP) ids = window.arenaDefault4(ids);   // 4 sorts choisis maximum (+ ceux de l'arme)
     const list = [...new Set([...w, ...ids])];
     // 10 maximum : si ça déborde (arme à deux mains = 3 sorts), on retire d'abord des attaques, jamais les soutiens ni la base
     const SUP = new Set((window.ARENA_SPELLS || []).filter(s => ['heal', 'shield', 'buff'].includes(s.role)).map(s => s.id));
@@ -174,7 +186,7 @@
   };
   function openPicker() {
     const all = window.ARENA_SPELLS || [], groups = window.ARENA_GROUPS || [];
-    let sel = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id)).slice(0, 8);
+    let sel = (readPick() || ['punch', 'roulade', 'ar_armada', 'ar_boule_feu']).filter(id => !WEAPON_IDS.has(id)); if (sel.length > MAXP) sel = window.arenaDefault4(sel);
     const ov = document.createElement('div'); ov.id = 'arenaPicker';
     ov.innerHTML = '<style>#arenaPicker{position:fixed;inset:0;z-index:9999;background:#f6f1e8;display:flex;flex-direction:column;font:600 14px system-ui;color:#1d1b19}'
       + '#arenaPicker header{flex:none;padding:14px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e3dccf}#arenaPicker header b{flex:1;font-size:17px}'
@@ -191,7 +203,7 @@
     const list = ov.querySelector('.list'), selBox = ov.querySelector('.sel');
     const icon = s => (window.arenaSpellIcon ? window.arenaSpellIcon(s.name, '✦') : '✦');
     function draw() {
-      selBox.innerHTML = sel.length ? '' : '<small style="color:#8a8070">Touche jusqu’à 8 sorts (+ ceux de ton arme, 10 en tout)</small>';
+      selBox.innerHTML = sel.length ? '' : '<small style="color:#8a8070">Touche jusqu’à 4 sorts (+ ceux de ton arme)</small>';
       sel.forEach(id => { const s = all.find(x => x.id === id); if (s) { const e = document.createElement('span'); e.textContent = s.name; selBox.appendChild(e); } });
       list.innerHTML = '';
       { const G0 = window.__careerBridge && window.__careerBridge.G; const w = G0 ? weaponSpellIds(lookFor(G0.player, false, G0.player.gearLayers)) : [];
@@ -217,9 +229,9 @@
           const row = document.createElement('div'); row.className = 'row' + (sel.includes(id) ? ' on' : '');
           const ic = document.createElement('i'); ic.textContent = icon(s);
           const tx = document.createElement('div'); tx.textContent = s.name;
-          const sm = document.createElement('small'); sm.textContent = s.cost + ' PA · portée ' + (s.range || 'soi') + (s.dmg && s.dmg[1] ? ' · ' + s.dmg[0] + '-' + s.dmg[1] + ' dégâts' + (s.hits > 1 ? ' ×' + s.hits : '') : '') + (s.aoe ? ' · zone' : '') + (s.weapon ? ' · arme en main' : '') + (window.arenaSpellLevel ? (l => ' · niv. ' + l.lv + ' (XP ' + l.xp + '/' + l.next + ')')(window.arenaSpellLevel(s.id)) : '');
+          const sm = document.createElement('small'); sm.textContent = (window.arenaSpellCost ? window.arenaSpellCost(s.id) || s.cost : s.cost) + ' PA · portée ' + (s.range || 'soi') + (s.dmg && s.dmg[1] ? ' · ' + s.dmg[0] + '-' + s.dmg[1] + ' dégâts' + (s.hits > 1 ? ' ×' + s.hits : '') : '') + (s.aoe ? ' · zone' : '') + (s.weapon ? ' · arme en main' : '') + (window.arenaSpellLevel ? (l => ' · niv. ' + l.lv + ' (XP ' + l.xp + '/' + l.next + ')')(window.arenaSpellLevel(s.id)) : '');
           tx.appendChild(sm); row.append(ic, tx);
-          row.onclick = () => { const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < 8) sel.push(id); draw(); };
+          row.onclick = () => { const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < MAXP) sel.push(id); else if (window.arenaToast) window.arenaToast('4 sorts maximum : retire-en un d’abord', '#fca5a5'); draw(); };
           list.appendChild(row); } }
     }
     // Onglet « Perso et tenue » : corps, puis une pièce par emplacement, avec l'aperçu du perso
@@ -288,19 +300,30 @@
     for (const s of window.ARENA_SPELLS || []) {
       if (!s.dmg || !s.dmg[1]) continue;
       const a1 = next(s.anim, 1), a2 = next(s.anim, 2);
-      FB.EVO_TREE[s.id] = {
-        1: [{ name: 'Puissant', d: '+4 dégâts.', anim: s.anim, fx: null, apply: add('dmg', 4) },
-            { name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) },
-            s.range >= 2 ? { name: 'Longue portée', d: '+1 portée.', anim: s.anim, fx: null, apply: add('range', 1) }
-                         : { name: 'Percutant', d: 'Repousse +1.', anim: a1, fx: null, apply: add('push', 1) }],
-        2: [{ name: s.prec ? 'Double tir' : 'Double frappe', d: (s.prec ? 'Tire' : 'Frappe') + ' 2 fois (animation jouée 2 fois), −3 dégâts par coup.', anim: a1, fx: null, apply: st => { add('hits', 1)(st); add('dmg', -3)(st); } },
-            { name: 'Perforant', d: 'Ignore 50 % des résistances.', anim: s.anim, fx: null, apply: add('pierce', 0.5) },
-            { name: 'Finisseur', d: '+7 dégâts, animation plus forte.', anim: a2, fx: null, apply: add('dmg', 7) }],
-        3: [{ name: s.prec ? 'Triple tir' : 'Triple frappe', d: '+1 coup de plus (animation rejouée), −2 dégâts par coup.', anim: a2, fx: null, apply: st => { add('hits', 1)(st); add('dmg', -2)(st); } },
-            s.prec ? { name: 'Rafale ×4', d: '+2 coups (4 tirs en tout), −4 dégâts par coup.', anim: s.anim, fx: null, apply: st => { add('hits', 2)(st); add('dmg', -4)(st); } }
-                   : { name: 'Enchaînement', d: '+1 coup, la dernière frappe repousse.', anim: a2, fx: null, apply: st => { add('hits', 1)(st); add('push', 1)(st); add('dmg', -3)(st); } },
-            { name: 'Ultime', d: '+9 dégâts, animation la plus forte.', anim: next(s.anim, 3), fx: null, apply: add('dmg', 9) }],
-      };
+      // Grand choix d'améliorations : chaque sort tire 3 options par palier dans une réserve (toujours les mêmes pour ce sort)
+      const canFast = (s.cost | 0) > (s.minCost | 0 || 1);
+      const T1 = [{ name: 'Puissant', d: '+4 dégâts.', anim: s.anim, fx: null, apply: add('dmg', 4) },
+        canFast && { name: 'Rapide', d: '-1 PA (jamais sous ' + (s.minCost || 1) + ' PA).', anim: s.anim, fx: null, apply: add('cost', -1) },
+        s.range >= 2 ? { name: 'Longue portée', d: '+1 portée.', anim: s.anim, fx: null, apply: add('range', 1) } : { name: 'Percutant', d: 'Repousse +1.', anim: a1, fx: null, apply: add('push', 1) },
+        { name: 'Précis', d: '+8 % de coups critiques.', anim: s.anim, fx: null, apply: add('crit', 0.08) },
+        { name: 'Vampire', d: 'Rend 25 % des dégâts en PV, −2 dégâts.', anim: s.anim, fx: null, apply: st => { add('lifesteal', 0.25)(st); add('dmg', -2)(st); } },
+        { name: 'Entrave', d: 'La cible perd 1 PM à son prochain tour.', anim: s.anim, fx: null, apply: add('slow', 1) }].filter(Boolean);
+      const T2 = [{ name: s.prec ? 'Double tir' : 'Double frappe', d: (s.prec ? 'Tire' : 'Frappe') + ' 2 fois (animation jouée 2 fois), −3 dégâts par coup.', anim: a1, fx: null, apply: st => { add('hits', 1)(st); add('dmg', -3)(st); } },
+        { name: 'Perforant', d: 'Ignore 50 % des résistances.', anim: s.anim, fx: null, apply: add('pierce', 0.5) },
+        { name: 'Finisseur', d: '+7 dégâts, animation plus forte.', anim: a2, fx: null, apply: add('dmg', 7) },
+        { name: 'Brûlant', d: 'Brûle la cible : 4 dégâts pendant 2 tours.', anim: s.anim, fx: null, apply: add('burn', 4) },
+        { name: 'Étourdissant', d: '25 % de chances que la cible passe son tour.', anim: a1, fx: null, apply: add('stun', 0.25) },
+        canFast && { name: 'Fluide', d: '-1 PA (jamais sous ' + (s.minCost || 1) + ' PA).', anim: s.anim, fx: null, apply: add('cost', -1) }].filter(Boolean);
+      const T3 = [{ name: s.prec ? 'Triple tir' : 'Triple frappe', d: '+1 coup de plus (animation rejouée), −2 dégâts par coup.', anim: a2, fx: null, apply: st => { add('hits', 1)(st); add('dmg', -2)(st); } },
+        s.prec ? { name: 'Rafale ×4', d: '+2 coups (4 tirs en tout), −4 dégâts par coup.', anim: s.anim, fx: null, apply: st => { add('hits', 2)(st); add('dmg', -4)(st); } }
+               : { name: 'Enchaînement', d: '+1 coup, la dernière frappe repousse.', anim: a2, fx: null, apply: st => { add('hits', 1)(st); add('push', 1)(st); add('dmg', -3)(st); } },
+        { name: 'Ultime', d: '+9 dégâts, animation la plus forte.', anim: next(s.anim, 3), fx: null, apply: add('dmg', 9) },
+        { name: 'Assassin', d: '+15 % de coups critiques.', anim: s.anim, fx: null, apply: add('crit', 0.15) },
+        { name: 'Glacial', d: 'La cible perd 2 PM à son prochain tour.', anim: s.anim, fx: null, apply: add('slow', 2) },
+        { name: 'Sangsue', d: 'Rend 40 % des dégâts en PV.', anim: s.anim, fx: null, apply: add('lifesteal', 0.4) }];
+      let hh = 0; for (const ch of s.id) hh = (hh * 33 + ch.charCodeAt(0)) >>> 0;
+      const pick3 = (pool, k) => { const p = pool.slice(), out = []; let x = (hh + k * 7919) >>> 0; while (out.length < 3 && p.length) { x = Math.imul(x ^ (x >>> 15), 2246822507) >>> 0; x = Math.imul(x ^ (x >>> 13), 3266489909) >>> 0; x = (x ^ (x >>> 16)) >>> 0; out.push(p.splice(x % p.length, 1)[0]); } return out; };
+      FB.EVO_TREE[s.id] = { 1: pick3(T1, 1), 2: pick3(T2, 2), 3: pick3(T3, 3) };
     }
     // Sorts sans dégâts (roulade, déplacements, soins, boucliers, buffs) : améliorations qui gardent LEUR animation
     const own = id => ((window.ARENA_SPELLS || []).find(x => x.id === id) || { id, anim: 'roulade' });
@@ -308,14 +331,15 @@
     if (!extra.includes('roulade')) extra.push('roulade');
     for (const id of extra) {
       const s = own(id), mob = id === 'roulade' || s.role === 'mobility' || s.effect === 'roulade' || s.type === 'move';
+      const cf = (s.cost | 0) > (s.minCost | 0 || 1), F = o => cf ? o : null;
       FB.EVO_TREE[id] = mob ? {
-        1: [{ name: 'Longue', d: '+1 case de portée.', anim: s.anim, fx: null, apply: add('range', 1) }, { name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }],
-        2: [{ name: 'Très longue', d: '+1 case de portée.', anim: s.anim, fx: null, apply: add('range', 1) }, { name: 'Économe', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }],
+        1: [{ name: 'Longue', d: '+1 case de portée.', anim: s.anim, fx: null, apply: add('range', 1) }, F({ name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) })].filter(Boolean),
+        2: [{ name: 'Très longue', d: '+1 case de portée.', anim: s.anim, fx: null, apply: add('range', 1) }, F({ name: 'Économe', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) })].filter(Boolean),
         3: [{ name: 'Acrobate', d: '+2 cases de portée.', anim: s.anim, fx: null, apply: add('range', 2) }],
       } : {
-        1: [{ name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }, { name: 'Portée', d: '+1 portée.', anim: s.anim, fx: null, apply: add('range', 1) }],
-        2: [{ name: 'Économe', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }, { name: 'Allonge', d: '+2 portée.', anim: s.anim, fx: null, apply: add('range', 2) }],
-        3: [{ name: 'Maîtrise', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }],
+        1: [F({ name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }), { name: 'Portée', d: '+1 portée.', anim: s.anim, fx: null, apply: add('range', 1) }, { name: 'Généreux', d: '+4 de soin ou de bouclier.', anim: s.anim, fx: null, apply: add('heal', 4) }].filter(Boolean),
+        2: [F({ name: 'Économe', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }), { name: 'Allonge', d: '+2 portée.', anim: s.anim, fx: null, apply: add('range', 2) }, { name: 'Puissant', d: '+6 d’effet (soin, bouclier).', anim: s.anim, fx: null, apply: add('heal', 6) }].filter(Boolean),
+        3: [cf ? { name: 'Maîtrise', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) } : { name: 'Maîtrise', d: '+2 portée.', anim: s.anim, fx: null, apply: add('range', 2) }],
       };
     }
     return true;
@@ -390,7 +414,7 @@ window.arenaToast = function (text, color, ms) {
       const st = JSON.parse(localStorage.getItem('roguelite.career') || 'null'), hero = st && st.hero;
       if (!hero || !window.ARENA_SPELLS) return;
       const kit = kit13(hero, 'mix');
-      localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(kit.slice(0, 8)));
+      localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(window.arenaDefault4(kit)));
     } catch (e) {}
   }, 0);
   let lastState = null;
@@ -459,9 +483,10 @@ window.arenaToast = function (text, color, ms) {
         if (lastState && lastState.hero === hero) st = lastState;   // perso neuf : son propre état de départ
         else if (!st || !st.hero) st = R.createState(hero.seed, R.prepareCatalog(window.ARENA_SPELLS || []));
         try { R.recomputeVitals(hero); } catch (e) {} hero.pv = hero.pvMax;
+        hero._manual = true; hero.capital = 0; hero.start = Object.assign({}, hero.base);   // caractéristiques à placer soi-même (menu Caractéristiques)
         delete st._catalog; st.hero = hero; localStorage.setItem(KEY, JSON.stringify(st));
         const kit = hero._kit || kit13(hero, A.style); delete hero._kit;
-        localStorage.setItem(BODY, A.body); localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(kit.slice(0, 8)));
+        localStorage.setItem(BODY, A.body); localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(window.arenaDefault4(kit)));
         localStorage.setItem('arena_testall', '0');
         localStorage.removeItem('arena_tenue_v1'); localStorage.setItem(DONE, '1');
       } catch (e) {}
@@ -502,13 +527,14 @@ setInterval(() => {
   };
   // Barre d'XP sous chaque bouton de sort : on voit quand la prochaine amélioration arrive (12 / 35 / 70 lancers)
   setInterval(() => {
-    const G = window.__careerBridge && window.__careerBridge.G, grid = document.getElementById('iosSpellGrid'); if (!G || !grid || !G.spellBar) return;
+    const G = window.__careerBridge && window.__careerBridge.G, grid = document.getElementById('iosSpellGrid'); if (!G || !grid) return;
+    const SB = (G.spellBar && G.spellBar.length) ? G.spellBar : ((G.player && G.player.spells) || []).map(x => ({ spellId: x && (x.id || x) }));
     grid.querySelectorAll('button').forEach((b, i) => {
-      const sl = G.spellBar[i], sp = sl && sl.spellId && window.__careerBridge.spellById(sl.spellId);
-      let bar = b.querySelector('.ar-xp'); if (!sp || !sp.arena || !(window.FantasyBridge && window.FantasyBridge.EVO_TREE[sp.id])) { if (bar) bar.remove(); return; }
+      const sl = SB[i], sp = sl && sl.spellId && window.__careerBridge.spellById(sl.spellId);
+      let bar = b.querySelector('.ar-xp'); if (!sp || !sp.arena || !(window.FantasyBridge && window.FantasyBridge.EVO_TREE[sp.id])) { if (bar) bar.remove(); const x0 = b.querySelector('.ar-xpn'); if (x0) x0.remove(); return; }
       const L = window.arenaSpellLevel(sp.id), prev = [0, ...TH].filter(t => t <= L.xp).pop() || 0, pct = Math.max(4, Math.min(100, 100 * (L.xp - prev) / Math.max(1, L.next - prev)));
-      if (!bar) { bar = document.createElement('i'); bar.className = 'ar-xp'; bar.style.cssText = 'position:absolute;left:3px;right:3px;bottom:2px;height:10px;border-radius:5px;background:rgba(60,40,10,.35);overflow:hidden;pointer-events:none'; bar.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;background:#f59e0b;border-radius:5px"></i><i class="ar-xpn" style="position:absolute;left:0;right:0;top:0;line-height:11px;text-align:center;font:900 9px system-ui;font-style:normal;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000"></i>'; if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.style.paddingBottom = '11px'; b.appendChild(bar); }
-      bar.firstChild.style.width = pct + '%'; bar.title = 'XP du sort : ' + L.xp + '/' + L.next; const ln = bar.querySelector('.ar-xpn'); if (ln) ln.textContent = L.xp + '/' + L.next;
+      if (!bar) { bar = document.createElement('i'); bar.className = 'ar-xp'; bar.style.cssText = 'position:absolute;left:3px;right:3px;bottom:2px;height:6px;border-radius:5px;background:rgba(60,40,10,.3);overflow:hidden;pointer-events:none'; bar.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;background:#f59e0b;border-radius:5px"></i>'; const xn = document.createElement('i'); xn.className = 'ar-xpn'; xn.style.cssText = 'position:absolute;left:2px;top:2px;font:800 9px system-ui;font-style:normal;color:#b45309;background:rgba(255,255,255,.85);border-radius:5px;padding:0 3px;line-height:12px;pointer-events:none'; b.appendChild(xn); if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.style.paddingBottom = '8px'; b.appendChild(bar); }
+      bar.firstChild.style.width = pct + '%'; bar.title = 'XP du sort : ' + L.xp + '/' + L.next; const ln = b.querySelector('.ar-xpn'); if (ln) ln.textContent = L.xp + '/' + L.next;
     });
   }, 700);
   // fin du combat : on propose les améliorations en attente, une par une
