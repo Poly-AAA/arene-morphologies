@@ -1,5 +1,11 @@
 # Versions
 
+## v0.73 (6 décembre 2026) — retours de Grok (issue #17)
+- **Toucher le corps ou la tête de l'ennemi frappe vraiment**, des 4 côtés (testé : pieds, corps, tête, ennemi devant/derrière/gauche/droite). Deux causes : la zone de toucher ne couvrait pas la tête, et un toucher hors du plateau (la tête d'un perso au bord dépasse) était ignoré.
+- Bulles « Je m'approche… / prêt » plus bas : plus cachées par la bannière des défis.
+- **Coûts en PA des sorts lisibles** : pastille bleue pleine, chiffre blanc plus gros.
+
+
 ## v0.72 (6 décembre 2026) — retours de Grok (issue #16)
 - **La frappe part à nouveau quand on touche le corps de l'ennemi** : au contact, les persos sont dessinés un peu écartés, mais la zone de toucher restait à l'ancien endroit ; le toucher tombait à côté et annulait le sort. La zone suit maintenant le perso dessiné (et est un peu plus large), et toucher juste à côté de la cible visée frappe aussi.
 - Messages : plus de « (ou ●) » qui prêtait à confusion ; le message « Trop loin… » passe au-dessus des icônes.

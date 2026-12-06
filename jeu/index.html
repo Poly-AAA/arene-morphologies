@@ -7288,6 +7288,20 @@ var Roguelite = (() => {
     }
     return "";
   }
+  /* Arène : ennemi dont le perso DESSINÉ (pieds → tête, avec le décalage de contact) est sous le doigt, avec de la marge */
+  function foeNearPoint(x, y){
+    if(!window.arenaLayers) return null;
+    let best = null, bd = 1e9;
+    for(const f of livingFoes()){
+      const p = entityDrawPos(f), s = toScreen(p.c, p.r); let ox = 0, oy = 0;
+      if(window.arenaDrawOffset){ const o = window.arenaDrawOffset(f); if(o){ ox = o.x; oy = o.y; } }
+      const cx = s.x + ox, foot = s.y + oy;
+      if(Math.abs(x - cx) > TILE_W * 0.62 || y < foot - TILE_H * 4.4 || y > foot + TILE_H * 0.7) continue;
+      const d = Math.hypot(x - cx, (y - (foot - TILE_H * 1.8)) * 0.6);
+      if(d < bd){ bd = d; best = f; }
+    }
+    return best;
+  }
   function foeAtPoint(x, y){
     /* sprites superposés en 8v8 : d'abord un ennemi atteignable par le sort armé, puis le corps le plus proche du doigt */
     const sp = G.armed ? spellById(G.armed) : null;
@@ -11829,7 +11843,11 @@ var Roguelite = (() => {
     if(G.turn!=="player" || !G.player.alive) return;
     const {x,y}=pointer(e);
     const cell=toTile(x,y);
-    if(!inBounds(cell.c,cell.r)) return;
+    if(!inBounds(cell.c,cell.r)){   /* Arène : la tête d'un perso au bord dépasse du plateau : on la compte quand même */
+      const fz = foeNearPoint(x, y); if(!fz) return;
+      if(G.armed){ if(G.aim && G.aim.ref === fz && G.aim.reach) castLocked(); else selectFoe(fz); } else smartArm(fz);
+      return;
+    }
     if(G.armed){
       const sp = spellById(G.armed);
       if(G.suggest && G.suggest.dest && G.suggest.dest.c===cell.c && G.suggest.dest.r===cell.r){
@@ -11847,14 +11865,14 @@ var Roguelite = (() => {
         if(spellCellState(G.player, cell, sp)==="out") cancelAim();
         return;
       }
-      const foe = foeAtPoint(x, y) || foeAt(cell.c, cell.r);
+      const foe = foeAtPoint(x, y) || foeAt(cell.c, cell.r) || foeNearPoint(x, y);
       if(foe && G.aim && G.aim.ref === foe && G.aim.reach){ castLocked(); return; }
       if(!foe && G.aim && G.aim.ref && G.aim.reach && G.aim.ref.alive && Math.abs(cell.c - G.aim.ref.c) + Math.abs(cell.r - G.aim.ref.r) <= 1 && !(cell.c === G.player.c && cell.r === G.player.r)){ castLocked(); return; }   /* Arène : toucher tout près de la cible visée (la tête dépasse sur la case derrière) = on frappe aussi */   /* Arène : 2e toucher sur la cible visée = on frappe */
       if(foe){ selectFoe(foe); if(G.aim && G.aim.reach && window.arenaToast) window.arenaToast("Touche encore " + (foe.name || "la cible") + " pour frapper", "#fbbf24"); return; }
       if(sp && spellCellState(G.player, cell, sp)==="out" && !occupied(cell.c, cell.r)) cancelAim();
       return;
     }
-    { const foeT = foeAtPoint(x, y) || foeAt(cell.c, cell.r);   /* Arène : toucher un ennemi sans sort choisi = on prépare la meilleure attaque qui l'atteint */
+    { const foeT = foeAtPoint(x, y) || foeAt(cell.c, cell.r) || (window.__arNoFoe ? null : foeNearPoint(x, y));   /* Arène : toucher un ennemi sans sort choisi = on prépare la meilleure attaque qui l'atteint */
       if(!window.__arNoFoe && foeT && foeT.alive && foeT !== G.player){ smartArm(foeT); return; } }
     const dc=cell.c-G.player.c, dr=cell.r-G.player.r;
     if(Math.abs(dc)+Math.abs(dr)===1){ tryStep(dc,dr); return; }
@@ -16968,11 +16986,12 @@ function generateRogueliteEncounter({
     position: absolute;
     top: 4px;
     right: 5px;
-    background: rgba(43, 108, 176, 0.16);
-    color: var(--ios-pa);
-    font-size: 12px;
-    font-weight: 800;
-    padding: 1px 5px;
+    background: #2b6cb0;   /* Arène : coût en PA lisible d'un coup d'œil */
+    color: #fff;
+    font-size: 13px;
+    font-weight: 900;
+    padding: 1px 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,.35);
     border-radius: 999px;
     line-height: 1.1;
   }
@@ -28788,7 +28807,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=81"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=83"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=84"></script>
 
 </body>
 </html>
