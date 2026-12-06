@@ -52,6 +52,12 @@
     return [s, inSet.length ? inSet[h % inSet.length] : c[h % c.length]];
   }
   window.arenaPlayerLook = function () { const G = window.__careerBridge && window.__careerBridge.G; const p = (G && G.player) || {}; const l = lookFor(p, false, p.gearLayers || p.layers); if (!l) return null; const DR = ['dessous', 'jambes', 'pieds', 'torse', 'mains', 'torse2', 'robe', 'epaules', 'cheveux', 'tete']; return { body: l.body, pieces: DR.map(s => l.pick[s]).filter(Boolean) }; };
+  // Look du perso d'après son équipement actuel (hors combat) : pour l'inventaire
+  window.arenaHeroLook = function (hero) {
+    try { const u = window.Roguelite.unitsFromEncounter(hero, { size: 1, mode: '1v1', allies: [], foes: [], levelSum: hero.level }); const f = u.allies[0];
+      const l = lookFor({}, false, f.gearLayers || f.layers); if (!l) return null; const DR = ['dessous', 'jambes', 'pieds', 'torse', 'mains', 'torse2', 'robe', 'epaules', 'cheveux', 'tete', 'arme', 'arme_g'];
+      return { body: l.body, pieces: DR.map(k => l.pick[k]).filter(Boolean) }; } catch (e) { return window.arenaPlayerLook ? window.arenaPlayerLook() : null; }
+  };
   window.arenaPieceFor = function (folder, body) { const m = META && META[body || 'freya']; return m ? pieceFor(m, body || 'freya', folder) : null; };
   function lookFor(ent, isEnemy, raw) {
     const ov = !isEnemy && !ent.arenaBody ? readLook() : null;   // mode test : perso et tenue choisis à la main (pas pour les invocations)

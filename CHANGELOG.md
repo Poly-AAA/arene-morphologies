@@ -1,5 +1,11 @@
 # Versions
 
+## v0.87 (6 décembre 2026) — demande de Sou (étape 2 : inventaire façon Dofus)
+- **🎒 Inventaire** (bouton au camp) : ton perso au milieu avec ce qu'il porte, les 12 emplacements autour (coiffe, amulette, cape, torse, ceinture, gants / arme, bouclier, 2 anneaux, jambes, bottes), tes PV/PA/PM et caractéristiques, puis ton sac **filtré par catégorie** (Tout, Armes, Tête, Haut, Bas, Bijoux).
+- Toucher un objet ouvre sa fiche, **comparée à ce que tu portes** (+/− en vert/rouge), avec Équiper / Retirer. Toucher un emplacement ouvre l'objet porté et filtre le sac sur sa catégorie. Seul le sac défile.
+- L'équipement porté redevient la tenue visible en combat.
+
+
 ## v0.86 (6 décembre 2026) — demandes de Sou (étape 1 : combat) + retours de Grok (issue #27)
 - **4 sorts équipables** + les sorts de ton arme (au lieu de 8 + arme). Au départ : tes 2 meilleures attaques, 1 soutien et la Roulade ; change-les dans le choix des sorts (4 maximum).
 - **Chaque sort a son identité** : rendement et écart de dégâts propres (Jab fiable 6-8, Final breakdance 14-48, Éclair très aléatoire…), au lieu de dégâts presque identiques partout.
