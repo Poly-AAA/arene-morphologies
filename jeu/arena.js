@@ -396,7 +396,7 @@ window.arenaToast = function (text, color) {
       + '#arenaTirage .chips span{background:#fff;border:2px solid #e3dccf;border-radius:999px;padding:7px 12px}#arenaTirage .chips span.on{border-color:#ea7020;background:#fff4ea}'
       + '#arenaTirage .card{background:#fff;border-radius:14px;padding:12px;margin-top:12px}#arenaTirage .card b{font-size:17px}#arenaTirage .stat{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px solid #f0ebe2}'
       + '#arenaTirage footer{flex:none;display:flex;gap:8px;padding:10px 16px 16px}#arenaTirage footer button{flex:1;border:0;border-radius:12px;padding:13px;font:700 15px system-ui}</style>'
-      + '<header>🎲 Tirage de ton perso</header><div class="body"></div><footer><button class="re" style="background:#2b2a28;color:#fff">🎲 Tirer</button><button class="ok" style="background:#ea7020;color:#fff" disabled>Garder ce perso</button></footer>';
+      + '<header>🎲 Tirage de ton perso</header><div class="body"></div><footer><button class="re" style="background:#2b2a28;color:#fff">🎲 Tirer</button><button class="ok" style="background:#8a7f70;color:#fff">Tire d’abord un perso</button></footer>';
     document.body.appendChild(ov);
     const body = ov.querySelector('.body'); let hero = null;
     function draw() {
@@ -427,9 +427,9 @@ window.arenaToast = function (text, color) {
       }
     }
     draw();
-    ov.querySelector('.re').onclick = () => { hero = roll(); if (hero) hero._kit = kit13(hero, A.style); ov.querySelector('.ok').disabled = !hero; ov.querySelector('.re').textContent = '🎲 Relancer'; draw(); body.scrollTop = 1e6; };
+    ov.querySelector('.re').onclick = () => { hero = roll(); if (hero) hero._kit = kit13(hero, A.style); const okb = ov.querySelector('.ok'); if (hero) { okb.textContent = 'Garder ce perso'; okb.style.background = '#ea7020'; } ov.querySelector('.re').textContent = '🎲 Relancer'; draw(); body.scrollTop = 1e6; };
     ov.querySelector('.ok').onclick = () => {
-      if (!hero) return;
+      if (!hero) { ov.querySelector('.re').click(); return; }   // pas encore de carte : on tire d'abord
       try {
         const R = window.Roguelite, KEY = 'roguelite.career';
         let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}

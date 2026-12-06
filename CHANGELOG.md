@@ -1,5 +1,13 @@
 # Versions
 
+## v0.69 (6 décembre 2026) — retours de Grok (issue #13)
+- **Tirage** : le bouton s'appelle « Tire d'abord un perso » tant qu'aucune carte n'est tirée, et le toucher lance le tirage (avant, « Garder ce perso » ne répondait pas).
+- **Nouveau candidat** : écran noir puis cinématique de l'examen directement, sans combat qui apparaît derrière.
+- **La Traversée** : bouton **Attendre** (3 attentes gratuites, ensuite 1 pas), message « Bloqué » + vibration contre un mur, flèche qui montre où va chaque drone, zone de détection dessinée en croix, plus jamais de mur sur la ligne d'un drone (un drone pouvait être caché dans un mur), bouton **Quitter l'épreuve** (tu la recommences plus tard). Tout tient dans l'écran.
+- **Cinématique** : l'examinatrice **Nadra** se présente, et les deux autres candidats apparaissent avant ton rival.
+- **Combat d'admission** : le Garde Ferro vient au contact (cerveau Tacleur+Agressif) au lieu de fuir ; ton rival du Duel final est imprévisible (Lunatique).
+
+
 ## v0.68 (6 décembre 2026) — retours de Grok (issue #12)
 - **Barre de sorts : les anciens persos récupèrent leurs 13 sorts** (un perso tiré avant la v0.63 n'avait que les 6 sorts par défaut, sans soutien). Avec une arme à deux mains (3 sorts d'arme), on retire une attaque, jamais un soutien.
 - **Cases atteignables bien visibles** (vert clair) : toucher une case verte = le héros y marche, plus besoin de la croix case par case.

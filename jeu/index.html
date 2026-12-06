@@ -12007,7 +12007,8 @@ var Roguelite = (() => {
     let h = 0;
     const s = String((ent && ent.name) || "foe") + "#" + String((ent && ent.level) || 1);
     for(let i=0;i<s.length;i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
-    const arch = BRAIN_ARCHETYPES[h % BRAIN_ARCHETYPES.length];
+    let arch = BRAIN_ARCHETYPES[h % BRAIN_ARCHETYPES.length];
+    { const xf = window.__arenaExamFight; if (xf && xf.brain && ent && ent.name === xf.name) arch = BRAIN_ARCHETYPES.find(a => a.strategy === xf.brain) || arch; }   /* Arène : cerveau choisi pour les combats de l'examen */
     ent.strategy = arch.strategy;
     ent.aiBrains = arch.brains.slice();
     ent.brainLabel = arch.label;
@@ -28744,7 +28745,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=75"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=72"></script><script src="arena-exam.js?v=73"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=72"></script><script src="arena-exam.js?v=77"></script>
 
 </body>
 </html>
