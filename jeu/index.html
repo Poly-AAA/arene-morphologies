@@ -5218,6 +5218,7 @@ var Roguelite = (() => {
     var player = units.allies[0];
     var foes = units.foes;
     window.__arLastBlow = null;
+    if (window.__arenaExamFight && window.__arenaExamFight.heroHp && player) { player.pv = Math.max(1, Math.round((player.pvMax || player.pv) * window.__arenaExamFight.heroHp)); }   /* Arène : endurance des Portes = PV au Combat d'admission */
     if (window.__arenaExamFight && window.__arenaExamFight.hpMul && foes[0]) { var xm = window.__arenaExamFight.hpMul; foes[0].pv = Math.max(1, Math.round((foes[0].pvMax || foes[0].pv) * xm)); if (window.arenaToast) setTimeout(function () { if (window.arenaHost) window.arenaHost(xm < 1 ? 'Grâce à Nadra, ' + foes[0].name + ' part blessé·e : ' + Math.round(xm * 100) + ' % de ses PV !' : 'Nadra soutient ' + foes[0].name + ' : +' + Math.round((xm - 1) * 100) + ' % de PV !'); window.arenaToast(xm < 1 ? foes[0].name + " part blessé·e (" + Math.round(xm * 100) + " % de PV) : l'avantage de Nadra" : foes[0].name + " a le soutien de Nadra (+" + Math.round((xm - 1) * 100) + " % de PV)", xm < 1 ? "#4ade80" : "#fca5a5", 4000); try { b.setStatus(xm < 1 ? "Avantage de Nadra : " + foes[0].name + " blessé·e" : "Nadra soutient " + foes[0].name); } catch (_e) {} }, 1800); }   /* Arène : avantage / handicap de l'Entretien */
     if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells(player, player.layers);   /* Arène : sorts des armes équipées + sorts choisis */
     if (window.arenaFoeSpells) foes.forEach(function (f) { f.spells = window.arenaFoeSpells(f, f.layers, f.spells); });
@@ -6325,6 +6326,15 @@ var Roguelite = (() => {
     };
   }
   /** Bonus évo VICTOIRE seulement — les cases éditeur = anim/FX, pas les stats. */
+  /* Arène : l'animation d'une amélioration ne remplace celle du sort que si c'est une de NOS animations du même sort
+     (plus de roulade qui joue un coup de poing, de soin qui joue une attaque) */
+  function evoAnimOf(sp, st){
+    const a = st && st.evo && st.evo.anim; if(!a) return null;
+    if(!window.arenaLayers) return a;
+    if(!sp || isRoulade(sp) || isSelfSpell(sp) || sp.role === "mobility" || sp.type === "heal" || sp.type === "shield" || sp.type === "buff") return null;
+    if(/^(Attack\d|AttackRun\d?|Kick|Special\d|Slide|Idle|Walk|Run)$/.test(a)) return null;   /* noms d'animations de la version 2D */
+    return a;
+  }
   function spellCostNow(sp){ return sp ? Math.max(1, (sp.cost|0) + ((evoBonusesFor(sp).cost)|0)) : 0; }
   function evoBonusesFor(sp){
     const st = evoState(sp.id);
@@ -6379,7 +6389,7 @@ var Roguelite = (() => {
       const ed = editorEvoEntry(sp.id, last.tier, last.name);
       if(ed) return stepFromEvoEntry(ed);
     }
-    if(st.evo && st.evo.anim){
+    if(evoAnimOf(sp, st)){
       return stepFromEvoEntry({
         anim: st.evo.anim,
         delay: st.evo.delay,
@@ -6480,7 +6490,7 @@ var Roguelite = (() => {
     if(custom && Array.isArray(custom.steps) && custom.steps.length)
       return custom.steps.map(normalizeCastStep);
     const st = evoState(sp.id);
-    if(st.evo && st.evo.anim) return [stepFromEvoEntry(st.evo)];
+    if(evoAnimOf(sp, st)) return [stepFromEvoEntry(st.evo)];
     if(custom && custom.evoConfig && typeof FantasyBridge!=="undefined" && FantasyBridge.buildEvoAnimSteps){
       const evoSteps = FantasyBridge.buildEvoAnimSteps(sp.id, custom.evoConfig) || [];
       if(evoSteps.length) return [evoSteps[evoSteps.length - 1]];
@@ -6511,7 +6521,7 @@ var Roguelite = (() => {
     let baseSteps = editorCastSteps(sp);
     if(!baseSteps.length){
       const st = evoState(sp.id);
-      const anim = (st.evo && st.evo.anim) || animForArmed(sp);
+      const anim = evoAnimOf(sp, st) || animForArmed(sp);
       baseSteps = [normalizeCastStep({ anim, fps:14 })];
     }
     /* Double Impact : rejouer toute la séquence N fois */
@@ -6775,7 +6785,7 @@ var Roguelite = (() => {
   function animForArmed(sp){
     if(sp && sp.id){
       const st = evoState(sp.id);
-      if(st.evo && st.evo.anim) return st.evo.anim;
+      if(evoAnimOf(sp, st)) return st.evo.anim;
     }
     if(G.armedSlot && G.armedSlot.anim) return G.armedSlot.anim;
     const pref = weaponPreferredAnim();
@@ -8347,7 +8357,7 @@ var Roguelite = (() => {
     const evo = evoBonusesFor(sp);
     const cost = Math.max(1, sp.cost + (evo.cost|0));
     if(G.player.pa < cost){ setStatus("Pas assez de PA"); return; }
-    if((sp.heal || sp.type==="heal" || sp.type==="shield" || sp.id==="peau_de_pierre" || sp.id==="bouclier") && !canCastSupportSpell(G.player)){
+    if(!window.arenaLayers && (sp.heal || sp.type==="heal" || sp.type==="shield" || sp.id==="peau_de_pierre" || sp.id==="bouclier") && !canCastSupportSpell(G.player)){   /* Arène : soins et boucliers lançables à chaque tour (le coût en PA suffit) */
       castRefuse("Un seul soin ou bouclier par tour sur deux : tu en as déjà lancé un");
       return;
     }
@@ -28830,7 +28840,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=96"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=94"></script><script src="arena-exam.js?v=92"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=97"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=94"></script><script src="arena-exam.js?v=97"></script>
 
 </body>
 </html>

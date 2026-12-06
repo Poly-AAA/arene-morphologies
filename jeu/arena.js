@@ -302,6 +302,22 @@
             { name: 'Ultime', d: '+9 dégâts, animation la plus forte.', anim: next(s.anim, 3), fx: null, apply: add('dmg', 9) }],
       };
     }
+    // Sorts sans dégâts (roulade, déplacements, soins, boucliers, buffs) : améliorations qui gardent LEUR animation
+    const own = id => ((window.ARENA_SPELLS || []).find(x => x.id === id) || { id, anim: 'roulade' });
+    const extra = (window.ARENA_SPELLS || []).filter(s => !(s.dmg && s.dmg[1])).map(s => s.id);
+    if (!extra.includes('roulade')) extra.push('roulade');
+    for (const id of extra) {
+      const s = own(id), mob = id === 'roulade' || s.role === 'mobility' || s.effect === 'roulade' || s.type === 'move';
+      FB.EVO_TREE[id] = mob ? {
+        1: [{ name: 'Longue', d: '+1 case de portée.', anim: s.anim, fx: null, apply: add('range', 1) }, { name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }],
+        2: [{ name: 'Très longue', d: '+1 case de portée.', anim: s.anim, fx: null, apply: add('range', 1) }, { name: 'Économe', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }],
+        3: [{ name: 'Acrobate', d: '+2 cases de portée.', anim: s.anim, fx: null, apply: add('range', 2) }],
+      } : {
+        1: [{ name: 'Rapide', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }, { name: 'Portée', d: '+1 portée.', anim: s.anim, fx: null, apply: add('range', 1) }],
+        2: [{ name: 'Économe', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }, { name: 'Allonge', d: '+2 portée.', anim: s.anim, fx: null, apply: add('range', 2) }],
+        3: [{ name: 'Maîtrise', d: '-1 PA.', anim: s.anim, fx: null, apply: add('cost', -1) }],
+      };
+    }
     return true;
   }
   if (!install()) { const t = setInterval(() => { if (install()) clearInterval(t); }, 300); }
@@ -384,6 +400,12 @@ window.arenaToast = function (text, color, ms) {
     let hero = null;   // on tire un état de départ complet (le même que celui du jeu) : la carte montre les vraies valeurs du combat
     for (let i = 0; i < 300; i++) { const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; lastState = R.createState(seed, cat); hero = lastState.hero; if (!A.el || hero.elements[0] === A.el) break; }
     const b = hero.base || {};
+    { // PA et PM varient d'un perso à l'autre (5 à 7 PA, 2 à 4 PM) ; compensé par la vitalité pour rester équilibré
+      const r = Math.random(), r2 = Math.random();
+      const dpa = r < 0.2 ? -1 : r < 0.78 ? 0 : 1, dpm = r2 < 0.18 ? -1 : r2 < 0.75 ? 0 : 1;
+      b.pa = (b.pa | 0) + dpa; b.pm = (b.pm | 0) + dpm + (A.trait === 'rapide' && dpm < 1 && Math.random() < 0.4 ? 1 : 0);
+      b.vit = Math.max(0, (b.vit | 0) - 8 * dpa - 5 * dpm);
+    }
     if (A.trait === 'solide') b.vit = (b.vit | 0) + 5; else if (A.trait === 'rapide') { b.agi = (b.agi | 0) + 3; b.ini = (b.ini | 0) + 3; } else b.sage = (b.sage | 0) + 5;
     try { R.recomputeVitals(hero); hero.pv = hero.pvMax; } catch (e) {}
     return hero;

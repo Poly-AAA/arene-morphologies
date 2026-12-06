@@ -1,5 +1,12 @@
 # Versions
 
+## v0.84 (6 décembre 2026) — demandes de Sou
+- **Les Portes n'éliminent plus** : c'était de la pure chance. L'endurance qui te reste à la sortie devient tes PV au début du Combat d'admission (25 % minimum). Les règles sont expliquées avant de choisir.
+- **Soins et boucliers lançables à chaque tour** (Régénération, Soin, Bouclier…) : plus de règle « un par tour sur deux », le coût en PA suffit.
+- **Améliorations de la Roulade (et des sorts sans dégâts)** : elles gardent l'animation du sort (plus de coup de poing à la place de la roulade). Roulade : +1 case de portée ou −1 PA. Soins/buffs : −1 PA ou +portée. Les anciennes améliorations déjà choisies ne changent plus l'animation non plus.
+- **PA et PM varient au tirage** : de 5 à 7 PA et de 2 à 4 PM selon le perso (un perso avec plus de PA/PM a un peu moins de vitalité, pour rester équilibré).
+
+
 ## v0.83 (6 décembre 2026) — retours de Grok (issue #25)
 - **XP des sorts lisible en combat** : barre plus épaisse avec le chiffre dedans (« 7/12 ») sous chaque bouton.
 - Le message qui explique l'XP des sorts s'affiche au premier lancer de la partie (avant il ratait les sorts déjà entamés).
