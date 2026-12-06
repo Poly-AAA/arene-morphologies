@@ -1,5 +1,9 @@
 # Versions
 
+## v0.80 (6 décembre 2026) — demande de Sou
+- **Amélioration « Rapide (−1 PA) » visible** : le coût affiché dans la barre de sorts (et dans le journal « F1 2 PA ») tient compte des améliorations. Le PA retiré au lancement était déjà le bon, mais la barre montrait toujours l'ancien coût, d'où l'impression que ça ne marchait pas. Les cases jaunes et l'attaque automatique utilisent aussi le vrai coût.
+
+
 ## v0.79 (6 décembre 2026) — retours de Grok (issue #23)
 - **Avantage de Nadra annoncé par Max Volt** au début du Duel (bulle du présentateur), en plus de la bulle verte et du journal.
 - **Écran d'élimination : le dernier coup reçu** est indiqué (« Dernier coup reçu : Garde Ferro : Frappe lourde −24 PV »).

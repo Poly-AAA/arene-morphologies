@@ -6325,6 +6325,7 @@ var Roguelite = (() => {
     };
   }
   /** Bonus évo VICTOIRE seulement — les cases éditeur = anim/FX, pas les stats. */
+  function spellCostNow(sp){ return sp ? Math.max(1, (sp.cost|0) + ((evoBonusesFor(sp).cost)|0)) : 0; }
   function evoBonusesFor(sp){
     const st = evoState(sp.id);
     return Object.assign({}, st.evo || {});
@@ -10340,7 +10341,7 @@ var Roguelite = (() => {
     const sps = bar.map(sl => sl && !sl.locked && sl.spellId && spellById(sl.spellId)).filter(sp => sp && !isSelfSpell(sp) && !isRoulade(sp) && Array.isArray(sp.dmg) && sp.dmg[1] > 0);
     for(const k of G.moves){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const from = Object.assign({}, G.player, { c, r });
       const pmLeft = G.player.pa;   /* les PM ne coûtent pas de PA */
-      if(foes.some(f => sps.some(sp => pmLeft >= (sp.cost|0) && (()=>{ try { return spellHitsCell(from, f, sp); } catch(e) { return false; } })()))) out.add(k); }
+      if(foes.some(f => sps.some(sp => pmLeft >= spellCostNow(sp) && (()=>{ try { return spellHitsCell(from, f, sp); } catch(e) { return false; } })()))) out.add(k); }
     return out;
   }
   function walkToAttack(foe){
@@ -10356,7 +10357,7 @@ var Roguelite = (() => {
     if(G.turn!=="player" || !G.player.alive) return false;
     const bar = G.spellBar.length ? G.spellBar : refreshSpellBar();
     let best = null, bv = -1;
-    for(const sl of bar){ if(!sl || sl.locked || !sl.spellId) continue; const sp = spellById(sl.spellId); if(!sp || G.player.pa < (sp.cost|0) || isSelfSpell(sp) || isRoulade(sp)) continue;
+    for(const sl of bar){ if(!sl || sl.locked || !sl.spellId) continue; const sp = spellById(sl.spellId); if(!sp || G.player.pa < spellCostNow(sp) || isSelfSpell(sp) || isRoulade(sp)) continue;
       const d = Array.isArray(sp.dmg) ? (sp.dmg[0] + sp.dmg[1]) / 2 : 0; if(d <= 0) continue;
       let ok = false; try { ok = !!spellHitsCell(G.player, foe, sp); } catch(e) {}
       if(ok && d > bv){ bv = d; best = sl; } }
@@ -11012,7 +11013,7 @@ var Roguelite = (() => {
       lab.textContent = String(slotIndex + 1);
       b.appendChild(lab);
       const cost = document.createElement("em");
-      cost.textContent = sp ? String(sp.cost|0) : "";
+      cost.textContent = sp ? String(spellCostNow(sp)) : "";   /* Arène : coût réel, améliorations comprises (−1 PA…) */
       b.appendChild(cost);
       const line = document.createElement("b");
       if(slot.locked || !sp){
@@ -12369,7 +12370,7 @@ var Roguelite = (() => {
     const labels = ["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"];
     return (spells||[]).slice(0, window.ARENA_SPELLS ? 10 : 6).map((sp, i)=>{   /* Arène : jusqu'à 10 sorts, sur 2 rangées */
       rlInstallSpell(sp);
-      return { slot:i+1, label:labels[i]+" "+(sp.cost|0)+" PA", spellId:sp.id, locked:false, anim:sp.anim||"Attack1" };
+      return { slot:i+1, label:labels[i]+" "+spellCostNow(sp)+" PA", spellId:sp.id, locked:false, anim:sp.anim||"Attack1" };
     });
   }
   function rlApply(payload){
@@ -28829,7 +28830,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=89"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=90"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=89"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=91"></script>
 
 </body>
 </html>
