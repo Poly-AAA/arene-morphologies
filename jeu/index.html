@@ -5216,11 +5216,14 @@ var Roguelite = (() => {
     var enc = R.buildEncounter(state, fightMode, nextRng(), state._catalog);
     if (window.arenaLeagueEncounter) { var le = window.arenaLeagueEncounter(state, R); if (le) enc = le; }   /* Arène : match de ligue contre un rival */
     if (window.arenaExamEncounter) { var xe = window.arenaExamEncounter(state); if (xe) enc = xe; }   /* Arène : combat de l'examen d'entrée */
+    if (window.arenaTeamEncounter) { var tme = window.arenaTeamEncounter(state); if (tme) enc = tme; }   /* Arène : combat en équipe avec tes coéquipiers */
     if (window.arenaLayers && !window.__arenaExamFight && !window.__arenaMatch) { try { R.recomputeVitals(state.hero); state.hero.pv = state.hero.pvMax; } catch (_e) {} }   /* Arène : combat d'entraînement = PV pleins */
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
     window.__arLastBlow = null;
+    try { (enc.allies || []).forEach(function (ah, i) { var au = units.allies[i + 1]; if (au && ah && ah.arenaBody) { au.arenaBody = ah.arenaBody; au.name = ah.name; } }); } catch (_e) {}   /* Arène : tes coéquipiers gardent leur apparence */
+    if (window.arenaFatigueMul && player && !window.__arenaExamFight) { var fm = window.arenaFatigueMul(); if (fm < 1) player.pv = Math.max(1, Math.round(player.pv * fm)); }   /* Arène : fatigue */
     if (window.__arenaExamFight && window.__arenaExamFight.heroHp && player) { player.pv = Math.max(1, Math.round((player.pvMax || player.pv) * window.__arenaExamFight.heroHp)); }   /* Arène : endurance des Portes = PV au Combat d'admission */
     if (window.__arenaExamFight && window.__arenaExamFight.hpMul && foes[0]) { var xm = window.__arenaExamFight.hpMul; foes[0].pv = Math.max(1, Math.round((foes[0].pvMax || foes[0].pv) * xm)); if (window.arenaToast) setTimeout(function () { if (window.arenaHost) window.arenaHost(xm < 1 ? 'Grâce à Nadra, ' + foes[0].name + ' part blessé·e : ' + Math.round(xm * 100) + ' % de ses PV !' : 'Nadra soutient ' + foes[0].name + ' : +' + Math.round((xm - 1) * 100) + ' % de PV !'); window.arenaToast(xm < 1 ? foes[0].name + " part blessé·e (" + Math.round(xm * 100) + " % de PV) : l'avantage de Nadra" : foes[0].name + " a le soutien de Nadra (+" + Math.round((xm - 1) * 100) + " % de PV)", xm < 1 ? "#4ade80" : "#fca5a5", 4000); try { b.setStatus(xm < 1 ? "Avantage de Nadra : " + foes[0].name + " blessé·e" : "Nadra soutient " + foes[0].name); } catch (_e) {} }, 1800); }   /* Arène : avantage / handicap de l'Entretien */
     if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells(player, player.layers);   /* Arène : sorts des armes équipées + sorts choisis */
@@ -28878,7 +28881,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=102"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=98"></script><script src="arena-exam.js?v=99"></script><script src="arena-stats.js?v=99"></script><script src="arena-inv.js?v=102"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=102"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=98"></script><script src="arena-career.js?v=103"></script><script src="arena-exam.js?v=99"></script><script src="arena-stats.js?v=99"></script><script src="arena-inv.js?v=102"></script>
 
 </body>
 </html>

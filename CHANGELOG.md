@@ -1,5 +1,14 @@
 # Versions
 
+## v0.88 (6 décembre 2026) — demande de Sou (étape 3 : hub carrière, 1re partie)
+- **🏟️ Carrière** (bouton au camp), avec barres Fans, Ultras, Fatigue, Or :
+  - **Équipe** (après l'Examen) : des équipes te font des offres selon ta valeur (fans + ultras + niveau) ; tu signes, tu touches un salaire à chaque victoire et tu as **2 coéquipiers** avec un caractère (fier, chaleureux, sarcastique, loyal, ambitieux, anxieux). **Parler** : une phrase, 3 réponses ; la relation monte ou baisse selon ton ton ET son caractère (un sarcastique aime qu'on le chambre, un anxieux déteste). Relation ≥ 5 : il se bat un niveau au-dessus ; ≤ −6 : il quitte l'équipe. **⚔️ Combat en équipe** 3 contre 3 avec eux.
+  - **Sponsors** : les marques de la version 2D (Lampes Vesper, Huiles d'Ocre, Trois Lunes, Feu Froid) signent selon ta valeur (et tes ultras pour la plus grosse) et paient à chaque victoire.
+  - **Fans et ultras** : +fans à chaque victoire (plus en Ligue), parfois un ultra en plus ; une défaite fait partir des fans, et parfois un ultra déçu.
+  - **Activités** (2 par jour, un combat = jour suivant) : séances d'entraînement (+XP), presse, sorties, rencontres, repos ; elles changent fans, ultras, relations et fatigue (au-dessus de 70 de fatigue, tu commences les combats avec moins de PV).
+  - **Commerce** : boutique renouvelée après chaque combat, et revente de ton équipement.
+
+
 ## v0.87 (6 décembre 2026) — demande de Sou (étape 2 : inventaire façon Dofus)
 - **🎒 Inventaire** (bouton au camp) : ton perso au milieu avec ce qu'il porte, les 12 emplacements autour (coiffe, amulette, cape, torse, ceinture, gants / arme, bouclier, 2 anneaux, jambes, bottes), tes PV/PA/PM et caractéristiques, puis ton sac **filtré par catégorie** (Tout, Armes, Tête, Haut, Bas, Bijoux).
 - Toucher un objet ouvre sa fiche, **comparée à ce que tu portes** (+/− en vert/rouge), avec Équiper / Retirer. Toucher un emplacement ouvre l'objet porté et filtre le sac sur sa catégorie. Seul le sac défile.
