@@ -5217,7 +5217,7 @@ var Roguelite = (() => {
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
-    if (window.__arenaExamFight && window.__arenaExamFight.hpMul && foes[0]) { var xm = window.__arenaExamFight.hpMul; foes[0].pv = Math.max(1, Math.round((foes[0].pvMax || foes[0].pv) * xm)); if (xm < 1 && window.arenaToast) setTimeout(function () { window.arenaToast(foes[0].name + " part blessé·e (" + Math.round(xm * 100) + " % de PV) : l'avantage de Nadra", "#4ade80"); }, 1800); }   /* Arène : avantage / handicap de l'Entretien */
+    if (window.__arenaExamFight && window.__arenaExamFight.hpMul && foes[0]) { var xm = window.__arenaExamFight.hpMul; foes[0].pv = Math.max(1, Math.round((foes[0].pvMax || foes[0].pv) * xm)); if (window.arenaToast) setTimeout(function () { window.arenaToast(xm < 1 ? foes[0].name + " part blessé·e (" + Math.round(xm * 100) + " % de PV) : l'avantage de Nadra" : foes[0].name + " a le soutien de Nadra (+" + Math.round((xm - 1) * 100) + " % de PV)", xm < 1 ? "#4ade80" : "#fca5a5", 4000); try { b.setStatus(xm < 1 ? "Avantage de Nadra : " + foes[0].name + " blessé·e" : "Nadra soutient " + foes[0].name); } catch (_e) {} }, 1800); }   /* Arène : avantage / handicap de l'Entretien */
     if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells(player, player.layers);   /* Arène : sorts des armes équipées + sorts choisis */
     if (window.arenaFoeSpells) foes.forEach(function (f) { f.spells = window.arenaFoeSpells(f, f.layers, f.spells); });
     b.rlApply({
@@ -10359,7 +10359,7 @@ var Roguelite = (() => {
       const d = Array.isArray(sp.dmg) ? (sp.dmg[0] + sp.dmg[1]) / 2 : 0; if(d <= 0) continue;
       let ok = false; try { ok = !!spellHitsCell(G.player, foe, sp); } catch(e) {}
       if(ok && d > bv){ bv = d; best = sl; } }
-    if(!best){ if(G.player.pa >= 2 && G.player.pm > 0 && walkToAttack(foe)) return false; castRefuse((G.player.pa < 2 ? "Plus assez de PA" : "Trop loin pour frapper " + (foe.name || "la cible") + " : va sur une case jaune")); return false; }
+    if(!best){ if(G.player.pa >= 2 && G.player.pm > 0 && walkToAttack(foe)) return false; castRefuse((G.player.pa < 2 ? "Plus assez de PA" : "Trop loin : va sur une case jaune")); return false; }
     armSlot(best); selectFoe(foe);
     if(window.arenaToast) window.arenaToast(spellById(best.spellId).name + " prêt : touche encore " + (foe.name || "la cible") + " pour frapper", "#fbbf24");
     return true;
@@ -10688,6 +10688,7 @@ var Roguelite = (() => {
     if(typeof CastFeel !== "undefined") setTimeout(popHit, spellMs(CastFeel.IMPACT_AT_MS));
     else popHit();
     setStatus(e.name+" · "+sp.name+(dmg?" → "+dmg:"")+(e.pa>0?" · …":""));
+    if(window.arenaLayers && window.arenaToast && p === G.player && dmg) window.arenaToast(e.name + " : " + sp.name + " −" + dmg + " PV", "#fca5a5", 1600);   /* Arène : on voit quel coup on reçoit */
     hud();
     if(p.pv<=0){
       p.alive=false; playAnim(p,"Die");
@@ -28827,7 +28828,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=85"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=88"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=89"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=89"></script>
 
 </body>
 </html>

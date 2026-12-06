@@ -1,5 +1,13 @@
 # Versions
 
+## v0.78 (6 décembre 2026) — retours de Grok (issue #22)
+- **On voit le coup qu'on reçoit** : « Sève : Frappe lourde −24 PV » en bulle quand l'ennemi te frappe.
+- **Avantage de Nadra lisible** : bulle 4 s + écrit dans le journal (« Avantage de Nadra : Sève blessé·e »).
+- **Réputation affichée sur le moment** : « ⭐ Réputation +1 auprès de Nadra » à la Porte de feu, « ⭐ Réputation +2 / ✖ −2 » après chaque réponse à l'Entretien.
+- **Combats de l'examen rééquilibrés** : Garde Ferro et ton rival un niveau au-dessus de toi (au lieu de deux) et moins équipés ; un rival écrasant au Duel final pour un perso niveau 3, c'était trop.
+- Traversée : la règle dit que toute la zone rouge (case + 4 voisines) est mortelle. Message « Trop loin : va sur une case jaune » raccourci ; un seul message à la fois à l'écran.
+
+
 ## v0.77 (6 décembre 2026) — retours de Grok (issue #21)
 - **L'avantage de Nadra s'applique vraiment** : avec une bonne réputation, ton rival commence le Duel final à 75 % de ses PV (bulle « … part blessé·e : l'avantage de Nadra ») ; avec une mauvaise, il part renforcé. Avant, ses PV étaient remis au maximum au lancement du combat.
 - **Coup à 0 expliqué dans le journal** : « Tir au pistolet → Raté (65 % de chances) » ou « → Esquive ! » au lieu de « → 0 » (les armes à feu peuvent rater selon la distance).

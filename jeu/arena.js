@@ -307,12 +307,13 @@
   if (!install()) { const t = setInterval(() => { if (install()) clearInterval(t); }, 300); }
 })();
 /* Bandeau centré en haut du plateau (sort éveillé, combos…) */
-window.arenaToast = function (text, color) {
+window.arenaToast = function (text, color, ms) {
   const t = document.createElement('div'); t.textContent = text;
   t.style.cssText = 'position:fixed;left:50%;bottom:calc(var(--dpad-y, 250px) + 150px);transform:translateX(-50%);z-index:70;max-width:90vw;text-align:center;padding:6px 14px;border-radius:999px;background:rgba(20,16,24,.85);color:' + (color || '#fbbf24') + ';font:800 15px "Pixelify Sans",system-ui;pointer-events:none;transition:opacity .4s, transform .4s';
   document.body.appendChild(t);
-  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(-12px)'; }, 1400);
-  setTimeout(() => t.remove(), 1900);
+  document.querySelectorAll('.ar-toast').forEach(o => o !== t && o.remove()); t.className = 'ar-toast';   // un seul message à la fois
+  setTimeout(() => { t.style.opacity = '0'; t.style.transform = 'translateX(-50%) translateY(-12px)'; }, ms || 1400);
+  setTimeout(() => t.remove(), (ms || 1400) + 500);
 };
 /* Aperçu de l'équipement : la pièce 3D elle-même, en petit (pas d'icône dessinée) */
 (function () {

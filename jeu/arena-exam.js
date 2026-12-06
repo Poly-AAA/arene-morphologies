@@ -95,7 +95,7 @@
     ov.append(head, info, cv, pad);
     const g = cv.getContext('2d'); const meP = me(); const pc = window.arenaPortrait(meP.body, meP.pieces), gc = window.arenaPortrait('mecha', []);
     function draw() {
-      info.innerHTML = '<b style="color:#fff;font-size:16px">' + steps + ' pas restants</b> · attentes gratuites : ' + waits + '<br>Atteins la sortie verte. À chaque pas, les drones avancent d’une case (flèche). La croix rouge montre où ils seront APRÈS ton pas : si tu finis ton pas dedans, tu es ÉLIMINÉ. Attends le bon moment.' + (msg ? '<br><b style="color:#fca5a5">' + msg + '</b>' : '');
+      info.innerHTML = '<b style="color:#fff;font-size:16px">' + steps + ' pas restants</b> · attentes gratuites : ' + waits + '<br>Atteins la sortie verte. À chaque pas, les drones avancent d’une case (flèche). Toute la zone rouge (la case où le drone sera après ton pas + ses 4 voisines) est mortelle : si tu finis ton pas dedans, tu es ÉLIMINÉ. Attends le bon moment.' + (msg ? '<br><b style="color:#fca5a5">' + msg + '</b>' : '');
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = (x + y) & 1 ? '#2a2433' : '#231d2c'; g.fillRect(x * CS, y * CS, CS, CS); }
       g.fillStyle = '#22c55e'; g.fillRect(exitX * CS + 3, 3, CS - 6, CS - 6);
       guards.forEach(([x, y, d0]) => { const d = (x + d0 < 0 || x + d0 >= W || walls.has((x + d0) + ',' + y)) ? -d0 : d0; const nx = (x + d >= 0 && x + d < W && !walls.has((x + d) + ',' + y)) ? x + d : x;   // zone dangereuse = autour de la case où le drone SERA après ton pas
@@ -139,7 +139,7 @@
           if (ok) { if (fx === 'skip') room++; if (fx === 'pass') room = 99; if (fx === 'heal') hp = 100; if (fx === 'rep') s.rep += 1; if (fx === 'gold' || fx === 'item') s.log.push(fx); save(s); }
           else hp += cost;
           room++;
-          setTimeout(() => { if (hp <= 0) { done(false, 0); return; } cine([{ sky: 'night', left: me(), right: HOST, who: 'right', name: HOST.name, text: ok ? ('Réussi : ' + n + ' s’ouvre ! ' + (pc >= 80 ? say(['Sans surprise.', 'Le choix prudent.']) : pc >= 50 ? say(['Bien joué !', 'Ça passe !']) : say(['Le coup de poker paie !', 'Chanceux… ou malin ?'])) + (fx ? ' (' + gain + ')' : '')) : ('Échec : ' + n + ' reste fermée. ' + (pc >= 80 ? say(['Pas de chance, c’était la porte sûre !', 'Même la porte sûre…']) : say(['Aïe ! Ça pique !', 'Le public grimace…'])) + ' ' + cost + ' % d’endurance (reste ' + Math.max(0, hp) + ' %)') }], next); }, 50);
+          setTimeout(() => { if (hp <= 0) { done(false, 0); return; } cine([{ sky: 'night', left: me(), right: HOST, who: 'right', name: HOST.name, text: ok ? ('Réussi : ' + n + ' s’ouvre ! ' + (pc >= 80 ? say(['Sans surprise.', 'Le choix prudent.']) : pc >= 50 ? say(['Bien joué !', 'Ça passe !']) : say(['Le coup de poker paie !', 'Chanceux… ou malin ?'])) + (fx ? ' (' + gain + ')' : '') + (fx === 'rep' ? ' ⭐ Réputation +1 auprès de Nadra' : '')) : ('Échec : ' + n + ' reste fermée. ' + (pc >= 80 ? say(['Pas de chance, c’était la porte sûre !', 'Même la porte sûre…']) : say(['Aïe ! Ça pique !', 'Le public grimace…'])) + ' ' + cost + ' % d’endurance (reste ' + Math.max(0, hp) + ' %)') }], next); }, 50);
           return 'stop';
         } })) }];
       cine(sc);
@@ -156,7 +156,7 @@
       ['Ton rival ' + s.rival.name + ' dit que tu ne passeras pas le duel. Ta réponse ?', [['Qu’il vienne. Je l’attends.', 1, 'Le public va adorer.'], ['Il a peut-être raison… mais je me battrai.', 1, 'L’humilité est rare ici.'], ['Il parle trop. Il ne sait que parler.', 0, 'Les deux, alors.']]],
     ];
     const scenes = [{ sky: 'night', title: 'Épreuve 4', sub: 'L’Entretien', left: me(), right: E, who: 'right', name: E.name, text: 'Assieds-toi. Ici, pas de coups. Je veux savoir qui tu es. Ce que tu diras changera la suite de l’examen.' }];
-    Q.forEach(([q, ans]) => scenes.push({ sky: 'night', left: me(), right: E, who: 'right', name: E.name, text: q, choices: ans.map(([t, d, rep]) => ({ t, fn: () => { s.rep += d; save(s); scenes.splice(scenes.indexOf(scenes.find(x => x.text === q)) + 1, 0, { sky: 'night', left: me(), right: E, who: 'right', name: E.name, text: rep }); } })) }));
+    Q.forEach(([q, ans]) => scenes.push({ sky: 'night', left: me(), right: E, who: 'right', name: E.name, text: q, choices: ans.map(([t, d, rep]) => ({ t, fn: () => { s.rep += d; save(s); scenes.splice(scenes.indexOf(scenes.find(x => x.text === q)) + 1, 0, { sky: 'night', left: me(), right: E, who: 'right', name: E.name, text: rep + (d ? (d > 0 ? '  ⭐ Réputation +' + d : '  ✖ Réputation ' + d) : '') }); } })) }));
     scenes.push({ sky: 'night', left: me(), right: E, who: 'right', name: E.name, text: () => '' });
     scenes.pop();
     cine(scenes, () => {
@@ -212,9 +212,9 @@
     const pre = n => [{ sky: 'arena', title: 'Épreuve ' + (s.stage + 1) + ' sur 5', sub: STAGES[s.stage], left: me(), right: HOST, who: 'right', name: HOST.name, text: n }];
     if (s.stage === 0) cine(pre('La Traversée ! Pas de coups ici : il faut atteindre la sortie sans te faire repérer par les drones de sécurité. En un nombre de pas limité !'), () => traversee(ok => { if (!ok) return eliminated('Repéré par les drones, ou à court de pas.'); const s1 = state(); s1.stage = 1; save(s1); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Il est passé ! Épreuve 1 réussie !' }], open); }));
     else if (s.stage === 1) cine(pre('Les Portes ! Trois salles, trois portes chacune. Les chances sont affichées… à toi de décider combien tu risques.'), () => portes(ok => { if (!ok) return eliminated('Ton endurance est tombée à zéro dans les Portes.'); const s1 = state(); s1.stage = 2; save(s1); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Sorti des Portes en un seul morceau ! Épreuve 2 réussie !' }], open); }));
-    else if (s.stage === 2) fight({ name: 'Garde Ferro', seed: (R.seed ^ 777) >>> 0, plus: 2, items: 3, q: 1.0, brain: 'bruiser' }, pre('Le Combat d’admission ! Face à toi, le Garde Ferro, un vétéran de l’examen. Il a éliminé quarante candidats cette année !'));
+    else if (s.stage === 2) fight({ name: 'Garde Ferro', seed: (R.seed ^ 777) >>> 0, plus: 1, items: 2, q: 1.0, brain: 'bruiser' }, pre('Le Combat d’admission ! Face à toi, le Garde Ferro, un vétéran de l’examen. Il a éliminé quarante candidats cette année !'));
     else if (s.stage === 3) cine(pre('L’Entretien ! L’examinatrice Nadra va te cuisiner. Chaque mot compte…'), () => entretien(() => { const s1 = state(); s1.stage = 4; save(s1); open(); }));
-    else if (s.stage === 4) { /* réputation relue (l'Entretien l'a changée) */ const mul = s.rep >= 2 ? 0.75 : (s.rep < 0 ? 1.25 : 1); fight({ name: R.name, seed: R.seed, plus: s.rep < 0 ? 3 : 2, items: 4, q: 1.1, hpMul: mul, brain: 'lunatic' }, pre('LE DUEL FINAL ! ' + heroName() + ' contre ' + R.name + ' ! Le vainqueur entre dans la Ligue, le perdant rentre chez lui… s’il peut encore marcher !')); }
+    else if (s.stage === 4) { /* réputation relue (l'Entretien l'a changée) */ const mul = s.rep >= 2 ? 0.75 : (s.rep < 0 ? 1.25 : 1); fight({ name: R.name, seed: R.seed, plus: s.rep < 0 ? 2 : 1, items: 3, q: 1.0, hpMul: mul, brain: 'lunatic' }, pre('LE DUEL FINAL ! ' + heroName() + ' contre ' + R.name + ' ! Le vainqueur entre dans la Ligue, le perdant rentre chez lui… s’il peut encore marcher !')); }
   }
   function open() {
     const s = state(); if (s.passed) { if (window.arenaLeague) window.arenaLeague(); return; }
