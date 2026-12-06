@@ -1,5 +1,12 @@
 # Versions
 
+## v0.66 (6 décembre 2026) — retours de Grok (issue #11)
+- **Barre de 10 sorts sur 2 rangées** (au lieu de 6) : sorts de l'arme + jusqu'à 8 sorts choisis, soutiens compris. La croix et le bouton 🧪 se placent au-dessus de la barre.
+- **Portée plus claire** : l'aperçu au-dessus de l'ennemi donne la distance quand il est hors de portée (« ✕ 4 cases · ≈7-10 »). En vue isométrique, deux persos côte à côte à l'écran sont souvent à 2 ou 4 cases (les cases voisines sont en diagonale) : vérifié, les persos sont bien dessinés sur leur vraie case.
+- **Caméra** : zoom limité, on garde plus de plateau à l'écran.
+- Aperçu des dégâts qui ne sort plus de l'écran ; tirage : les 2 soutiens font partie des 8 premiers sorts emportés.
+
+
 ## v0.65 (6 décembre 2026)
 - **Bouton « 🔄 Nouvelle aventure (nouveau perso) »** en bas du camp : après confirmation, efface le perso, ses sorts, ses améliorations et la saison de ligue, puis relance le tirage (questionnaire, ADN, 13 sorts).
 

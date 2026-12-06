@@ -166,9 +166,10 @@
       if (sp && sp.dmg && sp.dmg[1]) for (const f of [g.enemy, ...(g.roster || [])]) {
         if (!f || !f.alive || f === g.player || f.side === 'a' || !f._hb) continue;
         const inRange = !g.targets || !g.targets.has || g.targets.has(f.c + ',' + f.r);
-        const txt = (inRange ? '' : '✕ ') + '≈' + sp.dmg[0] + '-' + sp.dmg[1] + ((sp.hits | 0) > 1 ? ' ×' + sp.hits : '') + (sp.prec ? ' · ' + sp.prec + ' %' : '');
+        const dd = Math.abs(f.c - g.player.c) + Math.abs(f.r - g.player.r);
+        const txt = (inRange ? '' : '✕ ' + dd + ' case' + (dd > 1 ? 's' : '') + ' · ') + '≈' + sp.dmg[0] + '-' + sp.dmg[1] + ((sp.hits | 0) > 1 ? ' ×' + sp.hits : '') + (sp.prec ? ' · ' + sp.prec + ' %' : '');
         ctx.save(); ctx.font = '800 15px "Pixelify Sans", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,16,24,.9)'; ctx.fillStyle = inRange ? '#ffe27a' : '#f87171';
-        const tx = (f._hb[0] + f._hb[2]) / 2, ty = f._hb[1] - 20; ctx.strokeText(txt, tx, ty); ctx.fillText(txt, tx, ty); ctx.restore();
+        const tw = ctx.measureText(txt).width, cw = ctx.canvas.width / (ctx.getTransform().a || 1), m = ctx.getTransform(); const tx0 = (f._hb[0] + f._hb[2]) / 2, ty = f._hb[1] - 20; const sx = m.a * tx0 + m.e, half = tw * (m.a || 1) / 2; const shift = sx + half > ctx.canvas.width - 6 ? (ctx.canvas.width - 6 - half - sx) / (m.a || 1) : (sx - half < 6 ? (6 + half - sx) / (m.a || 1) : 0); const tx = tx0 + shift; ctx.strokeText(txt, tx, ty); ctx.fillText(txt, tx, ty); ctx.restore();
       }
     }
     const cv = document.getElementById('arena');

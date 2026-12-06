@@ -160,7 +160,7 @@
     const w = weaponSpellIds(lookFor(ent || {}, false, raw));
     const own = testAll() ? null : new Set(window.arenaOwnedSpells ? window.arenaOwnedSpells() : []);
     const ids = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id) && (!own || own.has(id)));
-    return [...new Set([...w, ...ids])].slice(0, 6).map(clone).filter(Boolean);   // sans doublon
+    return [...new Set([...w, ...ids])].slice(0, 10).map(clone).filter(Boolean);   // sans doublon, 10 maximum
   };
   window.arenaFoeSpells = function (f, raw, spells) {
     const keep = (spells || []).filter(s => { const id = s && (s.id || s); return id && !WEAPON_IDS.has(id); });
@@ -169,7 +169,7 @@
   };
   function openPicker() {
     const all = window.ARENA_SPELLS || [], groups = window.ARENA_GROUPS || [];
-    let sel = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id)).slice(0, 6);
+    let sel = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id)).slice(0, 8);
     const ov = document.createElement('div'); ov.id = 'arenaPicker';
     ov.innerHTML = '<style>#arenaPicker{position:fixed;inset:0;z-index:9999;background:#f6f1e8;display:flex;flex-direction:column;font:600 14px system-ui;color:#1d1b19}'
       + '#arenaPicker header{flex:none;padding:14px 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #e3dccf}#arenaPicker header b{flex:1;font-size:17px}'
@@ -186,7 +186,7 @@
     const list = ov.querySelector('.list'), selBox = ov.querySelector('.sel');
     const icon = s => (window.arenaSpellIcon ? window.arenaSpellIcon(s.name, '✦') : '✦');
     function draw() {
-      selBox.innerHTML = sel.length ? '' : '<small style="color:#8a8070">Touche jusqu’à 6 sorts</small>';
+      selBox.innerHTML = sel.length ? '' : '<small style="color:#8a8070">Touche jusqu’à 8 sorts (+ ceux de ton arme, 10 en tout)</small>';
       sel.forEach(id => { const s = all.find(x => x.id === id); if (s) { const e = document.createElement('span'); e.textContent = s.name; selBox.appendChild(e); } });
       list.innerHTML = '';
       { const G0 = window.__careerBridge && window.__careerBridge.G; const w = G0 ? weaponSpellIds(lookFor(G0.player, false, G0.player.gearLayers)) : [];
@@ -214,7 +214,7 @@
           const tx = document.createElement('div'); tx.textContent = s.name;
           const sm = document.createElement('small'); sm.textContent = s.cost + ' PA · portée ' + (s.range || 'soi') + (s.dmg && s.dmg[1] ? ' · ' + s.dmg[0] + '-' + s.dmg[1] + ' dégâts' + (s.hits > 1 ? ' ×' + s.hits : '') : '') + (s.aoe ? ' · zone' : '') + (s.weapon ? ' · arme en main' : '');
           tx.appendChild(sm); row.append(ic, tx);
-          row.onclick = () => { const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < 6) sel.push(id); draw(); };
+          row.onclick = () => { const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < 8) sel.push(id); draw(); };
           list.appendChild(row); } }
     }
     // Onglet « Perso et tenue » : corps, puis une pièce par emplacement, avec l'aperçu du perso
@@ -354,8 +354,8 @@ window.arenaToast = function (text, color) {
     const isMob = s => s.role === 'mobility' && !s.dmg[1], isSup = s => ['heal', 'shield', 'buff'].includes(s.role);
     const atk = all.filter(s => s.dmg && s.dmg[1]);
     pickW(atk, 3, out);                                   // les 3 premières attaques vont dans la barre de départ
-    pickW(all.filter(isMob), 1, out);
     pickW(all.filter(isSup), 2, out);
+    pickW(all.filter(isMob), 1, out);
     pickW(atk, 13 - out.length, out);
     if (Math.random() < 0.5 && !out.includes('ar_huile')) out[out.length - 1] = 'ar_huile';   // parfois l'huile, pour les combos
     return out.slice(0, 13);
@@ -423,7 +423,7 @@ window.arenaToast = function (text, color) {
         try { R.recomputeVitals(hero); } catch (e) {} hero.pv = hero.pvMax;
         delete st._catalog; st.hero = hero; localStorage.setItem(KEY, JSON.stringify(st));
         const kit = hero._kit || kit13(hero, A.style); delete hero._kit;
-        localStorage.setItem(BODY, A.body); localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(kit.slice(0, 6)));
+        localStorage.setItem(BODY, A.body); localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(kit.slice(0, 8)));
         localStorage.setItem('arena_testall', '0');
         localStorage.removeItem('arena_tenue_v1'); localStorage.setItem(DONE, '1');
       } catch (e) {}
@@ -434,3 +434,11 @@ window.arenaToast = function (text, color) {
   // premier lancement : tirage obligatoire, avant le premier combat
   const t = setInterval(() => { if (!window.Roguelite || !document.body) return; clearInterval(t); let done = null; try { done = localStorage.getItem(DONE); } catch (e) {} if (!done) open(); }, 600);
 })();
+/* La barre de sorts a 2 rangées : la croix et le bouton 🧪 se placent au-dessus d'elle */
+setInterval(() => {
+  const d = document.getElementById('iosBottomDock'); if (!d) return;
+  const h = Math.round(d.getBoundingClientRect().height); if (!h) return;
+  const want = (h + 6) + 'px'; const r = document.documentElement.style;
+  if (r.getPropertyValue('--dpad-y') !== want) r.setProperty('--dpad-y', want);
+  const fab = document.getElementById('arenaPickFab'); if (fab) fab.style.bottom = (h + 70) + 'px';
+}, 500);

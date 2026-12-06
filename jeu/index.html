@@ -7903,7 +7903,7 @@ var Roguelite = (() => {
     const w = cam._w || 390, h = cam._h || 800, usableH = h - 330;   /* place prise par le HUD en haut et en bas */
     const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 9);
     /* v0.55 : grille un peu plus grande (x1.3 du plateau entier), et au corps à corps on ne colle plus (x1.8 maxi) */
-    const base = cam.baseSc || 0.7, tsc = Math.min(base * 1.8, Math.max(base * 1.0, want));
+    const base = cam.baseSc || 0.7, tsc = Math.min(base * 1.45, Math.max(base * 1.0, want));   /* v0.66 : on garde plus de plateau à l'écran */
     /* v0.64 : quand on voit presque tout le plateau, on le centre (plus de pointe gauche coupée) ; quand on zoome, on suit les combattants */
     const mid = (GRID - 1) / 2, tb = Math.max(0, Math.min(1, (tsc - base) / (base * 0.45)));
     const tfx2 = mid + (tfx - mid) * tb, tfy2 = mid + (tfy - mid) * tb;
@@ -12272,8 +12272,8 @@ var Roguelite = (() => {
     }
   }
   function rlBar(spells){
-    const labels = ["F1","F2","F3","F4","F5","F6"];
-    return (spells||[]).slice(0, 6).map((sp, i)=>{
+    const labels = ["F1","F2","F3","F4","F5","F6","F7","F8","F9","F10"];
+    return (spells||[]).slice(0, window.ARENA_SPELLS ? 10 : 6).map((sp, i)=>{   /* Arène : jusqu'à 10 sorts, sur 2 rangées */
       rlInstallSpell(sp);
       return { slot:i+1, label:labels[i]+" "+(sp.cost|0)+" PA", spellId:sp.id, locked:false, anim:sp.anim||"Attack1" };
     });
@@ -16871,10 +16871,12 @@ function generateRogueliteEncounter({
     flex: 1 1 0;
     min-width: 0;
     display: flex;
+    flex-wrap: wrap;   /* Arène : 2 rangées de 5 */
     align-items: stretch;
     gap: 4px;
     overflow: hidden !important;
   }
+  .ios-spell-grid > .ios-spell-btn { flex: 1 1 calc(20% - 4px) !important; max-width: calc(20% - 3px); height: 50px; }
 
   .ios-spell-btn {
     flex: 1 1 0;
@@ -28732,7 +28734,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=68"></script><script src="arena-fx.js?v=66"></script><script src="arena-ground.js?v=66"></script><script src="arena-league.js?v=69"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=71"></script><script src="arena-fx.js?v=71"></script><script src="arena-ground.js?v=66"></script><script src="arena-league.js?v=69"></script>
 
 </body>
 </html>
