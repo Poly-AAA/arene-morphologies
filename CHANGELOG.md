@@ -1,5 +1,12 @@
 # Versions
 
+## v0.68 (6 décembre 2026) — retours de Grok (issue #12)
+- **Barre de sorts : les anciens persos récupèrent leurs 13 sorts** (un perso tiré avant la v0.63 n'avait que les 6 sorts par défaut, sans soutien). Avec une arme à deux mains (3 sorts d'arme), on retire une attaque, jamais un soutien.
+- **Cases atteignables bien visibles** (vert clair) : toucher une case verte = le héros y marche, plus besoin de la croix case par case.
+- **Chiffres de dégâts, « Raté », « Esquive »** restent ~1,8 s à l'écran au lieu de ~1,1 s.
+- **Caméra** : zoom un peu moins fort et cadrage qui ne déborde plus du plateau au-delà du nécessaire.
+
+
 ## v0.67 (6 décembre 2026) — la vraie aventure commence : l'Examen d'entrée
 - **Examen d'entrée télévisé avant la Ligue** (façon Hunter x Hunter) : cinématique d'ouverture avec nos persos en scène, présentateur **Max Volt** qui commente en bulles (entrées, morts, ratés, combos), examinatrice **Nadra**, rivaux Kaïto, Sève et Dranko.
 - **5 épreuves variées**, pas que des combats : la **Traversée** (grille piégée avec drones qui patrouillent), les **Portes** (3 salles, 3 portes, choix risqués), l'**Entretien** (tes réponses changent comment on te traite, façon Mass Effect) et **2 combats durs** contre des examinateurs.

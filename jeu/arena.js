@@ -160,8 +160,12 @@
   window.arenaPickedSpells = function (ent, raw) {
     const w = weaponSpellIds(lookFor(ent || {}, false, raw));
     const own = testAll() ? null : new Set(window.arenaOwnedSpells ? window.arenaOwnedSpells() : []);
-    const ids = (readPick() || ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair']).filter(id => !WEAPON_IDS.has(id) && (!own || own.has(id)));
-    return [...new Set([...w, ...ids])].slice(0, 10).map(clone).filter(Boolean);   // sans doublon, 10 maximum
+    const ids = (readPick() || (own && own.size ? [...own].slice(0, 8) : ['punch', 'coup_de_pied', 'roulade', 'ar_armada', 'ar_boule_feu', 'ar_eclair'])).filter(id => !WEAPON_IDS.has(id) && (!own || own.has(id)));
+    const list = [...new Set([...w, ...ids])];
+    // 10 maximum : si ça déborde (arme à deux mains = 3 sorts), on retire d'abord des attaques, jamais les soutiens ni la base
+    const SUP = new Set((window.ARENA_SPELLS || []).filter(s => ['heal', 'shield', 'buff'].includes(s.role)).map(s => s.id));
+    for (let i = list.length - 1; list.length > 10 && i >= 0; i--) if (!w.includes(list[i]) && !SUP.has(list[i]) && !['punch', 'coup_de_pied', 'roulade'].includes(list[i])) list.splice(i, 1);
+    return list.slice(0, 10).map(clone).filter(Boolean);
   };
   window.arenaFoeSpells = function (f, raw, spells) {
     const keep = (spells || []).filter(s => { const id = s && (s.id || s); return id && !WEAPON_IDS.has(id); });
@@ -362,6 +366,16 @@ window.arenaToast = function (text, color) {
     return out.slice(0, 13);
   }
   window.arenaKit13 = kit13;
+  // Ancienne sauvegarde (perso tiré avant les 13 sorts) : on lui attribue ses 13 sorts une fois, d'après ses caractéristiques.
+  setTimeout(function migrateKit() {
+    try {
+      if (localStorage.getItem('arena_owned_v1')) return;
+      const st = JSON.parse(localStorage.getItem('roguelite.career') || 'null'), hero = st && st.hero;
+      if (!hero || !window.ARENA_SPELLS) return;
+      const kit = kit13(hero, 'mix');
+      localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(kit.slice(0, 8)));
+    } catch (e) {}
+  }, 0);
   let lastState = null;
   function roll() {
     const R = window.Roguelite; if (!R) return null;
