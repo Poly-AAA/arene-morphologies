@@ -83,10 +83,10 @@
   // ---------- Épreuve 1 : La Traversée (sans combat) ----------
   function traversee(done) {
     css(); const ov = document.createElement('div'); ov.className = 'ax'; ov.style.background = '#14101a'; document.body.appendChild(ov);
-    const W = 7, H = 9, MAXP = 22; let steps = MAXP, px = 3, py = 8, over = false, waits = 3, msg = '';
+    const W = 7, H = 9, MAXP = 16; let steps = MAXP, px = 3, py = 8, over = false, waits = 3, msg = '';
     const walls = new Set(), guards = [[1, 2, 1], [5, 4, -1], [2, 6, 1]];   // [x, y, sens] : ils patrouillent de gauche à droite
     const exitX = Math.floor(Math.random() * W);
-    const reach = () => { const seen = new Set(['3,8']), q = [[3, 8]]; while (q.length) { const [x, y] = q.shift(); if (x === exitX && y === 0) return true; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= H || walls.has(k) || seen.has(k)) continue; seen.add(k); q.push([x + dx, y + dy]); } } return false; };
+    const reach = () => { const seen = new Set(['3,8']), q = [[3, 8, 0]]; while (q.length) { const [x, y, dd] = q.shift(); if (x === exitX && y === 0) return dd <= 12; /* chemin le plus court ≤ 12 pas (16 permis : marge pour attendre) */ for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const k = (x + dx) + ',' + (y + dy); if (x + dx < 0 || y + dy < 0 || x + dx >= W || y + dy >= H || walls.has(k) || seen.has(k)) continue; seen.add(k); q.push([x + dx, y + dy, dd + 1]); } } return false; };
     do { walls.clear(); for (let k = 0; k < 9; k++) { const x = Math.floor(Math.random() * W), y = 1 + Math.floor(Math.random() * (H - 2)); if (!(x === 3 && y >= 7) && !guards.some(gd => gd[1] === y)) walls.add(x + ',' + y); /* jamais de mur sur la ligne d'un drone */ } } while (!reach());   // toujours un chemin possible
     const head = document.createElement('div'); head.style.cssText = 'padding:14px 16px 6px;font:800 18px system-ui'; head.textContent = 'Épreuve 1 · La Traversée';
     const info = document.createElement('div'); info.style.cssText = 'padding:0 16px 8px;color:#c9bfd8;font-weight:500;font-size:14px';
@@ -99,7 +99,7 @@
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = (x + y) & 1 ? '#2a2433' : '#231d2c'; g.fillRect(x * CS, y * CS, CS, CS); }
       g.fillStyle = '#22c55e'; g.fillRect(exitX * CS + 3, 3, CS - 6, CS - 6);
       guards.forEach(([x, y, d0]) => { const d = (x + d0 < 0 || x + d0 >= W || walls.has((x + d0) + ',' + y)) ? -d0 : d0; const nx = (x + d >= 0 && x + d < W && !walls.has((x + d) + ',' + y)) ? x + d : x;   // zone dangereuse = autour de la case où le drone SERA après ton pas
-        g.fillStyle = 'rgba(255,40,40,.62)'; g.fillRect((nx - 1) * CS, y * CS, CS * 3, CS); g.fillRect(nx * CS, (y - 1) * CS, CS, CS * 3); g.drawImage(gc, 0, 0, 80, 96, x * CS, y * CS - CS * 0.2, CS, CS * 1.2);
+        g.fillStyle = 'rgba(255,40,40,.62)'; g.fillRect((nx - 1) * CS, y * CS, CS * 3, CS); g.fillRect(nx * CS, (y - 1) * CS, CS, CS * 3); g.fillStyle = '#1a1420'; g.fillRect(x * CS + 2, y * CS + 2, CS - 4, CS - 4); g.strokeStyle = '#fecaca'; g.lineWidth = 2; g.setLineDash([4, 3]); g.strokeRect(x * CS + 3, y * CS + 3, CS - 6, CS - 6); g.setLineDash([]); g.drawImage(gc, 0, 0, 80, 96, x * CS, y * CS - CS * 0.2, CS, CS * 1.2);
         const ax = (x + d + 0.5) * CS, ay = (y + 0.5) * CS; g.fillStyle = '#fca5a5'; g.beginPath(); g.moveTo(ax + d * CS * 0.3, ay); g.lineTo(ax - d * CS * 0.1, ay - CS * 0.22); g.lineTo(ax - d * CS * 0.1, ay + CS * 0.22); g.closePath(); g.fill(); });
       g.fillStyle = '#4a4058'; walls.forEach(k => { const [x, y] = k.split(',').map(Number); g.fillRect(x * CS + 2, y * CS + 2, CS - 4, CS - 4); });
       g.drawImage(pc, 0, 0, 80, 96, px * CS, py * CS - CS * 0.2, CS, CS * 1.2);
@@ -209,12 +209,12 @@
   }
   function runStage() {
     const s = state(), R = s.rival;
-    const pre = n => [{ sky: 'arena', title: 'Épreuve ' + (s.stage + 1) + '/5', sub: STAGES[s.stage], left: me(), right: HOST, who: 'right', name: HOST.name, text: n }];
-    if (s.stage === 0) cine(pre('La Traversée ! Pas de coups ici : il faut atteindre la sortie sans te faire repérer par les drones de sécurité. En un nombre de pas limité !'), () => traversee(ok => { if (!ok) return eliminated('Repéré par les drones, ou à court de pas.'); s.stage = 1; save(s); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Il est passé ! Épreuve 1 réussie !' }], open); }));
-    else if (s.stage === 1) cine(pre('Les Portes ! Trois salles, trois portes chacune. Les chances sont affichées… à toi de décider combien tu risques.'), () => portes(ok => { if (!ok) return eliminated('Ton endurance est tombée à zéro dans les Portes.'); s.stage = 2; save(s); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Sorti des Portes en un seul morceau ! Épreuve 2 réussie !' }], open); }));
+    const pre = n => [{ sky: 'arena', title: 'Épreuve ' + (s.stage + 1) + ' sur 5', sub: STAGES[s.stage], left: me(), right: HOST, who: 'right', name: HOST.name, text: n }];
+    if (s.stage === 0) cine(pre('La Traversée ! Pas de coups ici : il faut atteindre la sortie sans te faire repérer par les drones de sécurité. En un nombre de pas limité !'), () => traversee(ok => { if (!ok) return eliminated('Repéré par les drones, ou à court de pas.'); const s1 = state(); s1.stage = 1; save(s1); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Il est passé ! Épreuve 1 réussie !' }], open); }));
+    else if (s.stage === 1) cine(pre('Les Portes ! Trois salles, trois portes chacune. Les chances sont affichées… à toi de décider combien tu risques.'), () => portes(ok => { if (!ok) return eliminated('Ton endurance est tombée à zéro dans les Portes.'); const s1 = state(); s1.stage = 2; save(s1); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Sorti des Portes en un seul morceau ! Épreuve 2 réussie !' }], open); }));
     else if (s.stage === 2) fight({ name: 'Garde Ferro', seed: (R.seed ^ 777) >>> 0, plus: 2, items: 3, q: 1.0, brain: 'bruiser' }, pre('Le Combat d’admission ! Face à toi, le Garde Ferro, un vétéran de l’examen. Il a éliminé quarante candidats cette année !'));
-    else if (s.stage === 3) cine(pre('L’Entretien ! L’examinatrice Nadra va te cuisiner. Chaque mot compte…'), () => entretien(() => { s.stage = 4; save(s); open(); }));
-    else if (s.stage === 4) { const mul = s.rep >= 2 ? 0.75 : (s.rep < 0 ? 1.25 : 1); fight({ name: R.name, seed: R.seed, plus: s.rep < 0 ? 3 : 2, items: 4, q: 1.1, hpMul: mul, brain: 'lunatic' }, pre('LE DUEL FINAL ! ' + heroName() + ' contre ' + R.name + ' ! Le vainqueur entre dans la Ligue, le perdant rentre chez lui… s’il peut encore marcher !')); }
+    else if (s.stage === 3) cine(pre('L’Entretien ! L’examinatrice Nadra va te cuisiner. Chaque mot compte…'), () => entretien(() => { const s1 = state(); s1.stage = 4; save(s1); open(); }));
+    else if (s.stage === 4) { /* réputation relue (l'Entretien l'a changée) */ const mul = s.rep >= 2 ? 0.75 : (s.rep < 0 ? 1.25 : 1); fight({ name: R.name, seed: R.seed, plus: s.rep < 0 ? 3 : 2, items: 4, q: 1.1, hpMul: mul, brain: 'lunatic' }, pre('LE DUEL FINAL ! ' + heroName() + ' contre ' + R.name + ' ! Le vainqueur entre dans la Ligue, le perdant rentre chez lui… s’il peut encore marcher !')); }
   }
   function open() {
     const s = state(); if (s.passed) { if (window.arenaLeague) window.arenaLeague(); return; }

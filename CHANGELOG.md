@@ -1,5 +1,12 @@
 # Versions
 
+## v0.76 (6 décembre 2026) — retours de Grok (issue #20) + examen vérifié de bout en bout
+- **Examen complet vérifié** (Traversée → Portes → Garde Ferro → Entretien → Duel → agent → Ligue).
+- **Correction : la réputation gagnée aux Portes et à l'Entretien était perdue** (écrasée en passant à l'épreuve suivante) : le Duel final était donc toujours « équitable ». Tes réponses comptent enfin pour le duel.
+- **Traversée plus tendue** : 16 pas (chemin le plus court toujours ≤ 12), case actuelle du drone encadrée en pointillés, titre « Épreuve 1 sur 5 » (le « 5 » en police pixel se lisait « 8 »).
+- Après un pas à la croix, l'attaque n'apparaît plus sélectionnée ; à 0 PM, le message dit « Plus de PM pour t'approcher ».
+
+
 ## v0.75 (6 décembre 2026) — retours de Grok (issue #19)
 - **La croix de déplacement marche toujours** : avec une attaque sélectionnée, elle passait en mode visée (changer de cible) et ne bougeait pas le héros. Face à un seul ennemi (ou sans autre cible dans cette direction), elle annule la visée et fait le pas.
 - **La Traversée** : croix rouges bien vives (là où le drone sera après ton pas), la position actuelle du drone en rouge très léger.
