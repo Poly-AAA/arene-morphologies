@@ -470,7 +470,7 @@ setInterval(() => {
   window.arenaSpellXp = function (sp) {
     if (!sp || !sp.arena) return;
     const all = read(KEY, {}), xp = (all[sp.id] | 0) + 1; all[sp.id] = xp; write(KEY, all);
-    if (xp === 1 && !read('arena_xp_hint', 0) && window.arenaToast) { write('arena_xp_hint', 1); window.arenaToast('Chaque sort gagne de l’XP quand tu l’utilises (barre orange sous le bouton) : à 12 lancers, tu choisis une amélioration', '#fbbf24', 4500); }
+    if (!read('arena_xp_hint', 0) && window.arenaToast) { write('arena_xp_hint', 1); window.arenaToast('Chaque sort gagne de l’XP quand tu l’utilises (barre orange sous le bouton) : à 12 lancers, tu choisis une amélioration', '#fbbf24', 4500); }
     const reached = TH.filter(t => xp >= t).length, taken = evoTaken(sp.id), q = read(Q, []);
     const pending = q.filter(x => x === sp.id).length;
     if (reached > taken + pending && window.FantasyBridge && window.FantasyBridge.EVO_TREE[sp.id]) {
@@ -485,8 +485,8 @@ setInterval(() => {
       const sl = G.spellBar[i], sp = sl && sl.spellId && window.__careerBridge.spellById(sl.spellId);
       let bar = b.querySelector('.ar-xp'); if (!sp || !sp.arena || !(window.FantasyBridge && window.FantasyBridge.EVO_TREE[sp.id])) { if (bar) bar.remove(); return; }
       const L = window.arenaSpellLevel(sp.id), prev = [0, ...TH].filter(t => t <= L.xp).pop() || 0, pct = Math.max(4, Math.min(100, 100 * (L.xp - prev) / Math.max(1, L.next - prev)));
-      if (!bar) { bar = document.createElement('i'); bar.className = 'ar-xp'; bar.style.cssText = 'position:absolute;left:8px;right:8px;bottom:3px;height:4px;border-radius:3px;background:rgba(0,0,0,.12);overflow:hidden;pointer-events:none'; bar.innerHTML = '<i style="display:block;height:100%;background:#f59e0b;border-radius:3px"></i>'; if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.appendChild(bar); }
-      bar.firstChild.style.width = pct + '%'; bar.title = 'XP du sort : ' + L.xp + '/' + L.next;
+      if (!bar) { bar = document.createElement('i'); bar.className = 'ar-xp'; bar.style.cssText = 'position:absolute;left:3px;right:3px;bottom:2px;height:11px;border-radius:5px;background:rgba(120,80,20,.22);overflow:hidden;pointer-events:none'; bar.innerHTML = '<i style="position:absolute;left:0;top:0;bottom:0;background:#f59e0b;border-radius:5px"></i><i class="ar-xpn" style="position:absolute;left:0;right:0;top:0;line-height:11px;text-align:center;font:900 9px system-ui;font-style:normal;color:#422006"></i>'; if (getComputedStyle(b).position === 'static') b.style.position = 'relative'; b.style.paddingBottom = '14px'; b.appendChild(bar); }
+      bar.firstChild.style.width = pct + '%'; bar.title = 'XP du sort : ' + L.xp + '/' + L.next; const ln = bar.querySelector('.ar-xpn'); if (ln) ln.textContent = L.xp + '/' + L.next;
     });
   }, 700);
   // fin du combat : on propose les améliorations en attente, une par une

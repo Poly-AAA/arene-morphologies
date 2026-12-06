@@ -1,5 +1,12 @@
 # Versions
 
+## v0.83 (6 décembre 2026) — retours de Grok (issue #25)
+- **XP des sorts lisible en combat** : barre plus épaisse avec le chiffre dedans (« 7/12 ») sous chaque bouton.
+- Le message qui explique l'XP des sorts s'affiche au premier lancer de la partie (avant il ratait les sorts déjà entamés).
+- « VICTOIRE ! » s'affiche en haut de l'écran : il ne cache plus les boutons Soigner du camp.
+- Coût en PA : pastille un peu plus grosse.
+
+
 ## v0.82 (6 décembre 2026) — retours de Grok (issue #24)
 - **XP des sorts visible** : une barre orange sous chaque bouton de sort montre l'avancée vers la prochaine amélioration (12, 35 puis 70 lancers). Au premier lancer, un message explique que les sorts s'améliorent en les utilisant.
 - **« VICTOIRE ! »** s'affiche en grand à la fin d'un combat gagné, avant les défis et les récompenses.
