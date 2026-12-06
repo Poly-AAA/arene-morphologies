@@ -52,7 +52,8 @@
 
   // Après le combat : points, XP pour suivre la saison jusqu'au niveau 20, nouveaux sorts
   window.arenaLeagueAfter = function (kind, state) {
-    const id = window.__arenaMatch; window.__arenaMatch = null; if (!id) return;
+    const id = window.__arenaMatch; window.__arenaMatch = null;
+    if (!id) { setTimeout(() => window.arenaOpenEvoQueue && window.arenaOpenEvoQueue(), 1200); if (window.arenaExamAfter) window.arenaExamAfter(kind, state); return; }
     const L = load(); if (!L) return; const r = nextRival(L); if (!r || r.id !== id) return;
     const win = kind === 'win', ranked = table(L, state.hero.name), myRank = ranked.findIndex(x => x.me), rRank = ranked.findIndex(x => x.id === r.id);
     let pts = 0, note = '';
@@ -103,8 +104,9 @@
     const p = document.createElement('div'); p.className = 'al-txt';
     p.textContent = (res.win ? '+' + res.pts + ' points' + (res.note ? ' (' + res.note + ')' : '') : '0 point') + (res.line ? '  ' + res.vs + ' : ' + res.line : '') + (gained ? '  Niveau +' + gained + ' !' : '');
     ov.list.appendChild(p);
-    const b = document.createElement('button'); b.className = 'al-go'; b.textContent = gained ? 'Améliorer mes sorts (' + gained + ')' : 'Voir le classement';
-    b.onclick = () => { ov.remove(); evoChoice(gained, open); }; ov.list.appendChild(b);
+    const b = document.createElement('button'); b.className = 'al-go'; let nq = 0; try { nq = (JSON.parse(localStorage.getItem('arena_evoqueue_v1') || '[]') || []).length; } catch (e) {}
+    b.textContent = nq ? 'Choisir mes améliorations (' + nq + ')' : 'Voir le classement';
+    b.onclick = () => { ov.remove(); (window.arenaOpenEvoQueue || (f => f()))(open); }; ov.list.appendChild(b);
   }
 
   // Interface

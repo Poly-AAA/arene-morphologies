@@ -3616,9 +3616,11 @@ var Roguelite = (() => {
   function createState(seed, catalog) {
     const state = { meta: createMeta(), hero: null, shop: [], catalogStamp: catalog && catalog.length || 0 };
     state.hero = createHero(seed >>> 0, catalog);
+    if (typeof window === "undefined" || !window.ARENA_SPELLS) {   /* Arène : on ne donne plus tout l'équipement au départ */
     try { equipKintsugiPanoply(state.hero); state.hero._kintsugiV28 = 1; state.hero._meraHairV30 = 1; } catch (_e) {}
     try { grantElementalWeapons(state.hero); state.hero._elemV29 = 1; } catch (_e) {}
     try { grantFemininePanoplies(state.hero); state.hero._aubeV32 = 1; } catch (_e) {}
+    } else { state.hero._kintsugiV28 = 1; state.hero._meraHairV30 = 1; state.hero._elemV29 = 1; state.hero._aubeV32 = 1; state.hero._fireSwordV31 = 1; }
     refreshShop(state, mulberry32(seed >>> 0 ^ 2654435769));
     return state;
   }
@@ -5210,6 +5212,7 @@ var Roguelite = (() => {
     var fightMode = state.fightMode === "equipe" ? "equipe" : "1v1";
     var enc = R.buildEncounter(state, fightMode, nextRng(), state._catalog);
     if (window.arenaLeagueEncounter) { var le = window.arenaLeagueEncounter(state, R); if (le) enc = le; }   /* Arène : match de ligue contre un rival */
+    if (window.arenaExamEncounter) { var xe = window.arenaExamEncounter(state); if (xe) enc = xe; }   /* Arène : combat de l'examen d'entrée */
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
@@ -8484,6 +8487,7 @@ var Roguelite = (() => {
      ne touche pas spellEvo (tiersTaken / picks des évolutions choisies). */
   function autoEvoTier(sp){
     if(!sp || !sp.id) return 1;
+    if(window.ARENA_SPELLS) return 1;   /* Arène : plus d'évolution automatique en combat (elle imposait +dégâts et la poussée) ; l'XP de sort donne des choix */
     if(/^explo_/.test(sp.id)) return 1;   /* v3.3 sorts test : pas de bonus d'auto-évolution (+4/+10 dmg) -> équilibrage fixe */
     const casts = (G && G._spellCasts && G._spellCasts[sp.id]) ? (G._spellCasts[sp.id]|0) : 0;
     return Math.min(3, 1 + casts);
@@ -8504,6 +8508,7 @@ var Roguelite = (() => {
 
   function advanceAutoSpellEvolution(sp){
     if(!sp || !sp.id) return 1;
+    if(window.arenaSpellXp){ G._spellCasts = G._spellCasts || {}; G._spellCasts[sp.id] = (G._spellCasts[sp.id] || 0) + 1; window.arenaSpellXp(sp); return spellEvoTier(sp, G.player); }   /* Arène : XP de sort à chaque utilisation */
     G._spellCasts = G._spellCasts || {};
     const prevTier = spellEvoTier(sp, G.player);
     G._spellCasts[sp.id] = (G._spellCasts[sp.id] || 0) + 1;
@@ -28734,7 +28739,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=71"></script><script src="arena-fx.js?v=71"></script><script src="arena-ground.js?v=66"></script><script src="arena-league.js?v=69"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=72"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=72"></script><script src="arena-exam.js?v=73"></script>
 
 </body>
 </html>

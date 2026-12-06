@@ -47,7 +47,7 @@
       if (oil) {                          // EMBRASEMENT
         const nappe = []; cells.forEach(([x, y]) => flood(x, y, 'huile').forEach(p => nappe.push(p)));
         nappe.forEach(([x, y]) => { set(x, y, 'feu'); fx('fireRing', x, y); const u = unitAt(x, y); if (u) hurt(u, 10 + (Math.random() * 6 | 0), 'BRÛLURE', '#fb923c'); });
-        float(target, 'EMBRASEMENT !', '#f97316'); return;
+        float(target, 'EMBRASEMENT !', '#f97316'); if (window.arenaHostEvent) window.arenaHostEvent('combo'); return;
       }
       cells.forEach(([x, y]) => { const g = GROUND.get(K(x, y)); if (g && g.k === 'eau') { GROUND.delete(K(x, y)); fx('splash', x, y); } else set(x, y, 'feu'); });
       return;

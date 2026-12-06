@@ -1,5 +1,15 @@
 # Versions
 
+## v0.67 (6 décembre 2026) — la vraie aventure commence : l'Examen d'entrée
+- **Examen d'entrée télévisé avant la Ligue** (façon Hunter x Hunter) : cinématique d'ouverture avec nos persos en scène, présentateur **Max Volt** qui commente en bulles (entrées, morts, ratés, combos), examinatrice **Nadra**, rivaux Kaïto, Sève et Dranko.
+- **5 épreuves variées**, pas que des combats : la **Traversée** (grille piégée avec drones qui patrouillent), les **Portes** (3 salles, 3 portes, choix risqués), l'**Entretien** (tes réponses changent comment on te traite, façon Mass Effect) et **2 combats durs** contre des examinateurs.
+- **Élimination définitive** : si tu meurs pendant l'examen, ton perso est éliminé et tu recommences un tirage. Après l'examen (Ligue), plus de mort définitive.
+- Une fois admis : scène de l'agent, puis la **Ligue La Rue** s'ouvre au camp.
+- **XP des sorts à l'usage** : chaque sort gagne de l'XP quand tu l'utilises (beaucoup plus long qu'avant). À chaque palier, **tu choisis l'amélioration** (dégâts, portée, PA, double/triple tir, effets…) au lieu d'un simple bonus de poussée.
+- **Plus d'équipement gratuit** au départ : on commence avec l'arme du tirage.
+- **Croix de déplacement plus petite** (à confirmer avec Sou).
+
+
 ## v0.66 (6 décembre 2026) — retours de Grok (issue #11)
 - **Barre de 10 sorts sur 2 rangées** (au lieu de 6) : sorts de l'arme + jusqu'à 8 sorts choisis, soutiens compris. La croix et le bouton 🧪 se placent au-dessus de la barre.
 - **Portée plus claire** : l'aperçu au-dessus de l'ennemi donne la distance quand il est hors de portée (« ✕ 4 cases · ≈7-10 »). En vue isométrique, deux persos côte à côte à l'écran sont souvent à 2 ou 4 cases (les cases voisines sont en diagonale) : vérifié, les persos sont bien dessinés sur leur vraie case.

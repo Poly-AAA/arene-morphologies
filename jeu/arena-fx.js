@@ -31,7 +31,7 @@
   const feet = e => { const h = e && e._hb; return h ? [(h[0] + h[2]) / 2, h[3] - 4] : null; };
   const G = () => window.__careerBridge && window.__careerBridge.G;
   const spellByAnim = anim => (window.ARENA_SPELLS || []).find(s => s.anim === anim);
-  function level(sp) { const g = G(); const n = (g && g._spellCasts && sp && g._spellCasts[sp.id]) || 0; return 1 + Math.floor(Math.sqrt(n / 2)); }
+  function level(sp) { if (sp && window.arenaSpellLevel) return window.arenaSpellLevel(sp.id).lv; return 1; }   // niveau du sort = XP gardée d'un combat à l'autre
   const flyMs = (anim, lv) => (FLY[anim] || 300) * Math.max(0.4, 1 - 0.12 * (lv - 1));
   const sizeOf = lv => Math.min(3, 1 + 0.22 * (lv - 1));
   // le coup tombe quand le projectile arrive : instant du coup = main tendue + vol
@@ -104,6 +104,11 @@
   window.arenaOnHit = function (caster, target, sp, dmg) {
     if (!sp || !caster || !target) return;
     target._arOut = { k: dmg > 0 ? 'hit' : (dmg === -2 ? 'dodge' : 'miss'), t: performance.now() };
+    if ((window.__arenaExamFight || window.__arenaMatch) && window.arenaHostEvent) {   // le présentateur commente (examen et ligue)
+      const gg = G(); const pl = gg && gg.player;
+      if (dmg === -2) window.arenaHostEvent('dodge'); else if (dmg === 0) window.arenaHostEvent('miss'); else if (dmg >= 20) window.arenaHostEvent('crit');
+      else if (pl && pl.alive && pl.pv / Math.max(1, pl.pvMax) < 0.3) window.arenaHostEvent('low');
+    }
     if (dmg === -2) target._arDodge = { t0: performance.now(), side: Math.random() < 0.5 ? -1 : 1 };
     if (dmg > 0 && window.arenaGroundHit) { try { window.arenaGroundHit(caster, target, sp); } catch (e) {} }
     setTimeout(() => retime(sp), 0);                  // le prochain lancer suit le niveau du sort

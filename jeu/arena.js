@@ -51,6 +51,7 @@
     const inSet = c.filter(x => x.split('_')[0] === want);
     return [s, inSet.length ? inSet[h % inSet.length] : c[h % c.length]];
   }
+  window.arenaPlayerLook = function () { const G = window.__careerBridge && window.__careerBridge.G; const p = (G && G.player) || {}; const l = lookFor(p, false, p.gearLayers || p.layers); if (!l) return null; const DR = ['dessous', 'jambes', 'pieds', 'torse', 'mains', 'torse2', 'robe', 'epaules', 'cheveux', 'tete']; return { body: l.body, pieces: DR.map(s => l.pick[s]).filter(Boolean) }; };
   window.arenaPieceFor = function (folder, body) { const m = META && META[body || 'freya']; return m ? pieceFor(m, body || 'freya', folder) : null; };
   function lookFor(ent, isEnemy, raw) {
     const ov = !isEnemy && !ent.arenaBody ? readLook() : null;   // mode test : perso et tenue choisis à la main (pas pour les invocations)
@@ -212,7 +213,7 @@
           const row = document.createElement('div'); row.className = 'row' + (sel.includes(id) ? ' on' : '');
           const ic = document.createElement('i'); ic.textContent = icon(s);
           const tx = document.createElement('div'); tx.textContent = s.name;
-          const sm = document.createElement('small'); sm.textContent = s.cost + ' PA · portée ' + (s.range || 'soi') + (s.dmg && s.dmg[1] ? ' · ' + s.dmg[0] + '-' + s.dmg[1] + ' dégâts' + (s.hits > 1 ? ' ×' + s.hits : '') : '') + (s.aoe ? ' · zone' : '') + (s.weapon ? ' · arme en main' : '');
+          const sm = document.createElement('small'); sm.textContent = s.cost + ' PA · portée ' + (s.range || 'soi') + (s.dmg && s.dmg[1] ? ' · ' + s.dmg[0] + '-' + s.dmg[1] + ' dégâts' + (s.hits > 1 ? ' ×' + s.hits : '') : '') + (s.aoe ? ' · zone' : '') + (s.weapon ? ' · arme en main' : '') + (window.arenaSpellLevel ? (l => ' · niv. ' + l.lv + ' (XP ' + l.xp + '/' + l.next + ')')(window.arenaSpellLevel(s.id)) : '');
           tx.appendChild(sm); row.append(ic, tx);
           row.onclick = () => { const i = sel.indexOf(id); if (i >= 0) sel.splice(i, 1); else if (sel.length < 8) sel.push(id); draw(); };
           list.appendChild(row); } }
@@ -440,5 +441,45 @@ setInterval(() => {
   const h = Math.round(d.getBoundingClientRect().height); if (!h) return;
   const want = (h + 6) + 'px'; const r = document.documentElement.style;
   if (r.getPropertyValue('--dpad-y') !== want) r.setProperty('--dpad-y', want);
+  if (r.getPropertyValue('--dpad-scale') !== '0.8') r.setProperty('--dpad-scale', '0.8');   // croix plus petite : elle cache moins le plateau
   const fab = document.getElementById('arenaPickFab'); if (fab) fab.style.bottom = (h + 70) + 'px';
 }, 500);
+/* XP de sort : chaque utilisation rapporte 1 XP (gardée d'un combat à l'autre). Paliers longs à atteindre :
+   12, 35 puis 70 utilisations → à chaque palier, TU choisis l'effet parmi 3 (à la fin du combat). Au-delà : maîtrise. */
+(function () {
+  const KEY = 'arena_spellxp_v1', Q = 'arena_evoqueue_v1', TH = [12, 35, 70];
+  const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k) || 'null') || d; } catch (e) { return d; } };
+  const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const evoTaken = id => { const e = read('neuro.fantasySpellEvo', {}); return (e[id] && e[id].tiersTaken) | 0; };
+  window.arenaSpellLevel = id => { const xp = read(KEY, {})[id] | 0; let lv = 1; for (const t of TH) if (xp >= t) lv++; if (xp >= 70) lv += Math.floor((xp - 70) / 40); return { lv, xp, next: TH.find(t => t > xp) || (70 + 40 * (Math.floor((xp - 70) / 40) + 1)) }; };
+  window.arenaSpellXp = function (sp) {
+    if (!sp || !sp.arena) return;
+    const all = read(KEY, {}), xp = (all[sp.id] | 0) + 1; all[sp.id] = xp; write(KEY, all);
+    const reached = TH.filter(t => xp >= t).length, taken = evoTaken(sp.id), q = read(Q, []);
+    const pending = q.filter(x => x === sp.id).length;
+    if (reached > taken + pending && window.FantasyBridge && window.FantasyBridge.EVO_TREE[sp.id]) {
+      q.push(sp.id); write(Q, q);
+      if (window.arenaToast) window.arenaToast(sp.name + ' : palier atteint ! Choix de l’amélioration à la fin du combat', '#fbbf24');
+    }
+  };
+  // fin du combat : on propose les améliorations en attente, une par une
+  window.arenaOpenEvoQueue = function (done) {
+    const q = read(Q, []); const br = window.__careerBridge;
+    if (!q.length || !br || !br.offerEvo) { done && done(); return; }
+    const id = q.shift(); write(Q, q);
+    br.offerEvo(id, false);
+    const wait = setInterval(() => { const e = document.getElementById('evoOv'); if (e && e.classList.contains('on')) return; clearInterval(wait); window.arenaOpenEvoQueue(done); }, 300);
+  };
+})();
+
+(function(){ const st=document.createElement('style'); st.textContent='#evoOv{z-index:10005!important}'; (document.head||document.documentElement).appendChild(st); })();
+/* Portrait d'un perso (pour les cinématiques) : ses couches, de face, sur un canvas */
+window.arenaPortrait = function (body, pieces, anim) {
+  const cv = document.createElement('canvas'); cv.width = 80; cv.height = 96; cv.className = 'ar-portrait';
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const BASE = '../sprites2d/L/', V = '?v=3', a = anim || 'Idle';
+  const order = ['corps', ...(pieces || [])];
+  Promise.all(order.map(l => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = BASE + body + '/' + l + '/' + a + '.png' + V; })))
+    .then(ims => { ims.forEach(im => { if (im) g.drawImage(im, 24, 128 + 8, 80, 96, 0, 0, 80, 96); }); });
+  return cv;
+};
