@@ -10187,6 +10187,8 @@ var Roguelite = (() => {
     const plain = foePlain(sp);
     const origin = (G.aim && G.aim.ref) ? { c: G.aim.ref.c, r: G.aim.ref.r } : { c: G.player.c, r: G.player.r };
     const pick = window.CombatGrid.nearestDir(plain, origin, vec);
+    /* Arène : pas d'autre cible dans cette direction (ou cible hors de portée) → la croix redevient un déplacement */
+    if(window.arenaLayers && (!pick || !(G.aim && G.aim.reach)) && vec && (vec.dc || vec.dr) && G.player.pm > 0){ cancelAim(); tryStep(vec.dc, vec.dr); return; }
     if(!pick) return;
     applyLock(plain, pick, sp);
     G.suggest = null;
@@ -11934,6 +11936,7 @@ var Roguelite = (() => {
         if(G.armed){
           const sp = spellById(G.armed);
           if(sp && isRoulade(sp)) moveRollCursor(v);
+          else if(window.arenaLayers && livingFoes().length <= 1){ cancelAim(); tryStep(v.dc, v.dr); }   /* Arène : un seul ennemi → la croix marche toujours (rien à viser d'autre) */
           else if(d==="l" || d==="r") cycleAim(d==="r" ? 1 : -1);
           else aimDir(v);
           return;
@@ -28823,7 +28826,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=85"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=84"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=85"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=86"></script>
 
 </body>
 </html>

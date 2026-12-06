@@ -1,5 +1,10 @@
 # Versions
 
+## v0.75 (6 décembre 2026) — retours de Grok (issue #19)
+- **La croix de déplacement marche toujours** : avec une attaque sélectionnée, elle passait en mode visée (changer de cible) et ne bougeait pas le héros. Face à un seul ennemi (ou sans autre cible dans cette direction), elle annule la visée et fait le pas.
+- **La Traversée** : croix rouges bien vives (là où le drone sera après ton pas), la position actuelle du drone en rouge très léger.
+
+
 ## v0.74 (6 décembre 2026) — retours de Grok (issue #18)
 - **Sort choisi mais cible trop loin** : au lieu de seulement « Hors de portée », le héros marche vers la case la plus proche d'où ce sort la touche (« Trop loin (3 cases) : je m'approche… »), s'il a les PM. En vue isométrique, un perso juste « au-dessus » de l'autre à l'écran est en diagonale, donc à 2 cases : c'est pour ça que l'œil se trompe.
 - **Coup à 0 visible** : « 0 · Résisté » (ou « Bouclier X » quand le bouclier absorbe), et « Esquive ! » écrit aussi dans le journal.
