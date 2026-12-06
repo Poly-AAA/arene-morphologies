@@ -1,5 +1,12 @@
 # Versions
 
+## v0.71 (6 décembre 2026) — retours de Grok (issue #15)
+- **Cases jaunes** : parmi les cases vertes, celles d'où une de tes attaques touche l'ennemi sont en jaune. Toucher l'ennemi quand il est trop loin = le héros marche tout seul jusqu'à la case jaune la plus proche, puis tu touches encore pour frapper.
+- **Message « trop loin » qui tient dans l'écran** (sur deux lignes si besoin, reste plus longtemps).
+- **La Traversée** : la croix rouge vive montre où chaque drone sera **après** ton pas (c'est elle qui élimine) ; avant, la croix était dessinée autour de sa position actuelle, d'où l'impression d'être pris « en diagonale ».
+- **Combat d'entraînement** : on le commence toujours avec tous ses PV.
+
+
 ## v0.70 (6 décembre 2026) — retours de Grok (issue #14)
 - **Nouvelle aventure recommence tout** : l'examen repart de l'épreuve 1 avec la cinématique (avant, le nouveau perso reprenait l'examen là où l'ancien en était).
 - **En rouvrant le jeu, on arrive au camp** (bouton Examen ou Ligue), plus dans un combat lancé tout seul. Avant l'examen réussi, le bouton de combat du camp s'appelle « Combat d'entraînement (ne compte pas pour l'examen) ».

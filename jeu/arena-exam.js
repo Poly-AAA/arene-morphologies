@@ -95,10 +95,11 @@
     ov.append(head, info, cv, pad);
     const g = cv.getContext('2d'); const meP = me(); const pc = window.arenaPortrait(meP.body, meP.pieces), gc = window.arenaPortrait('mecha', []);
     function draw() {
-      info.innerHTML = '<b style="color:#fff;font-size:16px">' + steps + ' pas restants</b> · attentes gratuites : ' + waits + '<br>Atteins la sortie verte. Les drones (rouges) avancent d’une case à chaque pas, dans le sens de la flèche : s’ils arrivent sur ta case ou à côté, tu es ÉLIMINÉ. Ne fonce pas tout droit, attends le bon moment.' + (msg ? '<br><b style="color:#fca5a5">' + msg + '</b>' : '');
+      info.innerHTML = '<b style="color:#fff;font-size:16px">' + steps + ' pas restants</b> · attentes gratuites : ' + waits + '<br>Atteins la sortie verte. À chaque pas, les drones avancent d’une case (flèche). La croix rouge montre où ils seront APRÈS ton pas : si tu finis ton pas dedans, tu es ÉLIMINÉ. Attends le bon moment.' + (msg ? '<br><b style="color:#fca5a5">' + msg + '</b>' : '');
       for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { g.fillStyle = (x + y) & 1 ? '#2a2433' : '#231d2c'; g.fillRect(x * CS, y * CS, CS, CS); }
       g.fillStyle = '#22c55e'; g.fillRect(exitX * CS + 3, 3, CS - 6, CS - 6);
-      guards.forEach(([x, y, d0]) => { const d = (x + d0 < 0 || x + d0 >= W || walls.has((x + d0) + ',' + y)) ? -d0 : d0; g.fillStyle = 'rgba(239,68,68,.25)'; g.fillRect((x - 1) * CS, y * CS, CS * 3, CS); g.fillRect(x * CS, (y - 1) * CS, CS, CS * 3); g.drawImage(gc, 0, 0, 80, 96, x * CS, y * CS - CS * 0.2, CS, CS * 1.2);
+      guards.forEach(([x, y, d0]) => { const d = (x + d0 < 0 || x + d0 >= W || walls.has((x + d0) + ',' + y)) ? -d0 : d0; const nx = (x + d >= 0 && x + d < W && !walls.has((x + d) + ',' + y)) ? x + d : x;   // zone dangereuse = autour de la case où le drone SERA après ton pas
+        g.fillStyle = 'rgba(239,68,68,.42)'; g.fillRect((nx - 1) * CS, y * CS, CS * 3, CS); g.fillRect(nx * CS, (y - 1) * CS, CS, CS * 3); g.drawImage(gc, 0, 0, 80, 96, x * CS, y * CS - CS * 0.2, CS, CS * 1.2);
         const ax = (x + d + 0.5) * CS, ay = (y + 0.5) * CS; g.fillStyle = '#fca5a5'; g.beginPath(); g.moveTo(ax + d * CS * 0.3, ay); g.lineTo(ax - d * CS * 0.1, ay - CS * 0.22); g.lineTo(ax - d * CS * 0.1, ay + CS * 0.22); g.closePath(); g.fill(); });
       g.fillStyle = '#4a4058'; walls.forEach(k => { const [x, y] = k.split(',').map(Number); g.fillRect(x * CS + 2, y * CS + 2, CS - 4, CS - 4); });
       g.drawImage(pc, 0, 0, 80, 96, px * CS, py * CS - CS * 0.2, CS, CS * 1.2);

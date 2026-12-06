@@ -5213,6 +5213,7 @@ var Roguelite = (() => {
     var enc = R.buildEncounter(state, fightMode, nextRng(), state._catalog);
     if (window.arenaLeagueEncounter) { var le = window.arenaLeagueEncounter(state, R); if (le) enc = le; }   /* Arène : match de ligue contre un rival */
     if (window.arenaExamEncounter) { var xe = window.arenaExamEncounter(state); if (xe) enc = xe; }   /* Arène : combat de l'examen d'entrée */
+    if (window.arenaLayers && !window.__arenaExamFight && !window.__arenaMatch) { try { R.recomputeVitals(state.hero); state.hero.pv = state.hero.pvMax; } catch (_e) {} }   /* Arène : combat d'entraînement = PV pleins */
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
@@ -7262,13 +7263,13 @@ var Roguelite = (() => {
     if(!t){
       t = document.createElement("div");
       t.id = "v341Toast";
-      t.style.cssText = "position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:80;padding:7px 14px;border-radius:999px;background:rgba(28,21,77,.94);color:#fff;font:700 13px system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s;white-space:nowrap";
+      t.style.cssText = "position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:80;padding:7px 14px;border-radius:999px;background:rgba(28,21,77,.94);color:#fff;font:700 13px system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s;white-space:normal;max-width:88vw;width:max-content;text-align:center;border-radius:14px";
       document.body.appendChild(t);
     }
     t.textContent = msg;
     t.style.opacity = "1";
     clearTimeout(t._h);
-    t._h = setTimeout(()=>{ t.style.opacity = "0"; }, 1400);
+    t._h = setTimeout(()=>{ t.style.opacity = "0"; }, msg.length > 40 ? 2600 : 1400);
     if(window.__v341Refusals) window.__v341Refusals.push(msg);
   }
   function castReason(from, to, sp){
@@ -10296,6 +10297,26 @@ var Roguelite = (() => {
     hud();
   }
 
+  /* Arène : cases atteignables d'où au moins une attaque payable touche l'ennemi le plus proche (mise en cache par état) */
+  function attackCells(){
+    const foes = [G.enemy, ...(G.roster||[])].filter(u => u && u.alive && u !== G.player && u !== G.clone && u.side !== "a");
+    const sig = [G.player.c, G.player.r, G.player.pa, G.player.pm, G.moves.size, ...foes.map(f => f.c + "," + f.r)].join("|");
+    if(G._acSig === sig) return G._ac; G._acSig = sig; const out = new Set(); G._ac = out;
+    const bar = (G.spellBar && G.spellBar.length) ? G.spellBar : [];
+    const sps = bar.map(sl => sl && !sl.locked && sl.spellId && spellById(sl.spellId)).filter(sp => sp && !isSelfSpell(sp) && !isRoulade(sp) && Array.isArray(sp.dmg) && sp.dmg[1] > 0);
+    for(const k of G.moves){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const from = Object.assign({}, G.player, { c, r });
+      const pmLeft = G.player.pa;   /* les PM ne coûtent pas de PA */
+      if(foes.some(f => sps.some(sp => pmLeft >= (sp.cost|0) && (()=>{ try { return spellHitsCell(from, f, sp); } catch(e) { return false; } })()))) out.add(k); }
+    return out;
+  }
+  function walkToAttack(foe){
+    const ac = attackCells(); if(!ac.size) return false;
+    let best = null, bd = 1e9; for(const k of ac){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const d = Math.abs(c - G.player.c) + Math.abs(r - G.player.r); if(d < bd){ bd = d; best = { c, r }; } }
+    if(!best) return false;
+    if(window.arenaToast) window.arenaToast("Je m'approche… touche encore " + (foe.name || "la cible") + " pour frapper", "#fde68a");
+    window.__arNoFoe = true; try { window.__careerBridge.tapCell(best.c, best.r); } finally { window.__arNoFoe = false; } return true;
+  }
+  window.__arenaAttackCells = () => attackCells();
   /* Arène : arme le sort qui peut toucher cette cible tout de suite (le plus fort qu'on peut payer), puis vise la cible */
   function smartArm(foe){
     if(G.turn!=="player" || !G.player.alive) return false;
@@ -10305,7 +10326,7 @@ var Roguelite = (() => {
       const d = Array.isArray(sp.dmg) ? (sp.dmg[0] + sp.dmg[1]) / 2 : 0; if(d <= 0) continue;
       let ok = false; try { ok = !!spellHitsCell(G.player, foe, sp); } catch(e) {}
       if(ok && d > bv){ bv = d; best = sl; } }
-    if(!best){ castRefuse((G.player.pa < 2 ? "Plus assez de PA" : "Aucune attaque n'atteint " + (foe.name || "la cible") + " d'ici : rapproche-toi (cases vertes)")); return false; }
+    if(!best){ if(G.player.pa >= 2 && G.player.pm > 0 && walkToAttack(foe)) return false; castRefuse((G.player.pa < 2 ? "Plus assez de PA" : "Trop loin pour frapper " + (foe.name || "la cible") + " : va sur une case jaune")); return false; }
     armSlot(best); selectFoe(foe);
     if(window.arenaToast) window.arenaToast(spellById(best.spellId).name + " prêt : touche encore " + (foe.name || "la cible") + " (ou ●) pour frapper", "#fbbf24");
     return true;
@@ -11645,7 +11666,8 @@ var Roguelite = (() => {
         tileDiamond(k.slice(0, sep)|0, k.slice(sep+1)|0, fill, stroke);
       }
     };
-    drawKeySet(G.moves, "rgba(74,222,128,0.26)", "rgba(134,239,172,0.8)");   /* v0.68 : cases atteignables bien visibles (toucher une case = y marcher) */
+    drawKeySet(G.moves, "rgba(74,222,128,0.26)", "rgba(134,239,172,0.8)");
+    if(!G.armed && G.turn === "player"){ const ac = attackCells(); drawKeySet(ac, "rgba(251,191,36,0.42)", "#fde68a"); }   /* Arène : cases d'où une attaque atteint l'ennemi (en jaune) */   /* v0.68 : cases atteignables bien visibles (toucher une case = y marcher) */
     if(G.armed){
       drawKeySet(G.grey, "rgba(47,49,51,0.38)", "rgba(47,49,51,0.55)");
       drawKeySet(G.range, "rgba(90,70,140,0.22)", "rgba(90,70,140,0.4)");
@@ -11831,7 +11853,7 @@ var Roguelite = (() => {
       return;
     }
     { const foeT = foeAtPoint(x, y) || foeAt(cell.c, cell.r);   /* Arène : toucher un ennemi sans sort choisi = on prépare la meilleure attaque qui l'atteint */
-      if(foeT && foeT.alive && foeT !== G.player){ smartArm(foeT); return; } }
+      if(!window.__arNoFoe && foeT && foeT.alive && foeT !== G.player){ smartArm(foeT); return; } }
     const dc=cell.c-G.player.c, dr=cell.r-G.player.r;
     if(Math.abs(dc)+Math.abs(dr)===1){ tryStep(dc,dr); return; }
     if(G.moves && G.moves.has(key(cell.c, cell.r)) && G.player.pm > 0){
@@ -28764,7 +28786,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=78"></script><script src="arena-exam.js?v=79"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=78"></script><script src="arena-exam.js?v=80"></script>
 
 </body>
 </html>
