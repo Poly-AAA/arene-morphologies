@@ -9808,15 +9808,16 @@ var Roguelite = (() => {
         const ch = Math.max(10, Math.min(90, (sp.prec|0) - 5 * Math.max(0, dist(G.player, G.enemy) - 1)));
         if(Math.random() * 100 >= ch){ rlFloat(G.enemy, "Raté (" + ch + " %)", "#CBD5E1", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, 0, hitIndex); }catch(_e){} return; }
       }
-      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
+      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); setStatus(label + " → Esquive !"); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
       let dmg = dmgEach;
       if(G.player._arDmgBuff && G.player._arDmgBuff.turns > 0) dmg = Math.round(dmg * G.player._arDmgBuff.mul);   /* Arène : cri de guerre */
       let absorbed = 0;
       if(G.enemy.shield>0){ absorbed=Math.min(G.enemy.shield,dmg); G.enemy.shield-=absorbed; dmg-=absorbed; }
       dmg = rlErode(G.enemy, dmg);
       G.enemy.pv = Math.max(0, Math.min(G.enemy.pvMax, G.enemy.pv - dmg));
-      if(absorbed) rlFloat(G.enemy, String(absorbed), null, "shield", hitIndex);
+      if(absorbed) rlFloat(G.enemy, (window.arenaLayers ? "Bouclier " : "") + String(absorbed), null, "shield", hitIndex);
       if(dmg) rlFloat(G.enemy, "-"+dmg, null, "damage", hitIndex);
+      else if(!absorbed && window.arenaLayers) rlFloat(G.enemy, "0 · Résisté", "#CBD5E1", "damage", hitIndex);   /* Arène : un coup à 0 se voit */
       try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, dmg, hitIndex); }catch(_e){}
       total += dmg;
       try{ triggerMerakiImpact(G.player, G.enemy, sp, dmg); }catch(_e){ G.enemy.flash = performance.now()+180; }
@@ -10152,8 +10153,23 @@ var Roguelite = (() => {
     const reach = !!spellHitsCell(G.player, foe, sp);
     G.aim = { ref: foe, reach: reach, dmg: reach ? predictHit(G.player, foe, sp) : null };
     G.suggest = null;
+    if(!reach && window.arenaLayers && walkForSpell(foe, sp)) return;
     if(!reach) castRefuse(castReason(G.player, foe, sp) || "Hors de portée");
     recomputeTargets();
+  }
+  /* Arène : sort choisi mais cible trop loin → on marche vers la case la plus proche d'où ce sort la touche (si elle existe ce tour-ci) */
+  function walkForSpell(foe, sp){
+    if(G.player.pm <= 0 || isRoulade(sp) || isSelfSpell(sp)) return false;
+    const armed = G.armed; G.armed = null; recomputeMoves(); G.armed = armed;
+    let best = null, bd = 1e9;
+    for(const k of G.moves){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const from = Object.assign({}, G.player, { c, r });
+      let ok = false; try { ok = spellHitsCell(from, foe, sp); } catch(e) {}
+      const d = Math.abs(c - G.player.c) + Math.abs(r - G.player.r); if(ok && d < bd){ bd = d; best = { c, r }; } }
+    if(!best){ recomputeMoves(); return false; }
+    cancelAim();
+    if(window.arenaToast) window.arenaToast("Trop loin (" + dist(G.player, foe) + " cases) : je m'approche… touche encore " + (foe.name || "la cible"), "#fde68a");
+    window.__arNoFoe = true; try { window.__careerBridge.tapCell(best.c, best.r); } finally { window.__arNoFoe = false; }
+    return true;
   }
   function cycleAim(dir){
     const sp = spellById(G.armed);
@@ -28807,7 +28823,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=83"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=84"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=85"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=84"></script>
 
 </body>
 </html>

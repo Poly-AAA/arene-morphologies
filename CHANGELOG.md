@@ -1,5 +1,11 @@
 # Versions
 
+## v0.74 (6 décembre 2026) — retours de Grok (issue #18)
+- **Sort choisi mais cible trop loin** : au lieu de seulement « Hors de portée », le héros marche vers la case la plus proche d'où ce sort la touche (« Trop loin (3 cases) : je m'approche… »), s'il a les PM. En vue isométrique, un perso juste « au-dessus » de l'autre à l'écran est en diagonale, donc à 2 cases : c'est pour ça que l'œil se trompe.
+- **Coup à 0 visible** : « 0 · Résisté » (ou « Bouclier X » quand le bouclier absorbe), et « Esquive ! » écrit aussi dans le journal.
+- **Bulles « Je m'approche… / prêt »** juste au-dessus de la croix : elles ne cachent plus les persos.
+
+
 ## v0.73 (6 décembre 2026) — retours de Grok (issue #17)
 - **Toucher le corps ou la tête de l'ennemi frappe vraiment**, des 4 côtés (testé : pieds, corps, tête, ennemi devant/derrière/gauche/droite). Deux causes : la zone de toucher ne couvrait pas la tête, et un toucher hors du plateau (la tête d'un perso au bord dépasse) était ignoré.
 - Bulles « Je m'approche… / prêt » plus bas : plus cachées par la bannière des défis.
