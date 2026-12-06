@@ -124,7 +124,7 @@
 
   // ---------- Épreuve 2 : Les Portes ----------
   function portes(done) {
-    const s = state(); let hp = 100, room = 0;
+    const s = state(); let hp = 100, room = 0; /* s relu à chaque choix */
     const ROOMS = [
       [['Porte rouge', 45, 'Raccourci : saute la salle suivante', -35, 'skip'], ['Porte bleue', 85, 'Rien de spécial', -10, null], ['Porte dorée', 30, '+300 ¥', -30, 'gold']],
       [['Porte de feu', 55, 'Le public t’adore (+réputation)', -30, 'rep'], ['Porte grise', 90, 'Rien', -8, null], ['Porte noire', 15, 'Passe directement l’épreuve', -60, 'pass']],
@@ -139,7 +139,7 @@
           if (ok) { if (fx === 'skip') room++; if (fx === 'pass') room = 99; if (fx === 'heal') hp = 100; if (fx === 'rep') s.rep += 1; if (fx === 'gold' || fx === 'item') s.log.push(fx); save(s); }
           else hp += cost;
           room++;
-          setTimeout(() => { if (hp <= 0) { done(false, 0); return; } cine([{ sky: 'night', left: me(), right: HOST, who: 'right', name: HOST.name, text: ok ? say(['Elle s’ouvre ! Bien joué !', 'Le coup de poker paie !', 'Chanceux… ou malin ?']) : say(['Aïe ! Ça pique !', 'Mauvaise pioche !', 'Le public grimace…']) + ' (endurance ' + Math.max(0, hp) + ' %)' }], next); }, 50);
+          setTimeout(() => { if (hp <= 0) { done(false, 0); return; } cine([{ sky: 'night', left: me(), right: HOST, who: 'right', name: HOST.name, text: ok ? ('Réussi : ' + n + ' s’ouvre ! ' + (pc >= 80 ? say(['Sans surprise.', 'Le choix prudent.']) : pc >= 50 ? say(['Bien joué !', 'Ça passe !']) : say(['Le coup de poker paie !', 'Chanceux… ou malin ?'])) + (fx ? ' (' + gain + ')' : '')) : ('Échec : ' + n + ' reste fermée. ' + (pc >= 80 ? say(['Pas de chance, c’était la porte sûre !', 'Même la porte sûre…']) : say(['Aïe ! Ça pique !', 'Le public grimace…'])) + ' ' + cost + ' % d’endurance (reste ' + Math.max(0, hp) + ' %)') }], next); }, 50);
           return 'stop';
         } })) }];
       cine(sc);

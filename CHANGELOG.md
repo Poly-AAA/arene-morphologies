@@ -1,5 +1,11 @@
 # Versions
 
+## v0.77 (6 décembre 2026) — retours de Grok (issue #21)
+- **L'avantage de Nadra s'applique vraiment** : avec une bonne réputation, ton rival commence le Duel final à 75 % de ses PV (bulle « … part blessé·e : l'avantage de Nadra ») ; avec une mauvaise, il part renforcé. Avant, ses PV étaient remis au maximum au lancement du combat.
+- **Coup à 0 expliqué dans le journal** : « Tir au pistolet → Raté (65 % de chances) » ou « → Esquive ! » au lieu de « → 0 » (les armes à feu peuvent rater selon la distance).
+- **Portes : messages clairs** : « Réussi : Porte bleue s'ouvre ! Sans surprise. » / « Échec : Porte grise reste fermée. Pas de chance, c'était la porte sûre ! −8 % d'endurance ». Le ton suit le risque pris.
+
+
 ## v0.76 (6 décembre 2026) — retours de Grok (issue #20) + examen vérifié de bout en bout
 - **Examen complet vérifié** (Traversée → Portes → Garde Ferro → Entretien → Duel → agent → Ligue).
 - **Correction : la réputation gagnée aux Portes et à l'Entretien était perdue** (écrasée en passant à l'épreuve suivante) : le Duel final était donc toujours « équitable ». Tes réponses comptent enfin pour le duel.

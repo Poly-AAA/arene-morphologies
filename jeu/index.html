@@ -5217,6 +5217,7 @@ var Roguelite = (() => {
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
+    if (window.__arenaExamFight && window.__arenaExamFight.hpMul && foes[0]) { var xm = window.__arenaExamFight.hpMul; foes[0].pv = Math.max(1, Math.round((foes[0].pvMax || foes[0].pv) * xm)); if (xm < 1 && window.arenaToast) setTimeout(function () { window.arenaToast(foes[0].name + " part blessé·e (" + Math.round(xm * 100) + " % de PV) : l'avantage de Nadra", "#4ade80"); }, 1800); }   /* Arène : avantage / handicap de l'Entretien */
     if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells(player, player.layers);   /* Arène : sorts des armes équipées + sorts choisis */
     if (window.arenaFoeSpells) foes.forEach(function (f) { f.spells = window.arenaFoeSpells(f, f.layers, f.spells); });
     b.rlApply({
@@ -9792,7 +9793,7 @@ var Roguelite = (() => {
     if(G.rl) G.rl.casts = (G.rl.casts|0) + 1;
     try{ if(window.FightChallenges) FightChallenges.note("cast", { spell: sp, caster: "player" }); }catch(_e){}
     if(G.player.invis>0 && evo.invisBurst) dmgEach += evo.invisBurst|0;
-    let total = 0;
+    let total = 0; G._zeroWhy = null;
     let pushed = 0;
     let pushCells = 0;
     if(sp.effect==="push"){
@@ -9806,9 +9807,9 @@ var Roguelite = (() => {
       /* Arène : une arme à feu peut rater (précision de l'arme moins 4 % par case au-delà de 1) ; la cible peut esquiver (10 %) */
       if(sp.prec){
         const ch = Math.max(10, Math.min(90, (sp.prec|0) - 5 * Math.max(0, dist(G.player, G.enemy) - 1)));
-        if(Math.random() * 100 >= ch){ rlFloat(G.enemy, "Raté (" + ch + " %)", "#CBD5E1", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, 0, hitIndex); }catch(_e){} return; }
+        if(Math.random() * 100 >= ch){ rlFloat(G.enemy, "Raté (" + ch + " %)", "#CBD5E1", "damage", hitIndex); G._zeroWhy = "Raté (" + ch + " % de chances)"; try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, 0, hitIndex); }catch(_e){} return; }
       }
-      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); setStatus(label + " → Esquive !"); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
+      if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); setStatus(label + " → Esquive !"); G._zeroWhy = "Esquive !"; try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
       let dmg = dmgEach;
       if(G.player._arDmgBuff && G.player._arDmgBuff.turns > 0) dmg = Math.round(dmg * G.player._arDmgBuff.mul);   /* Arène : cri de guerre */
       let absorbed = 0;
@@ -9884,11 +9885,11 @@ var Roguelite = (() => {
         if(rlPromote()){
           setStatus(G.enemy.name+" entre en lice");
         } else {
-          setStatus("Victoire · "+label+" → "+total+(hits>1?" ×"+hits:""));
+          setStatus("Victoire · "+label+" → "+(total || G._zeroWhy || 0)+(hits>1?" ×"+hits:""));
           onCombatEnd("win");
         }
       } else if(mine && G.enemy.alive) {
-        setStatus(label+" → "+total+(hits>1?" ×"+hits:"")+(pushed?" · poussé "+pushed:""));
+        setStatus(label+" → "+(total || G._zeroWhy || 0)+(hits>1?" ×"+hits:"")+(pushed?" · poussé "+pushed:"")); G._zeroWhy = null;
       }
       recomputeMoves(); recomputeTargets(); renderSpells(); hud();
     }, {
@@ -28826,7 +28827,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=85"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=87"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=85"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=88"></script>
 
 </body>
 </html>
