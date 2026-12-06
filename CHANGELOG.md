@@ -1,5 +1,9 @@
 # Versions
 
+## v0.65 (6 décembre 2026)
+- **Bouton « 🔄 Nouvelle aventure (nouveau perso) »** en bas du camp : après confirmation, efface le perso, ses sorts, ses améliorations et la saison de ligue, puis relance le tirage (questionnaire, ADN, 13 sorts).
+
+
 ## v0.64 (6 décembre 2026) — retours de Grok (issue #10)
 - **↻ relance un combat avec TON perso** (tirage, 13 sorts, tenue, ligue) et non plus le combat libre de la version 2D (c'était lui qui donnait 188 PV / 7 PA et les sorts d'avant).
 - **Carte du tirage = valeurs réelles du combat** (PA, PM, PV) ; les 13 sorts sont rangés par catégorie (Base, Déplacement, Soutien, Attaque). Correction : les déplacements comptaient comme soutiens, il y a maintenant toujours 2 vrais soutiens (Soin, Bouclier d'énergie, Cri de guerre…).
