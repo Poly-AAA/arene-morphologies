@@ -52,9 +52,9 @@
 
   // Après le combat : points, XP pour suivre la saison jusqu'au niveau 20, nouveaux sorts
   window.arenaLeagueAfter = function (kind, state) {
-    if (kind === 'win') {   // un vrai moment de victoire avant les défis et récompenses
-      const v = document.createElement('div'); v.textContent = 'VICTOIRE !';
-      v.style.cssText = 'position:fixed;left:0;right:0;top:12%;z-index:10020;text-align:center;font:900 54px "Pixelify Sans",system-ui;color:#fbbf24;text-shadow:0 4px 0 #7c2d12,0 0 24px rgba(251,191,36,.7);pointer-events:none;transition:opacity .4s,transform .4s;transform:scale(.6)';
+    if (kind === 'win' || (kind === 'lose' && !window.__arenaExamFight)) {   // un vrai moment de victoire (ou de défaite) avant les défis et récompenses
+      const v = document.createElement('div'); v.textContent = kind === 'win' ? 'VICTOIRE !' : 'DÉFAITE…';
+      v.style.cssText = 'position:fixed;left:0;right:0;top:12%;z-index:10020;text-align:center;font:900 54px "Pixelify Sans",system-ui;color:' + (kind === 'win' ? '#fbbf24' : '#f87171') + ';text-shadow:0 4px 0 #450a0a,0 0 24px rgba(0,0,0,.6);pointer-events:none;transition:opacity .4s,transform .4s;transform:scale(.6)';
       document.body.appendChild(v); requestAnimationFrame(() => { v.style.transform = 'scale(1)'; }); setTimeout(() => { v.style.opacity = '0'; }, 1500); setTimeout(() => v.remove(), 2000);
     }
     const id = window.__arenaMatch; window.__arenaMatch = null;

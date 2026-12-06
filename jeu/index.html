@@ -8357,6 +8357,7 @@ var Roguelite = (() => {
     const evo = evoBonusesFor(sp);
     const cost = Math.max(1, sp.cost + (evo.cost|0));
     if(G.player.pa < cost){ setStatus("Pas assez de PA"); return; }
+    if(window.arenaLayers && (sp.heal || sp.type==="heal") && !(sp.shield || sp.type==="shield") && G.player.pv >= G.player.pvMax){ castRefuse("Tes PV sont déjà pleins : le soin serait perdu"); return; }
     if(!window.arenaLayers && (sp.heal || sp.type==="heal" || sp.type==="shield" || sp.id==="peau_de_pierre" || sp.id==="bouclier") && !canCastSupportSpell(G.player)){   /* Arène : soins et boucliers lançables à chaque tour (le coût en PA suffit) */
       castRefuse("Un seul soin ou bouclier par tour sur deux : tu en as déjà lancé un");
       return;
@@ -10178,7 +10179,15 @@ var Roguelite = (() => {
     for(const k of G.moves){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const from = Object.assign({}, G.player, { c, r });
       let ok = false; try { ok = spellHitsCell(from, foe, sp); } catch(e) {}
       const d = Math.abs(c - G.player.c) + Math.abs(r - G.player.r); if(ok && d < bd){ bd = d; best = { c, r }; } }
-    if(!best){ recomputeMoves(); return false; }
+    if(!best){   /* aucune case d'attaque ce tour-ci : on se rapproche au maximum */
+      let bd2 = dist(G.player, foe);
+      for(const k of G.moves){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const d2 = Math.abs(c - foe.c) + Math.abs(r - foe.r); if(d2 < bd2){ bd2 = d2; best = { c, r }; } }
+      if(!best){ recomputeMoves(); return false; }
+      cancelAim();
+      if(window.arenaToast) window.arenaToast("Trop loin pour frapper ce tour-ci : je me rapproche au maximum", "#fde68a", 2200);
+      window.__arNoFoe = true; try { window.__careerBridge.tapCell(best.c, best.r); } finally { window.__arNoFoe = false; }
+      return true;
+    }
     cancelAim();
     if(window.arenaToast) window.arenaToast("Trop loin (" + dist(G.player, foe) + " cases) : je m'approche… touche encore " + (foe.name || "la cible"), "#fde68a");
     window.__arNoFoe = true; try { window.__careerBridge.tapCell(best.c, best.r); } finally { window.__arNoFoe = false; }
@@ -10355,7 +10364,10 @@ var Roguelite = (() => {
     return out;
   }
   function walkToAttack(foe){
-    const ac = attackCells(); if(!ac.size) return false;
+    const ac = attackCells();
+    if(!ac.size){ let best = null, bd = dist(G.player, foe); for(const k of G.moves){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const d = Math.abs(c - foe.c) + Math.abs(r - foe.r); if(d < bd){ bd = d; best = { c, r }; } }
+      if(!best) return false; if(window.arenaToast) window.arenaToast("Trop loin pour frapper ce tour-ci : je me rapproche au maximum", "#fde68a", 2200);
+      window.__arNoFoe = true; try { window.__careerBridge.tapCell(best.c, best.r); } finally { window.__arNoFoe = false; } return true; }
     let best = null, bd = 1e9; for(const k of ac){ const sep = k.indexOf(","), c = k.slice(0, sep)|0, r = k.slice(sep+1)|0; const d = Math.abs(c - G.player.c) + Math.abs(r - G.player.r); if(d < bd){ bd = d; best = { c, r }; } }
     if(!best) return false;
     if(window.arenaToast) window.arenaToast("Je m'approche… touche encore " + (foe.name || "la cible") + " pour frapper", "#fde68a");
@@ -11891,6 +11903,7 @@ var Roguelite = (() => {
         if(land.some(p=> p.c===cell.c && p.r===cell.r)){
           G.aimCell = { c: cell.c, r: cell.r };
           recomputeTargets();
+          if(window.arenaLayers) castLocked();   /* Arène : un toucher sur une case de la roulade = on roule */
           return;
         }
         if(foeAt(cell.c, cell.r) || occupied(cell.c, cell.r)) return;
@@ -17036,6 +17049,7 @@ function generateRogueliteEncounter({
   }
   .ios-spell-name {   /* v0.55 : nom entier, sur 2 lignes si besoin */
     font-size: 8.5px;
+    line-height: 1.05;
     letter-spacing: -0.2px;
     font-weight: 700;
     color: var(--ios-ink);
@@ -28840,7 +28854,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=97"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=94"></script><script src="arena-exam.js?v=97"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=98"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=98"></script><script src="arena-exam.js?v=97"></script>
 
 </body>
 </html>

@@ -1,5 +1,13 @@
 # Versions
 
+## v0.85 (6 décembre 2026) — retours de Grok (issue #26)
+- **Roulade en un toucher** : sélectionne la Roulade, touche une case rouge : le héros roule (avant il fallait viser puis confirmer, et le 2e toucher annulait).
+- **Ennemi trop loin pour frapper ce tour-ci** (les « Fuyard ») : toucher l'ennemi fait se rapprocher au maximum (« je me rapproche au maximum ») au lieu de seulement « Hors de portée ».
+- **« DÉFAITE… »** s'affiche en grand quand on perd un combat d'entraînement (comme « VICTOIRE ! »).
+- **Soin refusé si tes PV sont pleins** (« le soin serait perdu »), sans dépenser de PA.
+- Barre d'XP des sorts : chiffre blanc bien lisible ; noms de sorts de nouveau sur 2 lignes.
+
+
 ## v0.84 (6 décembre 2026) — demandes de Sou
 - **Les Portes n'éliminent plus** : c'était de la pure chance. L'endurance qui te reste à la sortie devient tes PV au début du Combat d'admission (25 % minimum). Les règles sont expliquées avant de choisir.
 - **Soins et boucliers lançables à chaque tour** (Régénération, Soin, Bouclier…) : plus de règle « un par tour sur deux », le coût en PA suffit.
