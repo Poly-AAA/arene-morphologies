@@ -26,7 +26,7 @@
   const rivalLevel = (r, day) => Math.max(1, Math.min(20, Math.round(r.start + (20 - r.start) * (day / DAYS) * r.skill)));
   function table(L, heroName) {
     const rows = L.rivals.map(r => ({ id: r.id, name: r.name, lv: rivalLevel(r, L.day), pts: r.pts, w: r.w, l: r.l }));
-    rows.push({ id: 'me', name: heroName || 'Toi', lv: null, pts: L.me.pts, w: L.me.w, l: L.me.l, me: true });
+    rows.push({ id: 'me', name: heroName || 'Toi', lv: heroLevel(), pts: L.me.pts, w: L.me.w, l: L.me.l, me: true });
     return rows.sort((a, b) => b.pts - a.pts || b.w - a.w || a.name.localeCompare(b.name));
   }
   function simulateOthers(L, skip) {   // les autres rivaux jouent entre eux
@@ -56,7 +56,7 @@
     const L = load(); if (!L) return; const r = nextRival(L); if (!r || r.id !== id) return;
     const win = kind === 'win', ranked = table(L, state.hero.name), myRank = ranked.findIndex(x => x.me), rRank = ranked.findIndex(x => x.id === r.id);
     let pts = 0, note = '';
-    if (win) { pts = 3; if (r.beatMe) { pts++; note = 'Revanche ! +1'; } else if (rRank < myRank) { pts++; note = 'Exploit contre un mieux classé ! +1'; } L.me.w++; r.l++; r.lostToMe = true; }
+    if (win) { pts = 3; if (r.beatMe) { pts++; note = 'Revanche ! +1'; } else if (rRank < myRank && r.pts > L.me.pts) { pts++; note = 'Exploit contre un mieux classé ! +1'; } L.me.w++; r.l++; r.lostToMe = true; }
     else { L.me.l++; r.w++; r.pts += 3; r.beatMe = true; }
     L.me.pts += pts; simulateOthers(L, r.id);
     L.log.unshift({ day: L.day + 1, vs: r.name, win, pts, note }); L.day++;
@@ -80,14 +80,31 @@
       b.onclick = () => { const o = owned(); o.push(s.id); try { localStorage.setItem(OWN, JSON.stringify(o)); const bar = JSON.parse(localStorage.getItem('arena_sorts_v1') || '[]'); if (bar.length < 6) { bar.push(s.id); localStorage.setItem('arena_sorts_v1', JSON.stringify(bar)); } } catch (e) {} ov.remove(); spellChoice(left - 1, done); };
       ov.list.appendChild(b); });
   }
+  // À chaque niveau gagné : une amélioration de sort, choisie par le joueur (quel sort, puis quelle amélioration parmi 3)
+  function evoChoice(left, done) {
+    const FB = window.FantasyBridge, br = window.__careerBridge;
+    if (left <= 0 || !FB || !br || !br.offerEvo) { done && done(); return; }
+    const evoSt = (() => { try { return JSON.parse(localStorage.getItem('neuro.fantasySpellEvo') || '{}'); } catch (e) { return {}; } })();
+    let bar = []; try { bar = JSON.parse(localStorage.getItem('arena_sorts_v1') || '[]'); } catch (e) {}
+    const G = br.G, ids = [...new Set([...(G && G.rogueliteBar ? G.rogueliteBar.map(x => x.spellId) : []), ...bar])];
+    const cands = ids.map(id => (window.ARENA_SPELLS || []).find(s => s.id === id)).filter(s => s && FB.EVO_TREE[s.id] && FB.nextEvoTier(evoSt[s.id] || { tiersTaken: 0 }, s.id) != null);
+    if (!cands.length) { done && done(); return; }
+    const ov = modal('Niveau gagné ! Quel sort améliorer ? (' + left + ')');
+    cands.forEach(s => { const t = FB.nextEvoTier(evoSt[s.id] || { tiersTaken: 0 }, s.id);
+      const opts = (FB.evoChoicesFor(s.id, t) || []).map(c => c.name).join(' · ');
+      const r = row(s.name + ' → palier ' + t, opts, window.arenaSpellIcon ? window.arenaSpellIcon(s.name, '✦') : '✦');
+      r.onclick = () => { ov.remove(); br.offerEvo(s.id, false);
+        const wait = setInterval(() => { const e = document.getElementById('evoOv'); if (e && e.classList.contains('on')) return; clearInterval(wait); evoChoice(left - 1, done); }, 300); };
+      ov.list.appendChild(r); });
+  }
   function showResult(gained) {
     const res = window.__arenaLeagueResult; if (!res) return; window.__arenaLeagueResult = null;
     const ov = modal(res.win ? '🏆 Victoire contre ' + res.vs : 'Défaite contre ' + res.vs);
     const p = document.createElement('div'); p.className = 'al-txt';
     p.textContent = (res.win ? '+' + res.pts + ' points' + (res.note ? ' (' + res.note + ')' : '') : '0 point') + (res.line ? '  ' + res.vs + ' : ' + res.line : '') + (gained ? '  Niveau +' + gained + ' !' : '');
     ov.list.appendChild(p);
-    const b = document.createElement('button'); b.className = 'al-go'; b.textContent = gained ? 'Choisir mes nouveaux sorts' : 'Voir le classement';
-    b.onclick = () => { ov.remove(); spellChoice(gained, open); }; ov.list.appendChild(b);
+    const b = document.createElement('button'); b.className = 'al-go'; b.textContent = gained ? 'Améliorer mes sorts (' + gained + ')' : 'Voir le classement';
+    b.onclick = () => { ov.remove(); evoChoice(gained, open); }; ov.list.appendChild(b);
   }
 
   // Interface
@@ -101,7 +118,7 @@
       + '.al-go{width:100%;border:0;border-radius:12px;padding:13px;font:800 15px system-ui;background:#ea7020;color:#fff;margin-top:6px}'
       + '.al-t{width:100%;border-collapse:collapse;font-size:13px}.al-t td{padding:6px 4px;border-bottom:1px solid #2a2433}.al-t tr.me td{color:#fbbf24}.al-t tr.up td:first-child{color:#4ade80}.al-t tr.down td:first-child{color:#f87171}'
       + '.al-row{display:flex;gap:10px;align-items:center;background:#221c2b;border-radius:12px;padding:12px;margin-bottom:8px;border:2px solid transparent}.al-row i{font-style:normal;font-size:24px}.al-row div{flex:1}.al-row small{display:block;color:#a99fb8;font-weight:500}'
-      + '.al-txt{background:#221c2b;border-radius:12px;padding:12px;line-height:1.5}';
+      + '.al-txt{background:#221c2b;border-radius:12px;padding:12px;line-height:1.5}#evoOv{z-index:10005!important}';
     document.head.appendChild(st);
   }
   function modal(title) {
@@ -111,6 +128,7 @@
     const list = document.createElement('div'); list.className = 'al-list'; ov.append(h, list); ov.list = list; document.body.appendChild(ov); return ov;
   }
   function row(t, sub, ic) { const d = document.createElement('div'); d.className = 'al-row'; const i = document.createElement('i'); i.textContent = ic || ''; const tx = document.createElement('div'); tx.textContent = t; const sm = document.createElement('small'); sm.textContent = sub; tx.appendChild(sm); d.append(i, tx); return d; }
+  function heroLevel() { try { return JSON.parse(localStorage.getItem('roguelite.career')).hero.level; } catch (e) { return null; } }
   function heroName() { try { return JSON.parse(localStorage.getItem('roguelite.career')).hero.name; } catch (e) { return 'Toi'; } }
   function open() {
     let L = load(); if (!L) L = newSeason(1);

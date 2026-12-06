@@ -79,7 +79,14 @@ const S = [
   ['ar_boule_feu', 'Boule de feu', 'boule_feu', 4, 5, [15, 21], 'feu'],
   ['ar_teleport', 'Téléportation', 'teleport', 3, 4, null, 'air', { type: 'buff', effect: 'roulade', minRange: 0, los: false, role: 'mobility' }],
   ['ar_huile', 'Huile au sol', 'grenade', 2, 4, [2, 4], 'terre', { aoe: 1, los: false, desc: 'Répand de l’huile sous la cible et autour. Le feu dessus : embrasement.' }],
-  ['ar_invoc', 'Invocation', 'invoc', 5, 0, null, 'eau', { type: 'summon', effect: 'summon' }],
+  // soutien : soins, boucliers, buffs
+  ['ar_soin', 'Soin', 'magie', 3, 0, null, 'eau', { type: 'heal', heal: [16, 22], role: 'heal' }],
+  ['ar_regen', 'Régénération', 'magie_zone', 2, 0, null, 'eau', { type: 'heal', heal: [9, 13], role: 'heal' }],
+  ['ar_bouclier_nrj', 'Bouclier d\'énergie', 'magie', 3, 0, null, 'feu', { type: 'shield', heal: [14, 20], role: 'shield' }],
+  ['ar_armure', 'Armure de pierre', 'Taunt', 2, 0, null, 'terre', { type: 'shield', heal: [9, 13], role: 'shield' }],
+  ['ar_cri', 'Cri de guerre', 'Taunt', 2, 0, null, 'terre', { type: 'buff', arenaBuff: 'dmg', role: 'buff', desc: '+25 % de dégâts pendant 2 tours' }],
+  ['ar_acceleration', 'Accélération', 'ginga', 2, 0, null, 'air', { type: 'buff', arenaBuff: 'pm', role: 'buff', desc: '+2 PM ce tour' }],
+  ['ar_invoc', 'Invocation d\'un drone', 'invoc', 5, 0, null, 'eau', { type: 'summon', effect: 'summon' }],
 ];
 const W = { epee1h: 'arme_epee', combo_epee: 'arme_epee', sabre: 'arme_epee', charge_epee: 'arme_epee', epee2h: 'arme_espadon', epee_lourde: 'arme_espadon', tranche: 'arme_espadon',
   hallebarde: 'arme_hallebarde', lance: 'arme_hallebarde', lancer: 'arme_hache', bouclier: 'arme_bouclier', charge_bouclier: 'arme_bouclier', parade: 'arme_bouclier',
@@ -111,6 +118,7 @@ const GROUPS = [['Mains nues', ['punch', 'ar_direct', 'ar_crochet', 'ar_boxe', '
   ['Breakdance', ['ar_bd_swipes', 'ar_bd_flair', 'ar_bd_1990', 'ar_bd_final', 'ar_bd_freeze']],
   ['Acrobaties et déplacements', ['roulade', 'ar_au', 'ar_backflip', 'ar_grand_saut', 'ar_teleport']],
   ['Défense et charges', ['ar_tranche', 'ar_charge_bouclier', 'ar_parade', 'ar_grenade']],
+  ['Soutien', ['ar_soin', 'ar_regen', 'ar_bouclier_nrj', 'ar_armure', 'ar_cri', 'ar_acceleration']],
   ['Magie et éléments', ['ar_sort', 'ar_eclair', 'ar_zone', 'ar_boule_feu', 'ar_huile', 'ar_invoc']]];
 fs.writeFileSync(R + 'jeu/arena-spells.js', '/* Généré par tools : nos sorts, faits avec nos animations 3D converties au format du jeu */\nwindow.ARENA_CAL = ' + JSON.stringify(CAL) + ';\nwindow.ARENA_SPELLS = ' + JSON.stringify(SPELLS) + ';\nwindow.ARENA_GROUPS = ' + JSON.stringify(GROUPS) + ';\nwindow.ARENA_WEAPON_SPELLS = ' + JSON.stringify(WEAPON_SPELLS) + ';\n');
 console.log(SPELLS.filter(s => s.dmg[1]).map(s => s.id + ' ' + s.cost + 'PA r' + s.range + ' ' + s.dmg.join('-') + (s.hits > 1 ? ' x' + s.hits : '')).join(' | '));

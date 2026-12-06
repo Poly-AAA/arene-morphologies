@@ -1,5 +1,15 @@
 # Versions
 
+## v0.63 (6 décembre 2026) — demandes de Sou + retours de Grok (issue #9)
+- **13 sorts attribués au tirage du perso** (3 de base + 1 déplacement + 2 soutiens + 7 attaques), tirés selon les caractéristiques : plus une caractéristique est haute, plus les sorts de son élément sortent souvent ; tirage aléatoire mais équilibré, sans doublon. Ils s'affichent sur la carte du tirage. On ne gagne plus de sort à chaque niveau.
+- **À chaque niveau : une amélioration choisie par le joueur** (quel sort, puis une amélioration parmi 3 : dégâts, PA, portée, double frappe, perforant, finisseur…).
+- **Sorts de soutien** : Soin, Régénération, Bouclier d'énergie, Armure de pierre, Cri de guerre (+25 % de dégâts pendant 2 tours), Accélération (+2 PM).
+- **Chiffres plus gros et plus lisibles**, même police (dégâts, PV sous les persos, étiquettes, coûts des sorts, PV du héros, ligne d'info). « Raté » et « Esquive » en grand.
+- **Invocation** : un drone (Mécha) bien visible, qui apparaît sur une case libre à côté du héros (plus jamais dans un mur).
+- **Érosion** (perte de PV max, mécanique Dofus) : réduite à 10 % et écrite en toutes lettres (« Érosion −8 PV max »).
+- Ligue : ton niveau dans le classement ; l'exploit +1 seulement contre un rival qui a vraiment plus de points.
+
+
 ## v0.62 (6 décembre 2026) — la Ligue (division 1 « La Rue ») + retours de Grok (issue #8)
 - **Ligue** (bouton 🏆 dans le camp) : 16 combattants (toi + 15 rivaux IA avec nom, ADN, style de cerveau, qui montent de niveau pendant la saison), 15 journées, un match par journée contre un rival, les autres jouent entre eux. Victoire 3 points ; revanche gagnée +1 ; exploit contre un mieux classé +1. Classement (3 premiers montent, 3 derniers descendent), historique de tes matchs, provocations des rivaux, fin de saison et nouvelle saison.
 - **Progression jusqu'au niveau 20** sur la saison ; **à chaque niveau, un nouveau sort à choisir parmi 3**. La barre ne propose que les sorts appris (le 🧪 Mode test peut tout débloquer pour tester).

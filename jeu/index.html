@@ -505,7 +505,7 @@ html.dark .wave{filter:none;color:#F4B07A}
 .boot:nth-child(2){animation-delay:.1s}
 .boot:nth-child(3){animation-delay:.2s}
 @keyframes bootline{to{opacity:1}}
-.readout{font-family:"DotGothic16","Pixelify Sans",sans-serif;font-size:12px;padding:0 4px}
+.readout{font-family:"DotGothic16","Pixelify Sans",sans-serif;font-size:14px;padding:0 4px}
 .frame-head{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:2px}
 
 </style>
@@ -5780,7 +5780,7 @@ var Roguelite = (() => {
 })(window);
 
 </script>
-<script src="arena-spells.js?v=62"></script>
+<script src="arena-spells.js?v=65"></script>
 </head>
 <body class="skin-d">
 <div class="crt" aria-hidden="true"></div>
@@ -8362,6 +8362,14 @@ var Roguelite = (() => {
         setTimeout(()=>{ if(G.player.alive) playAnim(G.player, "Idle"); }, 650);
         setStatus(sp.name+" +"+h+" PV");
       }
+    } else if(sp.arenaBuff === "pm"){   /* Arène : buffs */
+      G.player.pm = (G.player.pm|0) + 2;
+      rlFloat(G.player, "+2 PM", "#4ADE80", "heal", 0);
+      setStatus(sp.name+" · +2 PM");
+    } else if(sp.arenaBuff === "dmg"){
+      G.player._arDmgBuff = { mul: 1.25, turns: 2 };
+      rlFloat(G.player, "+25 % dégâts", "#FBBF24", "heal", 0);
+      setStatus(sp.name+" · +25 % de dégâts pendant 2 tours");
     } else {
       const sh = Math.max(5, Math.round(G.player.pvMax * 0.12));
       G.player.shield = Math.min(sh, (G.player.shield||0) + sh);
@@ -9655,7 +9663,7 @@ var Roguelite = (() => {
     faceToward(p, c, r);
     G.clone = {
       c, r, dir: p.dir, anim:"Run", frame:0, t0:performance.now(),
-      alive:true, alpha:0.42,
+      alive:true, alpha:0.85,
       pm: 2 + (evo.clonePm|0),
       dmg: [8 + (evo.cloneDmg|0), 12 + (evo.cloneDmg|0)],
       stun: !!(evo.cloneStun),
@@ -9765,6 +9773,7 @@ var Roguelite = (() => {
       }
       if(sp.arena && Math.random() < 0.10){ rlFloat(G.enemy, "Esquive !", "#38BDF8", "damage", hitIndex); try{ if(window.arenaOnHit) window.arenaOnHit(G.player, G.enemy, sp, -2, hitIndex); }catch(_e){} return; }
       let dmg = dmgEach;
+      if(G.player._arDmgBuff && G.player._arDmgBuff.turns > 0) dmg = Math.round(dmg * G.player._arDmgBuff.mul);   /* Arène : cri de guerre */
       let absorbed = 0;
       if(G.enemy.shield>0){ absorbed=Math.min(G.enemy.shield,dmg); G.enemy.shield-=absorbed; dmg-=absorbed; }
       dmg = rlErode(G.enemy, dmg);
@@ -10792,6 +10801,7 @@ var Roguelite = (() => {
     }
   }, 1000);
   function beginPlayerTurn(){
+    if(G.player && G.player._arDmgBuff && G.player._arDmgBuff.turns > 0) G.player._arDmgBuff.turns--;   /* Arène : durée du cri de guerre */
     G._playerTurnSeq = (G._playerTurnSeq|0) + 1;
     G.busy = false;
     G._aiBeat = 0;
@@ -11235,11 +11245,11 @@ var Roguelite = (() => {
       const bw = 32, bh = 4, bx = Math.round(s.x - bw/2), by = Math.round(dy + 30 * dw / FW);   /* v0.55 : étiquette juste au-dessus de la tête de son perso */
       const tag = ent === G.player ? "ALLIÉ" : (isEnemy ? (ent.name || "ENNEMI") : (ent.name || "ALLIÉ"));
       ctx.save();
-      ctx.font = "700 8px Pixelify Sans, sans-serif";
+      ctx.font = "700 10px Pixelify Sans, sans-serif";
       ctx.textAlign = "center";
-      const tw = Math.min(54, Math.max(24, ctx.measureText(tag).width + 8));
+      const tw = Math.min(64, Math.max(24, ctx.measureText(tag).width + 8));
       ctx.fillStyle = isEnemy ? "rgba(127, 29, 29, 0.86)" : "rgba(30, 58, 138, 0.86)";
-      ctx.fillRect(Math.round(s.x - tw/2), by - 11, tw, 9);
+      ctx.fillRect(Math.round(s.x - tw/2), by - 13, tw, 11);
       ctx.fillStyle = "#FFFFFF";
       ctx.fillText(tag.slice(0, 10), s.x, by - 3.5);
       const baseMax = Math.max(ent.pvMax || 1, ent.pvMaxBase || ent.pvMax || 1);
@@ -11260,9 +11270,10 @@ var Roguelite = (() => {
         ctx.fillRect(bx, by - 2, Math.round(bw * spct), 1.5);
       }
       if(window.__V370_FIGHT){
-        ctx.font = "700 10px Pixelify Sans, sans-serif";
+        ctx.font = "800 13px Pixelify Sans, sans-serif";   /* Arène : PV plus lisibles */
+        ctx.lineWidth = 3; ctx.strokeStyle = "rgba(10,12,18,0.9)"; ctx.strokeText((ent.pv|0)+"/"+(ent.pvMax|0), s.x, by + bh + 12);
         ctx.fillStyle = "#F8FAFC";
-        ctx.fillText((ent.pv|0)+"/"+(ent.pvMax|0), s.x, by + bh + 10);
+        ctx.fillText((ent.pv|0)+"/"+(ent.pvMax|0), s.x, by + bh + 12);
         if(ent._v377BackUntil && performance.now() < ent._v377BackUntil){
           ctx.font = "700 11px Pixelify Sans, sans-serif";
           const lab = "DOS +10%";
@@ -11649,7 +11660,8 @@ var Roguelite = (() => {
       const xOff = isEro ? 18 : ((f.hit ? (f.hit % 2 ? 12 : -12) : 0));
       const s = toScreen(f.c, f.r);
       const fillCol = isEro ? "#C084FC" : (f.color || (f.kind === "heal" ? "#4ADE80" : (f.kind === "shield" ? "#38BDF8" : (isBig ? "#FBBF24" : "#FF4D4D"))));
-      const fontPx = isEro ? 16 : (isBig ? 28 : 24);
+      const isMiss = /^Raté|^Esquive/.test(f.text || "");
+      const fontPx = isEro ? 19 : (isMiss ? 34 : (isBig ? 38 : 32));   /* Arène : chiffres plus gros et plus lisibles, même police */
       ctx.save();
       ctx.translate(s.x + xOff, s.y - yOff);
       ctx.scale(pop, pop);
@@ -11658,7 +11670,7 @@ var Roguelite = (() => {
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineJoin = "round";
-      ctx.lineWidth = isEro ? 3.5 : 4.5;
+      ctx.lineWidth = isEro ? 4 : 6;
       ctx.strokeStyle = "rgba(10, 12, 18, 0.92)";
       ctx.strokeText(f.text, 0, 0);
       ctx.fillStyle = fillCol;
@@ -11900,12 +11912,12 @@ var Roguelite = (() => {
     // Érosion Dofus : 20% hors carrière, 10% en combat de carrière (__V370_FIGHT)
     if(!target || (dmg|0) <= 0) return dmg;
     if(!target.pvMaxBase || target.pvMaxBase < target.pvMax) target.pvMaxBase = target.pvMax;
-    const rate = window.__V370_FIGHT ? 0.10 : 0.20;
+    const rate = 0.10;   /* Arène : érosion à 10 % partout, et expliquée à l'écran */
     const ero = Math.max(1, Math.round(dmg * rate));
     target.pvMax = Math.max(1, (target.pvMax|0) - ero);
     if(target.pv > target.pvMax) target.pv = target.pvMax;
     target.eroded = Math.max(0, (target.pvMaxBase|0) - (target.pvMax|0));
-    rlFloat(target, "-"+ero+" max", "#A855F7", "erosion", 1);
+    rlFloat(target, "Érosion −"+ero+" PV max", "#A855F7", "erosion", 1);
     return dmg;
   }
   function canCastSupportSpell(unit){
@@ -11921,10 +11933,16 @@ var Roguelite = (() => {
   }
   function rlSpawnBones(){
     if(G.clone && G.clone.alive) return;
+    /* Arène : l'invocation apparaît sur une case libre à côté du héros (jamais dans un mur), bien visible */
+    let sc = G.player.c, sr = Math.min(GRID-1, G.player.r+1);
+    for(const [dc,dr] of [[0,1],[1,0],[0,-1],[-1,0],[1,1],[-1,1],[1,-1],[-1,-1]]){
+      const nc = G.player.c+dc, nr = G.player.r+dr;
+      if(inBounds(nc,nr) && !occupied(nc,nr) && !(G.blocks && G.blocks.has(key(nc,nr))) && !(G.enemy && G.enemy.alive && G.enemy.c===nc && G.enemy.r===nr)){ sc = nc; sr = nr; break; }
+    }
     G.clone = {
-      c:G.player.c, r:Math.min(GRID-1, G.player.r+1), alive:true,
-      pv:22, pvMax:22, pm:2, pa:3, dmg:[5,8], overlay:"squelette",
-      anim:"Idle", t0:performance.now(), dir:3, name:"Ossement",
+      c:sc, r:sr, alive:true, alpha:1, arenaBody:"mecha",
+      pv:22, pvMax:22, pm:2, pa:3, dmg:[5,8],
+      anim:"Idle", t0:performance.now(), dir:3, name:"Drone",
       layers:[{folder:"Shadow",tint:null,alpha:1},{folder:"NakedBody",tint:"#efe8dc",alpha:1}],
     };
   }
@@ -16803,8 +16821,8 @@ function generateRogueliteEncounter({
     transition: width 220ms ease-out;
   }
   .ios-hp-val {
-    font-size: 12px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 800;
     color: var(--ios-ink);
     min-width: 48px;
     text-align: right;
@@ -16890,8 +16908,8 @@ function generateRogueliteEncounter({
     right: 5px;
     background: rgba(43, 108, 176, 0.16);
     color: var(--ios-pa);
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 12px;
+    font-weight: 800;
     padding: 1px 5px;
     border-radius: 999px;
     line-height: 1.1;
@@ -28708,7 +28726,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=64"></script><script src="arena-fx.js?v=64"></script><script src="arena-ground.js?v=59"></script><script src="arena-league.js?v=64"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=65"></script><script src="arena-fx.js?v=65"></script><script src="arena-ground.js?v=59"></script><script src="arena-league.js?v=65"></script>
 
 </body>
 </html>

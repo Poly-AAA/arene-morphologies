@@ -53,14 +53,14 @@
   }
   window.arenaPieceFor = function (folder, body) { const m = META && META[body || 'freya']; return m ? pieceFor(m, body || 'freya', folder) : null; };
   function lookFor(ent, isEnemy, raw) {
-    const ov = !isEnemy ? readLook() : null;   // mode test : perso et tenue choisis à la main
+    const ov = !isEnemy && !ent.arenaBody ? readLook() : null;   // mode test : perso et tenue choisis à la main (pas pour les invocations)
     if (ov && META && META[ov.body]) {
       const m = META[ov.body], pick = {};
       for (const [s, l] of Object.entries(ov.pick || {})) if (l && m.layers.includes(l)) pick[s] = l;
       if (pick.tete && /casque/.test(pick.tete)) delete pick.cheveux;
       return { body: ov.body, pick, sig: 'T' + ov.body + ':' + Object.keys(pick).sort().map(k => k + '=' + pick[k]).join(',') };
     }
-    const body = isEnemy ? ENEMY_BODIES[hash(ent.name) % ENEMY_BODIES.length] : MY_BODY;
+    const body = ent.arenaBody || (isEnemy ? ENEMY_BODIES[hash(ent.name) % ENEMY_BODIES.length] : MY_BODY);
     const m = META && META[body]; if (!m) return null;
     const bySlot = {}; for (const l of m.layers) { const s = m.slots[l]; if (s) (bySlot[s] = bySlot[s] || []).push(l); }
     const hairs = m.layers.filter(l => m.slots[l] === 'cheveux');
@@ -340,6 +340,25 @@ window.arenaToast = function (text, color) {
     ['style', 'Ton style de combat', [['melee', 'Corps à corps'], ['loin', 'À distance'], ['mix', 'Un peu des deux']]],
     ['trait', 'Plutôt…', [['solide', 'Solide'], ['rapide', 'Rapide'], ['malin', 'Malin']]]];
   const A = { body: 'freya', el: '', style: 'mix', trait: 'solide' };
+  // 13 sorts attribués au tirage : 3 de base + 1 déplacement + 2 soutiens + 7 attaques.
+  // Plus une caractéristique est haute, plus les sorts de son élément ont de chances de sortir (tirage pondéré, sans doublon).
+  const EL_STAT = { terre: 'force', feu: 'intel', eau: 'chance', air: 'agi' };
+  function kit13(hero, style) {
+    const WS = new Set(Object.values(window.ARENA_WEAPON_SPELLS || {}).flat());
+    const all = (window.ARENA_SPELLS || []).filter(s => !WS.has(s.id) && !['punch', 'coup_de_pied', 'roulade', 'ar_huile'].includes(s.id));
+    const b = hero.base || {}, w = s => Math.pow(((b[EL_STAT[s.element]] | 0) + 6), 1.6) * (style === 'melee' && s.range <= 1 ? 1.5 : style === 'loin' && s.range >= 3 ? 1.5 : 1);
+    const pickW = (pool, n, out) => { pool = pool.filter(s => !out.includes(s.id)); for (let k = 0; k < n && pool.length; k++) { const tot = pool.reduce((a, s) => a + w(s), 0); let r = Math.random() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= w(pool[i]); if (r <= 0) break; } out.push(pool[i].id); pool.splice(i, 1); } };
+    const out = ['punch', 'coup_de_pied', 'roulade'];
+    const isMob = s => s.role === 'mobility' && !s.dmg[1], isSup = s => ['heal', 'shield', 'buff'].includes(s.type) || ['heal', 'shield', 'buff'].includes(s.role);
+    const atk = all.filter(s => s.dmg && s.dmg[1]);
+    pickW(atk, 3, out);                                   // les 3 premières attaques vont dans la barre de départ
+    pickW(all.filter(isMob), 1, out);
+    pickW(all.filter(isSup), 2, out);
+    pickW(atk, 13 - out.length, out);
+    if (Math.random() < 0.5 && !out.includes('ar_huile')) out[out.length - 1] = 'ar_huile';   // parfois l'huile, pour les combos
+    return out.slice(0, 13);
+  }
+  window.arenaKit13 = kit13;
   function roll() {
     const R = window.Roguelite; if (!R) return null;
     const cat = R.prepareCatalog(window.ARENA_SPELLS || []);
@@ -377,11 +396,15 @@ window.arenaToast = function (text, color) {
         sub.textContent = 'Gène ' + hero.gene + '/8 (' + (hero.geneLabel || '') + ') · éléments : ' + (hero.elements || []).join(' + ') + ' · ' + (hero.paMax | 0) + ' PA · ' + (hero.pmMax | 0) + ' PM · ' + (hero.pvMax | 0) + ' PV';
         t.appendChild(sub); card.appendChild(t);
         for (const [k, l] of STATS) { const r = document.createElement('div'); r.className = 'stat'; const a = document.createElement('span'); a.textContent = l; const b = document.createElement('span'); b.textContent = (hero.base && hero.base[k]) | 0; r.append(a, b); card.appendChild(r); }
+        if (hero._kit) { const k = document.createElement('div'); k.style.cssText = 'margin-top:10px;font-size:13px;line-height:1.5';
+          const kb = document.createElement('b'); kb.textContent = 'Tes 13 sorts : '; k.appendChild(kb);
+          k.appendChild(document.createTextNode(hero._kit.map(id => ((window.ARENA_SPELLS || []).find(x => x.id === id) || {}).name || id).join(' · ')));
+          const kn = document.createElement('div'); kn.style.cssText = 'color:#8a8070;font-size:12px'; kn.textContent = 'Tirés selon tes caractéristiques : plus une caractéristique est haute, plus son élément sort souvent. + les sorts de ton arme.'; k.appendChild(kn); card.appendChild(k); }
         body.appendChild(card);
       }
     }
     draw();
-    ov.querySelector('.re').onclick = () => { hero = roll(); ov.querySelector('.ok').disabled = !hero; ov.querySelector('.re').textContent = '🎲 Relancer'; draw(); body.scrollTop = 1e6; };
+    ov.querySelector('.re').onclick = () => { hero = roll(); if (hero) hero._kit = kit13(hero, A.style); ov.querySelector('.ok').disabled = !hero; ov.querySelector('.re').textContent = '🎲 Relancer'; draw(); body.scrollTop = 1e6; };
     ov.querySelector('.ok').onclick = () => {
       if (!hero) return;
       try {
@@ -389,7 +412,9 @@ window.arenaToast = function (text, color) {
         let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
         if (!st || !st.hero) st = R.createState(hero.seed, R.prepareCatalog(window.ARENA_SPELLS || []));
         delete st._catalog; st.hero = hero; localStorage.setItem(KEY, JSON.stringify(st));
-        localStorage.setItem(BODY, A.body); localStorage.setItem('arena_sorts_v1', JSON.stringify(KIT[A.style]));
+        const kit = hero._kit || kit13(hero, A.style); delete hero._kit;
+        localStorage.setItem(BODY, A.body); localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(kit.slice(0, 6)));
+        localStorage.setItem('arena_testall', '0');
         localStorage.removeItem('arena_tenue_v1'); localStorage.setItem(DONE, '1');
       } catch (e) {}
       location.reload();
