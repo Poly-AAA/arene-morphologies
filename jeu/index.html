@@ -9823,7 +9823,7 @@ var Roguelite = (() => {
       const exZone = exploZoneSet(sp, G.player, G.enemy);
       if((aoeRad > 0 || exZone) && G.enemy){
         const centerC = G.enemy.c, centerR = G.enemy.r;
-        const allUnits = [G.player, G.clone].concat(G.roster||[]).filter((u, idx, arr)=> u && u.alive && u !== G.enemy && arr.indexOf(u)===idx);
+        const allUnits = [window.arenaLayers ? null : G.player, G.clone].concat(G.roster||[]).filter((u, idx, arr)=> u && u.alive && u !== G.enemy && u !== (window.arenaLayers ? G.player : null) && arr.indexOf(u)===idx);   /* Arène : ta propre zone ne te touche jamais */
         allUnits.forEach(u => {
           const dRing = Math.abs(u.c - centerC) + Math.abs(u.r - centerR);
           if(exZone ? exZone.has(key(u.c, u.r)) : (dRing >= 1 && dRing <= aoeRad)){
@@ -10296,10 +10296,26 @@ var Roguelite = (() => {
     hud();
   }
 
+  /* Arène : arme le sort qui peut toucher cette cible tout de suite (le plus fort qu'on peut payer), puis vise la cible */
+  function smartArm(foe){
+    if(G.turn!=="player" || !G.player.alive) return false;
+    const bar = G.spellBar.length ? G.spellBar : refreshSpellBar();
+    let best = null, bv = -1;
+    for(const sl of bar){ if(!sl || sl.locked || !sl.spellId) continue; const sp = spellById(sl.spellId); if(!sp || G.player.pa < (sp.cost|0) || isSelfSpell(sp) || isRoulade(sp)) continue;
+      const d = Array.isArray(sp.dmg) ? (sp.dmg[0] + sp.dmg[1]) / 2 : 0; if(d <= 0) continue;
+      let ok = false; try { ok = !!spellHitsCell(G.player, foe, sp); } catch(e) {}
+      if(ok && d > bv){ bv = d; best = sl; } }
+    if(!best){ castRefuse((G.player.pa < 2 ? "Plus assez de PA" : "Aucune attaque n'atteint " + (foe.name || "la cible") + " d'ici : rapproche-toi (cases vertes)")); return false; }
+    armSlot(best); selectFoe(foe);
+    if(window.arenaToast) window.arenaToast(spellById(best.spellId).name + " prêt : touche encore " + (foe.name || "la cible") + " (ou ●) pour frapper", "#fbbf24");
+    return true;
+  }
   /** Centre : entre en visée, puis lance la cible verrouillée. Jamais d’annulation. */
   function autoAttack(){
     if(G.turn!=="player" || !G.player.alive) return;
     if(G.armed){ castLocked(); return; }
+    { const foes = [G.enemy, ...(G.roster||[])].filter(u => u && u.alive && u !== G.player && u.side !== "a" && u !== G.clone).sort((a,b)=> (Math.abs(a.c-G.player.c)+Math.abs(a.r-G.player.r)) - (Math.abs(b.c-G.player.c)+Math.abs(b.r-G.player.r)));
+      if(foes[0] && smartArm(foes[0])) return; }
     const bar = G.spellBar.length ? G.spellBar : refreshSpellBar();
     const slot = bar.find(s=>!s.locked && s.spellId && spellById(s.spellId) && G.player.pa>=spellById(s.spellId).cost)
       || bar.find(s=>!s.locked && s.spellId);
@@ -11809,10 +11825,13 @@ var Roguelite = (() => {
         return;
       }
       const foe = foeAtPoint(x, y) || foeAt(cell.c, cell.r);
-      if(foe){ selectFoe(foe); return; }
+      if(foe && G.aim && G.aim.ref === foe && G.aim.reach){ castLocked(); return; }   /* Arène : 2e toucher sur la cible visée = on frappe */
+      if(foe){ selectFoe(foe); if(G.aim && G.aim.reach && window.arenaToast) window.arenaToast("Touche encore " + (foe.name || "la cible") + " (ou ●) pour frapper", "#fbbf24"); return; }
       if(sp && spellCellState(G.player, cell, sp)==="out" && !occupied(cell.c, cell.r)) cancelAim();
       return;
     }
+    { const foeT = foeAtPoint(x, y) || foeAt(cell.c, cell.r);   /* Arène : toucher un ennemi sans sort choisi = on prépare la meilleure attaque qui l'atteint */
+      if(foeT && foeT.alive && foeT !== G.player){ smartArm(foeT); return; } }
     const dc=cell.c-G.player.c, dr=cell.r-G.player.r;
     if(Math.abs(dc)+Math.abs(dr)===1){ tryStep(dc,dr); return; }
     if(G.moves && G.moves.has(key(cell.c, cell.r)) && G.player.pm > 0){
@@ -28745,7 +28764,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=72"></script><script src="arena-exam.js?v=77"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=78"></script><script src="arena-exam.js?v=79"></script>
 
 </body>
 </html>

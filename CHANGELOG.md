@@ -1,5 +1,12 @@
 # Versions
 
+## v0.70 (6 décembre 2026) — retours de Grok (issue #14)
+- **Nouvelle aventure recommence tout** : l'examen repart de l'épreuve 1 avec la cinématique (avant, le nouveau perso reprenait l'examen là où l'ancien en était).
+- **En rouvrant le jeu, on arrive au camp** (bouton Examen ou Ligue), plus dans un combat lancé tout seul. Avant l'examen réussi, le bouton de combat du camp s'appelle « Combat d'entraînement (ne compte pas pour l'examen) ».
+- **Frapper au contact, en deux touchers** : toucher un ennemi prépare automatiquement la meilleure attaque qui l'atteint (« Armada prêt : touche encore… »), toucher encore = le coup part. Le bouton ● fait pareil sur l'ennemi le plus proche. Si rien ne l'atteint : « rapproche-toi (cases vertes) ».
+- **Tes sorts de zone ne te touchent plus** (Armada au corps à corps te blessait toi-même).
+
+
 ## v0.69 (6 décembre 2026) — retours de Grok (issue #13)
 - **Tirage** : le bouton s'appelle « Tire d'abord un perso » tant qu'aucune carte n'est tirée, et le toucher lance le tirage (avant, « Garder ce perso » ne répondait pas).
 - **Nouveau candidat** : écran noir puis cinématique de l'examen directement, sans combat qui apparaît derrière.

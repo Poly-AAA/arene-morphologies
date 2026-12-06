@@ -178,7 +178,7 @@
     b.style.cssText = 'margin-top:8px;width:100%;background:transparent;color:#8a8070;border:2px dashed #cfc6b6;border-radius:14px;padding:11px;font:700 14px system-ui';
     b.onclick = () => {
       if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Touche encore pour confirmer : ton perso actuel et ta saison seront effacés'; b.style.color = '#c2410c'; return; }
-      try { ['arena_tirage_v1', 'arena_ligue_v1', 'arena_owned_v1', 'arena_sorts_v1', 'arena_tenue_v1', 'arena_body_v1', 'neuro.fantasySpellEvo', 'roguelite.career'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+      try { ['arena_tirage_v1', 'arena_ligue_v1', 'arena_owned_v1', 'arena_sorts_v1', 'arena_tenue_v1', 'arena_body_v1', 'neuro.fantasySpellEvo', 'roguelite.career', 'arena_exam_v1', 'arena_spellxp_v1', 'arena_evoqueue_v1'].forEach(k => localStorage.removeItem(k)); } catch (e) {}
       location.reload();
     };
     f.parentNode.appendChild(b);

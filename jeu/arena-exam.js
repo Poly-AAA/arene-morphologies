@@ -226,15 +226,18 @@
     const note = document.createElement('div'); note.style.cssText = 'color:#c9bfd8;font-weight:500;font-size:13px;line-height:1.5;margin-top:6px'; note.textContent = 'Mourir ou échouer pendant l’examen = élimination définitive. Réputation auprès de l’examinatrice : ' + (s.rep > 0 ? '+' : '') + s.rep + '. Ton rival : ' + s.rival.name + '.'; list.appendChild(note);
     const go = document.createElement('button'); go.style.cssText = 'margin:0 16px 10px;border:0;border-radius:14px;padding:14px;font:800 16px system-ui;background:#ea7020;color:#fff'; go.textContent = '▶ Épreuve ' + (s.stage + 1) + ' : ' + STAGES[s.stage];
     go.onclick = () => { ov.remove(); runStage(); };
-    const cl = document.createElement('button'); cl.style.cssText = 'margin:0 16px 18px;border:0;border-radius:14px;padding:11px;font:700 14px system-ui;background:#2b2433;color:#f6f1e8'; cl.textContent = 'Revenir au camp (s’équiper, s’entraîner)'; cl.onclick = () => ov.remove();
+    const cl = document.createElement('button'); cl.style.cssText = 'margin:0 16px 18px;border:0;border-radius:14px;padding:11px;font:700 14px system-ui;background:#2b2433;color:#f6f1e8'; cl.textContent = 'Revenir au camp (s’équiper, s’entraîner)'; cl.onclick = () => { ov.remove(); showCamp(); };
     ov.append(h, list, go, cl); document.body.appendChild(ov);
   }
   window.arenaExam = open;
+  function showCamp() { try { if (window.CombatCareer) window.CombatCareer.render(); } catch (e) {} }
+  window.arenaShowCamp = showCamp;
   // Camp : bouton de l'examen tant qu'il n'est pas réussi (la Ligue s'ouvre après)
   setInterval(() => {
     const f = document.getElementById('campFight'); if (!f) return;
     const passed = window.arenaExamPassed(); const lb = document.getElementById('alBtn');
     if (lb) { lb.style.display = passed ? '' : 'none'; }
+    if (!passed && f.textContent.indexOf('entraînement') < 0) f.textContent = '⚔️ Combat d’entraînement (ne compte pas pour l’examen)';
     if (!passed && !document.getElementById('axBtn')) { const s = state(); const b = document.createElement('button'); b.type = 'button'; b.id = 'axBtn'; b.textContent = '🎫 Examen d’entrée · épreuve ' + (s.stage + 1) + '/5';
       b.style.cssText = 'margin-bottom:8px;width:100%;background:#ea7020;color:#fff;border:0;border-radius:14px;padding:13px;font:800 16px system-ui'; b.onclick = open; f.parentNode.insertBefore(b, f.parentNode.firstChild); }
     if (passed) { const b = document.getElementById('axBtn'); if (b) b.remove(); }
@@ -245,5 +248,8 @@
       const cover = document.createElement('div'); cover.style.cssText = 'position:fixed;inset:0;z-index:10003;background:#0d0a12';
       const addC = () => document.body ? document.body.appendChild(cover) : setTimeout(addC, 30); addC();
       const wait = setInterval(() => { if (document.getElementById('arenaTirage')) return; if (window.arenaPlayerLook && window.arenaPlayerLook() && window.arenaPortrait) { clearInterval(wait); open(); setTimeout(() => cover.remove(), 400); } }, 200);
+    } else if (t) {   // on rouvre le jeu avec une aventure en cours : on arrive au camp (examen ou ligue), pas dans un combat lancé tout seul
+      const w2 = setInterval(() => { const G = window.__careerBridge && window.__careerBridge.G; if (!window.CombatCareer || !G || !G.player) return; clearInterval(w2);
+        if (!document.getElementById('arenaTirage')) showCamp(); }, 300);
     } }
 })();
