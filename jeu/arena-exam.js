@@ -65,7 +65,7 @@
     css(); if (!hostEl) { hostEl = document.createElement('div'); hostEl.className = 'ax-host'; hostEl.appendChild(window.arenaPortrait(HOST.body, HOST.pieces)); const d = document.createElement('div'); hostEl.appendChild(d); document.body.appendChild(hostEl); }
     const d = hostEl.querySelector('div'); d.innerHTML = ''; const b = document.createElement('b'); b.textContent = HOST.name; d.append(b, document.createTextNode(text));
     const dock = document.getElementById('iosBottomDock'); if (dock) hostEl.style.setProperty('--ax-hb', (dock.getBoundingClientRect().height + 8) + 'px');
-    hostEl.style.opacity = '1'; clearTimeout(hostT); hostT = setTimeout(() => { hostEl.style.opacity = '0'; }, 2600);
+    hostEl.style.opacity = '1'; clearTimeout(hostT); hostT = setTimeout(() => { hostEl.style.opacity = '0'; }, Math.max(2600, text.length * 55));
   };
   const say = arr => arr[Math.floor(Math.random() * arr.length)];
   let lastHost = 0;
@@ -180,7 +180,7 @@
   window.arenaExamAfter = function (kind) {
     const f = window.__arenaExamFight; if (!f) return; window.__arenaExamFight = null; const s = state();
     if (kind === 'win') { s.stage++; s.log.push('win:' + f.name); save(s); setTimeout(() => cine([{ sky: 'arena', title: 'Victoire !', left: me(), right: HOST, who: 'right', name: HOST.name, text: say(['Et le candidat passe l’épreuve ! La foule est en délire !', 'Impressionnant ! On tient peut-être une future star !']) }], s.stage >= STAGES.length ? admitted : open), 1500); }
-    else setTimeout(() => eliminated('Tu es tombé au combat contre ' + f.name + '.'), 1500);
+    else setTimeout(() => eliminated('Tu es tombé au combat contre ' + f.name + '.' + (window.__arLastBlow ? ' Dernier coup reçu : ' + window.__arLastBlow + '.' : '')), 1500);
   };
 
   // ---------- Élimination / admission ----------
@@ -212,7 +212,7 @@
     const pre = n => [{ sky: 'arena', title: 'Épreuve ' + (s.stage + 1) + ' sur 5', sub: STAGES[s.stage], left: me(), right: HOST, who: 'right', name: HOST.name, text: n }];
     if (s.stage === 0) cine(pre('La Traversée ! Pas de coups ici : il faut atteindre la sortie sans te faire repérer par les drones de sécurité. En un nombre de pas limité !'), () => traversee(ok => { if (!ok) return eliminated('Repéré par les drones, ou à court de pas.'); const s1 = state(); s1.stage = 1; save(s1); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Il est passé ! Épreuve 1 réussie !' }], open); }));
     else if (s.stage === 1) cine(pre('Les Portes ! Trois salles, trois portes chacune. Les chances sont affichées… à toi de décider combien tu risques.'), () => portes(ok => { if (!ok) return eliminated('Ton endurance est tombée à zéro dans les Portes.'); const s1 = state(); s1.stage = 2; save(s1); cine([{ sky: 'arena', left: me(), right: HOST, who: 'right', name: HOST.name, text: 'Sorti des Portes en un seul morceau ! Épreuve 2 réussie !' }], open); }));
-    else if (s.stage === 2) fight({ name: 'Garde Ferro', seed: (R.seed ^ 777) >>> 0, plus: 1, items: 2, q: 1.0, brain: 'bruiser' }, pre('Le Combat d’admission ! Face à toi, le Garde Ferro, un vétéran de l’examen. Il a éliminé quarante candidats cette année !'));
+    else if (s.stage === 2) fight({ name: 'Garde Ferro', seed: (R.seed ^ 777) >>> 0, plus: 0, items: 2, q: 1.0, brain: 'bruiser' }, pre('Le Combat d’admission ! Face à toi, le Garde Ferro, un vétéran de l’examen. Il a éliminé quarante candidats cette année !'));
     else if (s.stage === 3) cine(pre('L’Entretien ! L’examinatrice Nadra va te cuisiner. Chaque mot compte…'), () => entretien(() => { const s1 = state(); s1.stage = 4; save(s1); open(); }));
     else if (s.stage === 4) { /* réputation relue (l'Entretien l'a changée) */ const mul = s.rep >= 2 ? 0.75 : (s.rep < 0 ? 1.25 : 1); fight({ name: R.name, seed: R.seed, plus: s.rep < 0 ? 2 : 1, items: 3, q: 1.0, hpMul: mul, brain: 'lunatic' }, pre('LE DUEL FINAL ! ' + heroName() + ' contre ' + R.name + ' ! Le vainqueur entre dans la Ligue, le perdant rentre chez lui… s’il peut encore marcher !')); }
   }

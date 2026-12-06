@@ -1,5 +1,12 @@
 # Versions
 
+## v0.79 (6 décembre 2026) — retours de Grok (issue #23)
+- **Avantage de Nadra annoncé par Max Volt** au début du Duel (bulle du présentateur), en plus de la bulle verte et du journal.
+- **Écran d'élimination : le dernier coup reçu** est indiqué (« Dernier coup reçu : Garde Ferro : Frappe lourde −24 PV »).
+- **Garde Ferro au même niveau que toi** (les persos sans attaque à distance perdaient trop souvent).
+- Un seul message « Hors de portée » (plus de doublon bandeau + journal). Soin/Bouclier : « Un seul soin ou bouclier par tour sur deux : tu en as déjà lancé un ».
+
+
 ## v0.78 (6 décembre 2026) — retours de Grok (issue #22)
 - **On voit le coup qu'on reçoit** : « Sève : Frappe lourde −24 PV » en bulle quand l'ennemi te frappe.
 - **Avantage de Nadra lisible** : bulle 4 s + écrit dans le journal (« Avantage de Nadra : Sève blessé·e »).

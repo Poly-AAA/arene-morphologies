@@ -5217,7 +5217,8 @@ var Roguelite = (() => {
     var units = R.unitsFromEncounter(state.hero, enc);
     var player = units.allies[0];
     var foes = units.foes;
-    if (window.__arenaExamFight && window.__arenaExamFight.hpMul && foes[0]) { var xm = window.__arenaExamFight.hpMul; foes[0].pv = Math.max(1, Math.round((foes[0].pvMax || foes[0].pv) * xm)); if (window.arenaToast) setTimeout(function () { window.arenaToast(xm < 1 ? foes[0].name + " part blessé·e (" + Math.round(xm * 100) + " % de PV) : l'avantage de Nadra" : foes[0].name + " a le soutien de Nadra (+" + Math.round((xm - 1) * 100) + " % de PV)", xm < 1 ? "#4ade80" : "#fca5a5", 4000); try { b.setStatus(xm < 1 ? "Avantage de Nadra : " + foes[0].name + " blessé·e" : "Nadra soutient " + foes[0].name); } catch (_e) {} }, 1800); }   /* Arène : avantage / handicap de l'Entretien */
+    window.__arLastBlow = null;
+    if (window.__arenaExamFight && window.__arenaExamFight.hpMul && foes[0]) { var xm = window.__arenaExamFight.hpMul; foes[0].pv = Math.max(1, Math.round((foes[0].pvMax || foes[0].pv) * xm)); if (window.arenaToast) setTimeout(function () { if (window.arenaHost) window.arenaHost(xm < 1 ? 'Grâce à Nadra, ' + foes[0].name + ' part blessé·e : ' + Math.round(xm * 100) + ' % de ses PV !' : 'Nadra soutient ' + foes[0].name + ' : +' + Math.round((xm - 1) * 100) + ' % de PV !'); window.arenaToast(xm < 1 ? foes[0].name + " part blessé·e (" + Math.round(xm * 100) + " % de PV) : l'avantage de Nadra" : foes[0].name + " a le soutien de Nadra (+" + Math.round((xm - 1) * 100) + " % de PV)", xm < 1 ? "#4ade80" : "#fca5a5", 4000); try { b.setStatus(xm < 1 ? "Avantage de Nadra : " + foes[0].name + " blessé·e" : "Nadra soutient " + foes[0].name); } catch (_e) {} }, 1800); }   /* Arène : avantage / handicap de l'Entretien */
     if (window.arenaPickedSpells) player.spells = window.arenaPickedSpells(player, player.layers);   /* Arène : sorts des armes équipées + sorts choisis */
     if (window.arenaFoeSpells) foes.forEach(function (f) { f.spells = window.arenaFoeSpells(f, f.layers, f.spells); });
     b.rlApply({
@@ -7259,7 +7260,7 @@ var Roguelite = (() => {
 
   /* v3.4.1 : refus explicite (toast court) au lieu d'un échec silencieux */
   function castRefuse(msg){
-    setStatus(msg);
+    if(!window.arenaLayers) setStatus(msg);   /* Arène : un seul message (le bandeau), pas de doublon dans le journal */
     let t = document.getElementById("v341Toast");
     if(!t){
       t = document.createElement("div");
@@ -8346,7 +8347,7 @@ var Roguelite = (() => {
     const cost = Math.max(1, sp.cost + (evo.cost|0));
     if(G.player.pa < cost){ setStatus("Pas assez de PA"); return; }
     if((sp.heal || sp.type==="heal" || sp.type==="shield" || sp.id==="peau_de_pierre" || sp.id==="bouclier") && !canCastSupportSpell(G.player)){
-      setStatus("Soin/Bouclier en recharge (2 tours)");
+      castRefuse("Un seul soin ou bouclier par tour sur deux : tu en as déjà lancé un");
       return;
     }
     G.player.pa -= cost;
@@ -10688,7 +10689,7 @@ var Roguelite = (() => {
     if(typeof CastFeel !== "undefined") setTimeout(popHit, spellMs(CastFeel.IMPACT_AT_MS));
     else popHit();
     setStatus(e.name+" · "+sp.name+(dmg?" → "+dmg:"")+(e.pa>0?" · …":""));
-    if(window.arenaLayers && window.arenaToast && p === G.player && dmg) window.arenaToast(e.name + " : " + sp.name + " −" + dmg + " PV", "#fca5a5", 1600);   /* Arène : on voit quel coup on reçoit */
+    if(window.arenaLayers && p === G.player && dmg){ window.__arLastBlow = e.name + " : " + sp.name + " −" + dmg + " PV"; if(window.arenaToast) window.arenaToast(window.__arLastBlow, "#fca5a5", 1600); }   /* Arène : on voit quel coup on reçoit */
     hud();
     if(p.pv<=0){
       p.alive=false; playAnim(p,"Die");
@@ -28828,7 +28829,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=89"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=89"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=89"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=90"></script>
 
 </body>
 </html>
