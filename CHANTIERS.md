@@ -46,3 +46,11 @@ Claude les fait dans l'ordre, un par un, quand il n'y a pas de nouvel avis de Gr
 **Modes de jeu** : arène classée 1 contre 1 d'abord ; **extraction tactique** comme mode signature (Sou est intéressé, à définir ensemble). Battle royale et MOBA : non.
 - **Ligue (proposée, à valider)** : 6 divisions (Rue → Mégastructures), saisons de 2 semaines, 16 combattants par division (Sou + 15 rivaux IA qui progressent), montées/descentes, rivalités et revanches, méta de saison (un élément ou une famille d'armes renforcé), mutateurs du jour. En ligne plus tard : fantômes de vrais joueurs joués par l'IA.
 - **Extraction (proposée, à valider)** : quartier de 4 à 6 zones-grilles, butin et contrats du marché noir à risque (%), 3-4 équipes IA concurrentes, fog/corruption qui avance, 2-3 sorties (ouverte, à heure fixe, payante). Sortir = tout garder ; tomber = perdre ce qu'on portait, jamais le perso. Question ouverte : compagnons recrutés ou perso seul.
+
+## Décisions de Sou (6 décembre 2026, après-midi)
+- 4 sorts équipables + sorts de l'arme. Dégâts différents par sort. PA minimum par sort.
+- Caractéristiques : menu façon Dofus, 5 pts/niveau, paliers dont la longueur dépend de la génération (plus haute au départ = palier plus long), non retirables. Les stats doivent beaucoup influencer attaque, soin, esquive.
+- Inventaire façon Dofus : perso au centre, équipements autour, filtres par catégorie.
+- Hub carrière après l'examen (contenu de « Ma Carrière » 2D sur notre perso) : sponsors, équipes, recrutement, fans/ultras, commerce, activités ; combats en équipe ; coéquipiers avec dialogues (1 phrase, 3 réponses, conséquences selon leur caractère), plus tard de vraies discussions.
+- Show : entrée au stade façon NBA ; emotes en combat (attirent le ciblage, font gagner/perdre des fans, peuvent voler des fans adverses) ; commentaires du présentateur plus visibles et plus riches ; vraie gestion de carrière.
+- Entraînement : mini-jeux façon WarioWare (Game Boy Color), entraînement physique façon NBA 2K.
