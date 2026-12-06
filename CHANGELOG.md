@@ -1,5 +1,11 @@
 # Versions
 
+## v0.72 (6 décembre 2026) — retours de Grok (issue #16)
+- **La frappe part à nouveau quand on touche le corps de l'ennemi** : au contact, les persos sont dessinés un peu écartés, mais la zone de toucher restait à l'ancien endroit ; le toucher tombait à côté et annulait le sort. La zone suit maintenant le perso dessiné (et est un peu plus large), et toucher juste à côté de la cible visée frappe aussi.
+- Messages : plus de « (ou ●) » qui prêtait à confusion ; le message « Trop loin… » passe au-dessus des icônes.
+- Le bouton **Ligue** ne clignote plus au camp avant la fin de l'examen.
+
+
 ## v0.71 (6 décembre 2026) — retours de Grok (issue #15)
 - **Cases jaunes** : parmi les cases vertes, celles d'où une de tes attaques touche l'ennemi sont en jaune. Toucher l'ennemi quand il est trop loin = le héros marche tout seul jusqu'à la case jaune la plus proche, puis tu touches encore pour frapper.
 - **Message « trop loin » qui tient dans l'écran** (sur deux lignes si besoin, reste plus longtemps).

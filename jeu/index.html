@@ -7263,7 +7263,7 @@ var Roguelite = (() => {
     if(!t){
       t = document.createElement("div");
       t.id = "v341Toast";
-      t.style.cssText = "position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:80;padding:7px 14px;border-radius:999px;background:rgba(28,21,77,.94);color:#fff;font:700 13px system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s;white-space:normal;max-width:88vw;width:max-content;text-align:center;border-radius:14px";
+      t.style.cssText = "position:fixed;left:50%;top:150px;transform:translateX(-50%);z-index:300;padding:7px 14px;border-radius:999px;background:rgba(28,21,77,.94);color:#fff;font:700 13px system-ui,sans-serif;pointer-events:none;opacity:0;transition:opacity .2s;white-space:normal;max-width:88vw;width:max-content;text-align:center;border-radius:14px";
       document.body.appendChild(t);
     }
     t.textContent = msg;
@@ -10328,7 +10328,7 @@ var Roguelite = (() => {
       if(ok && d > bv){ bv = d; best = sl; } }
     if(!best){ if(G.player.pa >= 2 && G.player.pm > 0 && walkToAttack(foe)) return false; castRefuse((G.player.pa < 2 ? "Plus assez de PA" : "Trop loin pour frapper " + (foe.name || "la cible") + " : va sur une case jaune")); return false; }
     armSlot(best); selectFoe(foe);
-    if(window.arenaToast) window.arenaToast(spellById(best.spellId).name + " prêt : touche encore " + (foe.name || "la cible") + " (ou ●) pour frapper", "#fbbf24");
+    if(window.arenaToast) window.arenaToast(spellById(best.spellId).name + " prêt : touche encore " + (foe.name || "la cible") + " pour frapper", "#fbbf24");
     return true;
   }
   /** Centre : entre en visée, puis lance la cible verrouillée. Jamais d’annulation. */
@@ -11089,8 +11089,9 @@ var Roguelite = (() => {
     const GROUND = 0;
     const groundY = s.y + GROUND;
     let dx=s.x-dw/2, dy=groundY - FOOT_Y*scale*squashY - lift;
-    if(window.arenaDrawOffset){ const o = window.arenaDrawOffset(ent); if(o){ dx += o.x; dy += o.y; } }   /* Arène : saut de côté à l'esquive */
-    ent._hb = [s.x - 20*scale, groundY - 58*scale - lift, s.x + 20*scale, groundY + 6*scale];
+    let hbx = 0, hby = 0;
+    if(window.arenaDrawOffset){ const o = window.arenaDrawOffset(ent); if(o){ dx += o.x; dy += o.y; hbx = o.x; hby = o.y; } }   /* Arène : saut de côté à l'esquive */
+    ent._hb = [s.x + hbx - 26*scale, groundY + hby - 66*scale - lift, s.x + hbx + 26*scale, groundY + hby + 10*scale];   /* Arène : zone de toucher = là où le perso est vraiment dessiné, un peu plus large */
     let reactDraw = null;
     if(ent.react && typeof Reactions!=="undefined"){
       reactDraw = Reactions.sample(ent.react.spec, (performance.now()-ent.react.t0)/1000, ent.dir|0);
@@ -11847,8 +11848,9 @@ var Roguelite = (() => {
         return;
       }
       const foe = foeAtPoint(x, y) || foeAt(cell.c, cell.r);
-      if(foe && G.aim && G.aim.ref === foe && G.aim.reach){ castLocked(); return; }   /* Arène : 2e toucher sur la cible visée = on frappe */
-      if(foe){ selectFoe(foe); if(G.aim && G.aim.reach && window.arenaToast) window.arenaToast("Touche encore " + (foe.name || "la cible") + " (ou ●) pour frapper", "#fbbf24"); return; }
+      if(foe && G.aim && G.aim.ref === foe && G.aim.reach){ castLocked(); return; }
+      if(!foe && G.aim && G.aim.ref && G.aim.reach && G.aim.ref.alive && Math.abs(cell.c - G.aim.ref.c) + Math.abs(cell.r - G.aim.ref.r) <= 1 && !(cell.c === G.player.c && cell.r === G.player.r)){ castLocked(); return; }   /* Arène : toucher tout près de la cible visée (la tête dépasse sur la case derrière) = on frappe aussi */   /* Arène : 2e toucher sur la cible visée = on frappe */
+      if(foe){ selectFoe(foe); if(G.aim && G.aim.reach && window.arenaToast) window.arenaToast("Touche encore " + (foe.name || "la cible") + " pour frapper", "#fbbf24"); return; }
       if(sp && spellCellState(G.player, cell, sp)==="out" && !occupied(cell.c, cell.r)) cancelAim();
       return;
     }
@@ -28786,7 +28788,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=78"></script><script src="arena-exam.js?v=80"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=77"></script><script src="arena-fx.js?v=72"></script><script src="arena-ground.js?v=72"></script><script src="arena-league.js?v=82"></script><script src="arena-exam.js?v=81"></script>
 
 </body>
 </html>

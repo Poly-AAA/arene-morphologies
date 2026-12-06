@@ -167,6 +167,7 @@
     const L = load(); const b = document.createElement('button'); b.type = 'button'; b.id = 'alBtn';
     b.textContent = '🏆 Ligue · La Rue' + (L ? ' · journée ' + Math.min(DAYS, L.day + 1) + '/' + DAYS : '');
     b.style.cssText = 'margin-bottom:8px;width:100%;background:#ea7020;color:#fff;border:0;border-radius:14px;padding:13px;font:800 16px system-ui';
+    if (window.arenaExamPassed && !window.arenaExamPassed()) b.style.display = 'none';   // la Ligue n'apparaît qu'après l'examen
     b.onclick = open; f.parentNode.insertBefore(b, f.parentNode.firstChild);
   }, 500);
 })();
