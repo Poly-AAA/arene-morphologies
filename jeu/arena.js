@@ -221,7 +221,9 @@
     const BODY_NAMES = { freya: 'Freya', q_homme: 'Quaternius homme', monster: 'Monstre', mecha: 'Mécha' };
     const SLOT_NAMES = { cheveux: 'Cheveux', tete: 'Tête', torse: 'Haut', torse2: 'Plastron', robe: 'Robe', dessous: 'Dessous', epaules: 'Épaules', mains: 'Mains', dos: 'Dos', jambes: 'Bas', pieds: 'Pieds', arme: 'Arme', arme_g: 'Main gauche' };
     const pretty = l => l.replace(/^(sw|reb|cyber|med|mon|bloc|free|md|freya|arme|cheveux|cyborg)_/, (m, p) => ({ sw: 'Streetwear ', reb: 'Rebelle ', cyber: 'Cyber ', med: 'Médiéval ', mon: 'Monstre ', bloc: 'Bloc ', free: 'Free ', md: '', freya: 'Freya ', arme: '', cheveux: 'Coupe ', cyborg: 'Cyborg ' }[p] || '')).replace(/_/g, ' ');
-    let look = readLook() || { body: 'freya', pick: {} }, tab = 'sorts', touched = false;
+    // sans tenue choisie : on part de ce que porte le perso maintenant (changer l'arme ne le déshabille plus)
+    const G0 = window.__careerBridge && window.__careerBridge.G, cur = G0 && G0.player && G0.player._arena && G0.player._arena.look;
+    let look = readLook() || (cur ? { body: cur.body, pick: Object.assign({}, cur.pick) } : { body: MY_BODY, pick: {} }), tab = 'sorts', touched = false;
     const prevBox = ov.querySelector('.prev'), pcv = prevBox.querySelector('canvas'), pg = pcv.getContext('2d'); pg.imageSmoothingEnabled = false;
     let prevTok = 0;
     async function preview() {
@@ -349,7 +351,7 @@ window.arenaToast = function (text, color) {
     const b = hero.base || {}, w = s => Math.pow(((b[EL_STAT[s.element]] | 0) + 6), 1.6) * (style === 'melee' && s.range <= 1 ? 1.5 : style === 'loin' && s.range >= 3 ? 1.5 : 1);
     const pickW = (pool, n, out) => { pool = pool.filter(s => !out.includes(s.id)); for (let k = 0; k < n && pool.length; k++) { const tot = pool.reduce((a, s) => a + w(s), 0); let r = Math.random() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= w(pool[i]); if (r <= 0) break; } out.push(pool[i].id); pool.splice(i, 1); } };
     const out = ['punch', 'coup_de_pied', 'roulade'];
-    const isMob = s => s.role === 'mobility' && !s.dmg[1], isSup = s => ['heal', 'shield', 'buff'].includes(s.type) || ['heal', 'shield', 'buff'].includes(s.role);
+    const isMob = s => s.role === 'mobility' && !s.dmg[1], isSup = s => ['heal', 'shield', 'buff'].includes(s.role);
     const atk = all.filter(s => s.dmg && s.dmg[1]);
     pickW(atk, 3, out);                                   // les 3 premières attaques vont dans la barre de départ
     pickW(all.filter(isMob), 1, out);
@@ -359,11 +361,12 @@ window.arenaToast = function (text, color) {
     return out.slice(0, 13);
   }
   window.arenaKit13 = kit13;
+  let lastState = null;
   function roll() {
     const R = window.Roguelite; if (!R) return null;
     const cat = R.prepareCatalog(window.ARENA_SPELLS || []);
-    let hero = null;
-    for (let i = 0; i < 300; i++) { const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; hero = R.createHero(seed, cat); if (!A.el || hero.elements[0] === A.el) break; }
+    let hero = null;   // on tire un état de départ complet (le même que celui du jeu) : la carte montre les vraies valeurs du combat
+    for (let i = 0; i < 300; i++) { const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0; lastState = R.createState(seed, cat); hero = lastState.hero; if (!A.el || hero.elements[0] === A.el) break; }
     const b = hero.base || {};
     if (A.trait === 'solide') b.vit = (b.vit | 0) + 5; else if (A.trait === 'rapide') { b.agi = (b.agi | 0) + 3; b.ini = (b.ini | 0) + 3; } else b.sage = (b.sage | 0) + 5;
     try { R.recomputeVitals(hero); hero.pv = hero.pvMax; } catch (e) {}
@@ -393,12 +396,17 @@ window.arenaToast = function (text, color) {
         const card = document.createElement('div'); card.className = 'card';
         const t = document.createElement('div'); t.innerHTML = ''; const nm = document.createElement('b'); nm.textContent = hero.name; t.appendChild(nm);
         const sub = document.createElement('div'); sub.style.cssText = 'color:#8a8070;font-size:13px;margin:2px 0 8px';
-        sub.textContent = 'Gène ' + hero.gene + '/8 (' + (hero.geneLabel || '') + ') · éléments : ' + (hero.elements || []).join(' + ') + ' · ' + (hero.paMax | 0) + ' PA · ' + (hero.pmMax | 0) + ' PM · ' + (hero.pvMax | 0) + ' PV';
+        let fpa = hero.paMax | 0, fpm = hero.pmMax | 0, fpv = hero.pvMax | 0;   // valeurs réelles en combat (équipement compris)
+        try { const u = window.Roguelite.unitsFromEncounter(hero, { size: 1, mode: '1v1', allies: [], foes: [], levelSum: hero.level }); const f = u && u.allies && u.allies[0]; if (f) { fpa = f.paMax | 0; fpm = f.pmMax | 0; fpv = f.pvMax | 0; } } catch (e) {}
+        sub.textContent = 'Gène ' + hero.gene + '/8 (' + (hero.geneLabel || '') + ') · éléments : ' + (hero.elements || []).join(' + ') + ' · en combat : ' + fpa + ' PA · ' + fpm + ' PM · ' + fpv + ' PV';
         t.appendChild(sub); card.appendChild(t);
         for (const [k, l] of STATS) { const r = document.createElement('div'); r.className = 'stat'; const a = document.createElement('span'); a.textContent = l; const b = document.createElement('span'); b.textContent = (hero.base && hero.base[k]) | 0; r.append(a, b); card.appendChild(r); }
         if (hero._kit) { const k = document.createElement('div'); k.style.cssText = 'margin-top:10px;font-size:13px;line-height:1.5';
-          const kb = document.createElement('b'); kb.textContent = 'Tes 13 sorts : '; k.appendChild(kb);
-          k.appendChild(document.createTextNode(hero._kit.map(id => ((window.ARENA_SPELLS || []).find(x => x.id === id) || {}).name || id).join(' · ')));
+          const kb = document.createElement('b'); kb.textContent = 'Tes 13 sorts'; k.appendChild(kb);
+          const SP = id => (window.ARENA_SPELLS || []).find(x => x.id === id) || {};
+          const cat = s => ['punch', 'coup_de_pied', 'roulade'].includes(s.id) ? 'Base' : ['heal', 'shield', 'buff'].includes(s.role) ? 'Soutien' : (s.role === 'mobility' && !(s.dmg && s.dmg[1])) ? 'Déplacement' : 'Attaque';
+          const groups = {}; hero._kit.forEach(id => { const s = SP(id); (groups[cat(s)] = groups[cat(s)] || []).push(s.name || id); });
+          ['Base', 'Déplacement', 'Soutien', 'Attaque'].forEach(g => { if (!groups[g]) return; const d = document.createElement('div'); const b2 = document.createElement('b'); b2.textContent = g + ' (' + groups[g].length + ') : '; d.appendChild(b2); d.appendChild(document.createTextNode(groups[g].join(', '))); k.appendChild(d); });
           const kn = document.createElement('div'); kn.style.cssText = 'color:#8a8070;font-size:12px'; kn.textContent = 'Tirés selon tes caractéristiques : plus une caractéristique est haute, plus son élément sort souvent. + les sorts de ton arme.'; k.appendChild(kn); card.appendChild(k); }
         body.appendChild(card);
       }
@@ -410,7 +418,9 @@ window.arenaToast = function (text, color) {
       try {
         const R = window.Roguelite, KEY = 'roguelite.career';
         let st = null; try { st = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-        if (!st || !st.hero) st = R.createState(hero.seed, R.prepareCatalog(window.ARENA_SPELLS || []));
+        if (lastState && lastState.hero === hero) st = lastState;   // perso neuf : son propre état de départ
+        else if (!st || !st.hero) st = R.createState(hero.seed, R.prepareCatalog(window.ARENA_SPELLS || []));
+        try { R.recomputeVitals(hero); } catch (e) {} hero.pv = hero.pvMax;
         delete st._catalog; st.hero = hero; localStorage.setItem(KEY, JSON.stringify(st));
         const kit = hero._kit || kit13(hero, A.style); delete hero._kit;
         localStorage.setItem(BODY, A.body); localStorage.setItem('arena_owned_v1', JSON.stringify(kit)); localStorage.setItem('arena_sorts_v1', JSON.stringify(kit.slice(0, 6)));

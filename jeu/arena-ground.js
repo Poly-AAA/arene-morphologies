@@ -83,7 +83,10 @@
   }
 
   window.arenaGroundDraw = function (ctx, toScreen, TW, TH) {
-    tick(); if (!GROUND.size) return;
+    tick();
+    const lc = window.__arLosCell;   // case qui bloque la ligne de vue : rouge pendant 1,6 s
+    if (lc && performance.now() - lc.t < 1600) { const p = toScreen(lc.c, lc.r), w = TW / 2, h = TH / 2; ctx.save(); ctx.globalAlpha = 0.55 + 0.35 * Math.sin(performance.now() / 90); ctx.fillStyle = 'rgba(239,68,68,0.55)'; ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(p.x, p.y - h); ctx.lineTo(p.x + w, p.y); ctx.lineTo(p.x, p.y + h); ctx.lineTo(p.x - w, p.y); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (!GROUND.size) return;
     const now = performance.now() / 1000;
     ctx.save();
     for (const [k, t] of GROUND) {

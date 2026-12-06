@@ -7159,6 +7159,12 @@ var Roguelite = (() => {
     return " · ⚠ config éditeur absente — Éditeur → Combat ▶";
   }
   function forceRestartCombat(){
+    if(window.ARENA_SPELLS && window.CombatCareer && CombatCareer.launch){   /* Arène : ↻ relance un combat avec TON perso (tirage, sorts, tenue), pas le combat libre de la 2D */
+      try{ closeEvo(); }catch(_e){}
+      G.awaitingNext=false; G.busy=false; G.pendingEvo=null; G.turn="player";
+      window.__V370_FIGHT = false;
+      CombatCareer.launch(); return;
+    }
     G.awaitingNext=false; G.busy=false; G.pendingEvo=null;
     try{ closeEvo(); }catch(_e){}
     G.turn="player";
@@ -7266,7 +7272,10 @@ var Roguelite = (() => {
     if(!sp) return "Aucun sort";
     if(!to || !to.alive) return "Aucune cible";
     const st = spellCellState(from, to, sp);
-    if(st === "blocked") return "Ligne de vue bloquée";
+    if(st === "blocked"){   /* Arène : on montre la case qui bloque */
+      try{ const n = Math.max(Math.abs(to.c-from.c), Math.abs(to.r-from.r)); for(let i=1;i<n;i++){ const c = Math.round(from.c + (to.c-from.c)*i/n), r = Math.round(from.r + (to.r-from.r)*i/n); if(losBlock(c,r)){ window.__arLosCell = { c, r, t: performance.now() }; break; } } }catch(_e){}
+      return "Ligne de vue bloquée (case en rouge)";
+    }
     if(st === "out"){
       const d = dist(from, to), lo = Math.max(1, sp.minRange|0), hi = spellRange(sp);
       if(d < lo) return "Trop près (portée min " + lo + ")";
@@ -7894,10 +7903,13 @@ var Roguelite = (() => {
     const w = cam._w || 390, h = cam._h || 800, usableH = h - 330;   /* place prise par le HUD en haut et en bas */
     const want = Math.min(w / (maxX - minX + TILE_W * 3), usableH / (maxY - minY + 110), 9);
     /* v0.55 : grille un peu plus grande (x1.3 du plateau entier), et au corps à corps on ne colle plus (x1.8 maxi) */
-    const base = cam.baseSc || 0.7, tsc = Math.min(base * 1.8, Math.max(base * 1.1, want));   /* v0.62 : les deux persos restent à l'écran (plus de plateau coupé avec un combattant dans le coin) */
+    const base = cam.baseSc || 0.7, tsc = Math.min(base * 1.8, Math.max(base * 1.0, want));
+    /* v0.64 : quand on voit presque tout le plateau, on le centre (plus de pointe gauche coupée) ; quand on zoome, on suit les combattants */
+    const mid = (GRID - 1) / 2, tb = Math.max(0, Math.min(1, (tsc - base) / (base * 0.45)));
+    const tfx2 = mid + (tfx - mid) * tb, tfy2 = mid + (tfy - mid) * tb;
     const snap = ACAM.fx == null || ACAM._w !== w || ACAM._h !== h || ACAM._en !== G.enemy; ACAM._w = w; ACAM._h = h; ACAM._en = G.enemy;   /* nouvel écran ou nouveau combat : on se place direct, sans glisser */
     const k = snap ? 1 : 0.08;
-    ACAM.fx = ACAM.fx == null ? tfx : ACAM.fx + (tfx - ACAM.fx) * k; ACAM.fy = ACAM.fy == null ? tfy : ACAM.fy + (tfy - ACAM.fy) * k;
+    ACAM.fx = ACAM.fx == null ? tfx2 : ACAM.fx + (tfx2 - ACAM.fx) * k; ACAM.fy = ACAM.fy == null ? tfy2 : ACAM.fy + (tfy2 - ACAM.fy) * k;
     ACAM.sc = (ACAM.sc == null || snap) ? tsc : ACAM.sc + (tsc - ACAM.sc) * k;
     return { fx: Math.round(ACAM.fx * 50) / 50, fy: Math.round(ACAM.fy * 50) / 50, sc: Math.round(ACAM.sc * 100) / 100 };
   }
@@ -11269,8 +11281,8 @@ var Roguelite = (() => {
         ctx.fillStyle = "#38BDF8";
         ctx.fillRect(bx, by - 2, Math.round(bw * spct), 1.5);
       }
-      if(window.__V370_FIGHT){
-        ctx.font = "800 13px Pixelify Sans, sans-serif";   /* Arène : PV plus lisibles */
+      if(window.__V370_FIGHT || window.ARENA_SPELLS){
+        ctx.font = "800 13px Pixelify Sans, sans-serif";   /* Arène : PV plus lisibles, toujours écrits */
         ctx.lineWidth = 3; ctx.strokeStyle = "rgba(10,12,18,0.9)"; ctx.strokeText((ent.pv|0)+"/"+(ent.pvMax|0), s.x, by + bh + 12);
         ctx.fillStyle = "#F8FAFC";
         ctx.fillText((ent.pv|0)+"/"+(ent.pvMax|0), s.x, by + bh + 12);
@@ -11586,19 +11598,13 @@ var Roguelite = (() => {
         const fill = a ? TH.a : TH.b;
         drawLocalDiamond(t.c, t.r, fill, TH.edge);
         const k = key(t.c, t.r);
-        if(G.blocks && G.blocks.has(k)){
+        if(G.blocks && G.blocks.has(k)){   /* Arène : obstacle bien visible, un bloc en relief */
           const s = drawLocalDiamond(t.c, t.r, TH.block, TH.edge);
-          bCtx.fillStyle = TH.rock;
-          bCtx.beginPath();
-          bCtx.moveTo(s.x, s.y - 9);
-          bCtx.lineTo(s.x + 8, s.y - 2);
-          bCtx.lineTo(s.x + 4, s.y + 5);
-          bCtx.lineTo(s.x - 6, s.y + 3);
-          bCtx.lineTo(s.x - 7, s.y - 2);
-          bCtx.closePath();
-          bCtx.fill();
-          bCtx.fillStyle = "#c4b49a";
-          bCtx.fillRect(s.x - 2, s.y - 3, 3, 3);
+          const hw = TILE_W/2 * 0.78, hh = TILE_H/2 * 0.78, H = 14;
+          bCtx.fillStyle = "#3a3346"; bCtx.beginPath(); bCtx.moveTo(s.x - hw, s.y); bCtx.lineTo(s.x, s.y + hh); bCtx.lineTo(s.x, s.y + hh - H); bCtx.lineTo(s.x - hw, s.y - H); bCtx.closePath(); bCtx.fill();
+          bCtx.fillStyle = "#2a2433"; bCtx.beginPath(); bCtx.moveTo(s.x + hw, s.y); bCtx.lineTo(s.x, s.y + hh); bCtx.lineTo(s.x, s.y + hh - H); bCtx.lineTo(s.x + hw, s.y - H); bCtx.closePath(); bCtx.fill();
+          bCtx.fillStyle = "#6d6280"; bCtx.beginPath(); bCtx.moveTo(s.x, s.y - hh - H); bCtx.lineTo(s.x + hw, s.y - H); bCtx.lineTo(s.x, s.y + hh - H); bCtx.lineTo(s.x - hw, s.y - H); bCtx.closePath(); bCtx.fill();
+          bCtx.strokeStyle = "#14101a"; bCtx.lineWidth = 1; bCtx.stroke();
         }
       }
       G._boardSig = boardSig;
@@ -17883,7 +17889,7 @@ function generateRogueliteEncounter({
       if (pFill) pFill.style.width = pPct + "%";
       if (pEroFill) pEroFill.style.width = pEroPct + "%";
       if (pTxt) pTxt.textContent = Math.max(0, p.pv | 0) + "/" + (p.pvMax | 0);
-      if (pEroTxt) pEroTxt.textContent = (pBase > p.pvMax) ? ("-" + (pBase - p.pvMax) + " max") : "";
+      if (pEroTxt) pEroTxt.textContent = (pBase > p.pvMax) ? ("Érosion −" + (pBase - p.pvMax)) : "";
       if (paTxt) paTxt.textContent = (p.pa | 0) + " PA";
       if (pmTxt) pmTxt.textContent = (p.pm | 0) + " PM";
       if (fName) fName.textContent = (e.name || "Ennemi") + (e.brainLabel ? " · " + e.brainLabel : (e.aiBrains ? " · " + e.aiBrains[0] : ""));
@@ -28726,7 +28732,7 @@ window.arenaSpellIcon = function (label, fallback) {
   return fallback;
 };
 </script>
-<script src="pixelfx.js?v=56"></script><script src="arena.js?v=65"></script><script src="arena-fx.js?v=65"></script><script src="arena-ground.js?v=59"></script><script src="arena-league.js?v=65"></script>
+<script src="pixelfx.js?v=56"></script><script src="arena.js?v=68"></script><script src="arena-fx.js?v=66"></script><script src="arena-ground.js?v=66"></script><script src="arena-league.js?v=65"></script>
 
 </body>
 </html>

@@ -167,8 +167,8 @@
         if (!f || !f.alive || f === g.player || f.side === 'a' || !f._hb) continue;
         const inRange = !g.targets || !g.targets.has || g.targets.has(f.c + ',' + f.r);
         const txt = (inRange ? '' : '✕ ') + '≈' + sp.dmg[0] + '-' + sp.dmg[1] + ((sp.hits | 0) > 1 ? ' ×' + sp.hits : '') + (sp.prec ? ' · ' + sp.prec + ' %' : '');
-        ctx.save(); ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,16,24,.9)'; ctx.fillStyle = inRange ? '#ffe27a' : '#f87171';
-        const tx = (f._hb[0] + f._hb[2]) / 2, ty = f._hb[1] - 14; ctx.strokeText(txt, tx, ty); ctx.fillText(txt, tx, ty); ctx.restore();
+        ctx.save(); ctx.font = '800 15px "Pixelify Sans", system-ui'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(20,16,24,.9)'; ctx.fillStyle = inRange ? '#ffe27a' : '#f87171';
+        const tx = (f._hb[0] + f._hb[2]) / 2, ty = f._hb[1] - 20; ctx.strokeText(txt, tx, ty); ctx.fillText(txt, tx, ty); ctx.restore();
       }
     }
     const cv = document.getElementById('arena');

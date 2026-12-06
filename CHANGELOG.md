@@ -1,5 +1,15 @@
 # Versions
 
+## v0.64 (6 décembre 2026) — retours de Grok (issue #10)
+- **↻ relance un combat avec TON perso** (tirage, 13 sorts, tenue, ligue) et non plus le combat libre de la version 2D (c'était lui qui donnait 188 PV / 7 PA et les sorts d'avant).
+- **Carte du tirage = valeurs réelles du combat** (PA, PM, PV) ; les 13 sorts sont rangés par catégorie (Base, Déplacement, Soutien, Attaque). Correction : les déplacements comptaient comme soutiens, il y a maintenant toujours 2 vrais soutiens (Soin, Bouclier d'énergie, Cri de guerre…).
+- **Obstacles en relief** (blocs bien visibles) ; quand un sort est refusé pour ligne de vue, **la case qui bloque clignote en rouge**.
+- **Érosion écrite en toutes lettres** aussi dans la barre de PV (« Érosion −8 »).
+- **Mode test** : changer l'arme ne déshabille plus le perso (on part de sa tenue actuelle).
+- **Caméra** : plateau centré quand on le voit presque en entier (plus de pointe gauche coupée), suivi des combattants quand on zoome.
+- PV écrits sous chaque perso ; aperçu des dégâts plus gros.
+
+
 ## v0.63 (6 décembre 2026) — demandes de Sou + retours de Grok (issue #9)
 - **13 sorts attribués au tirage du perso** (3 de base + 1 déplacement + 2 soutiens + 7 attaques), tirés selon les caractéristiques : plus une caractéristique est haute, plus les sorts de son élément sortent souvent ; tirage aléatoire mais équilibré, sans doublon. Ils s'affichent sur la carte du tirage. On ne gagne plus de sort à chaque niveau.
 - **À chaque niveau : une amélioration choisie par le joueur** (quel sort, puis une amélioration parmi 3 : dégâts, PA, portée, double frappe, perforant, finisseur…).
