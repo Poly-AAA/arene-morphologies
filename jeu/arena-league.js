@@ -52,6 +52,11 @@
 
   // Après le combat : points, XP pour suivre la saison jusqu'au niveau 20, nouveaux sorts
   window.arenaLeagueAfter = function (kind, state) {
+    if (kind === 'win') {   // un vrai moment de victoire avant les défis et récompenses
+      const v = document.createElement('div'); v.textContent = 'VICTOIRE !';
+      v.style.cssText = 'position:fixed;left:0;right:0;top:34%;z-index:10020;text-align:center;font:900 54px "Pixelify Sans",system-ui;color:#fbbf24;text-shadow:0 4px 0 #7c2d12,0 0 24px rgba(251,191,36,.7);pointer-events:none;transition:opacity .4s,transform .4s;transform:scale(.6)';
+      document.body.appendChild(v); requestAnimationFrame(() => { v.style.transform = 'scale(1)'; }); setTimeout(() => { v.style.opacity = '0'; }, 1500); setTimeout(() => v.remove(), 2000);
+    }
     const id = window.__arenaMatch; window.__arenaMatch = null;
     if (!id) { setTimeout(() => window.arenaOpenEvoQueue && window.arenaOpenEvoQueue(), 1200); if (window.arenaExamAfter) window.arenaExamAfter(kind, state); return; }
     const L = load(); if (!L) return; const r = nextRival(L); if (!r || r.id !== id) return;

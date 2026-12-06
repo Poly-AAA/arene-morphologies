@@ -1,5 +1,11 @@
 # Versions
 
+## v0.82 (6 décembre 2026) — retours de Grok (issue #24)
+- **XP des sorts visible** : une barre orange sous chaque bouton de sort montre l'avancée vers la prochaine amélioration (12, 35 puis 70 lancers). Au premier lancer, un message explique que les sorts s'améliorent en les utilisant.
+- **« VICTOIRE ! »** s'affiche en grand à la fin d'un combat gagné, avant les défis et les récompenses.
+- Coûts en PA encore plus gros sur les boutons.
+
+
 ## v0.81 (6 décembre 2026) — demande de Sou
 - **−1 PA vraiment utilisable** : le bouton du sort se grisait encore selon l'ancien coût (Boule de feu améliorée à 3 PA restait grisée avec 3 PA → un seul lancer par tour avec 6 PA). Le grisage, l'attaque du bouton ● et le journal utilisent maintenant le coût amélioré : 2 Boules de feu par tour avec 6 PA (vérifié).
 
